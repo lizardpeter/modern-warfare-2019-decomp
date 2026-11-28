@@ -24,9 +24,16 @@ SLOTS = {0: "DEPTH_PREPASS", 3: "DEPTH_PREPASS_VELRGD", 6: "DEPTH_PREPASS_VELSKN
          151: "WORLDTESS_LIT_FORWARDPLUS_BITMASK"}
 LIT = 34
 
-# argument kind (byte 0) -> meaning. Only 5 is verified (every source is one of the material's texture slots and
-# every destination is a texture register the shader declares); the rest are *unverified*.
-ARG_KINDS = {5: "material texture", 1: "code texture (*unverified*)", 9: "sampler (*unverified*)"}
+# argument kind (byte 0) -> meaning, measured over the lit techniques of techsets_mp_aniyah.ff:
+# 5: source = material texture slot, register = t# the shader declares (all bindings).
+# 9: source = a material constant id (all 51,343 bindings name one of the material's own constants; the count of
+#    kind-9 arguments equals the material's constant count in 5,197 of 5,206 materials); register = its float4
+#    index in the material constant buffer (*unverified*).
+# 8: the material constant buffer itself, register cb7 in every lit technique.
+# 1, 3: code textures (register is always a declared t#); two id spaces, ids not named.
+# 0: code constants (*unverified*).
+ARG_KINDS = {0: "code constant", 1: "code texture", 3: "code texture", 5: "material texture",
+             8: "material constant buffer", 9: "material constant"}
 STAGES = {1: "vertex", 2: "pixel"}      # byte 1; 3 also occurs, *unverified*
 
 

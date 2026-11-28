@@ -78,9 +78,16 @@ once per material that uses them:
   vertex-stage ones are declared by the vertex shader).
 - **Stage** (byte 1): 1 vertex, 2 pixel (from the check above); 3 also occurs (6,176 times, kinds 0, 3 and 8),
   *unverified*.
-- Kinds 0, 1, 3, 8 and 9 are *unverified*. Kind 9 always equals the count at +0x73; kind 1 binds to texture
-  registers that are not material slots (likely code textures such as the shadow map); kind 3 is likely a
-  constant buffer.
+- **Kind 9 is a material constant**: the source is one of the material's constant ids (all 51,343 bindings), and
+  the number of kind-9 arguments equals the material's constant count (+0x1D) in 5,197 of 5,206 materials. The
+  register is most likely the constant's float4 index in the material constant buffer: 964 of 1,015 lit
+  techniques use exactly 0..n−1, the rest leave gaps (*unverified*).
+- **Kind 8 is the material constant buffer**: register 7, source 0, in every lit technique (the pixel shaders
+  declare `cb7`).
+- **Kinds 1 and 3 are code textures** (textures the engine supplies, such as shadow and lighting buffers): every
+  destination is a texture register the shader declares, and no source is a material slot. They use two separate
+  id spaces (kind 1 mostly 0x50, kind 3 0x27–0x2D); the ids are not named yet.
+- **Kind 0** is likely a code constant (*unverified*): its registers match no single register type.
 
 ## Shaders (vertex, hull, domain, pixel; 0x28 bytes, e.g. Load_Pixelshader 142E84F40)
 
@@ -94,5 +101,5 @@ another zone: on Aniyah 4,520 shaders carry bytecode and 5,378 are references.
 
 A material is drawn with its techset's slot 34 technique. Its kind-5 arguments say which material texture goes in
 which pixel shader register, which is enough to rebuild the material for Forge's own shaders (colour from slot 0,
-normal from 9, layers from 1–6 / 10–15). Running the original DXBC would also need the code textures and constants
-(kinds 0, 1, 3, 8, 9) named.
+normal from 9, layers from 1–6 / 10–15). Material constants (kind 9) map each constant id to a slot in cb7. Running the original
+DXBC would also need the code textures and constants (kinds 0, 1, 3) named, and the constant ids' meanings.
