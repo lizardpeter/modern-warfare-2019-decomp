@@ -43,6 +43,15 @@ hash suffix (`~`).
 Layers 5 and 6 are rare: measured on `techsets_mp_aniyah` (5,358 materials), slot 0 is used 5,289 times, slot 4
 275, slot 5 14 and slot 6 4, with the same counts in the normal, white-default and height ranges.
 
+## Constants
+
+Measured on `techsets_mp_aniyah`: the constant ids come in per-layer runs of seven, like the texture slots: 0–6,
+9–15 and 54–60 (each run used as often as the matching layer), plus single ids (18, 36, 45–49, 72, 79–82, 91–135).
+The 16 bytes are **not plain floats**: most are packed integers and half floats, e.g. id 0 is usually
+`07000000 003c0080 003c003c 00000000` (u32 7, then halves −0, 1.0, 1.0, 1.0) and id 72
+`00004040 01000000 4e36d93f 4e36d93f` (f32 3.0, u32 1, f32 1.697 twice). Read them as raw bytes; their fields are
+not named yet (they need the pixel shaders read). A technique binds each constant by id (argument kind 9 below).
+
 ## Techsets (type 18; loader 142E85510)
 
 0x40 bytes: +0x00 name; +0x18 four u64, a 256-bit mask of the technique slots present; +0x38 an array with one
@@ -86,7 +95,7 @@ once per material that uses them:
   declare `cb7`).
 - **Kinds 1 and 3 are code textures** (textures the engine supplies, such as shadow and lighting buffers): every
   destination is a texture register the shader declares, and no source is a material slot. They use two separate
-  id spaces (kind 1 mostly 0x50, kind 3 0x27–0x2D); the ids are not named yet.
+  id spaces (kind 1 mostly 0x50, kind 3 0x1B–0x2D); the ids are not named yet.
 - **Kind 0** is likely a code constant (*unverified*): its registers match no single register type.
 
 ## Shaders (vertex, hull, domain, pixel; 0x28 bytes, e.g. Load_Pixelshader 142E84F40)
