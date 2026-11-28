@@ -42,8 +42,9 @@ streamed data is in `.xpak` packages. Containers are documented in docs/assets/z
   `tools/assets/gfx_map.py` reads them. Most of a map's model surfaces are streamed (`.xpak`), which is next.
 - **Images** (docs/assets/images.md): header, streams and formats (RGBA8, BC1, BC4, BC7) decoded; 3,224 of the gun
   course's images decode from the uploaded packs (`tools/assets/image.py`, `tools/assets/xpak.py`).
-- **Materials** (docs/assets/materials.md): texture table with slot meanings (colour, normal, emissive, height, per
-  layer) and constants; map zones hold references, the full materials are in `techsets_<map>` zones.
+- **Materials** (docs/assets/materials.md): texture table with slot meanings (colour, normal, emissive, height, up to
+  7 layers) and constants; techsets, techniques and DXBC shaders, with which material texture each shader register
+  takes (`tools/assets/techset.py`). Map zones hold references; the full materials are in `techsets_<map>` zones.
 - **Raw files and scripts** (docs/assets/rawfiles.md): rawfile and scriptfile containers (zlib) decoded; GSC
   bytecode not yet.
 - **Physics and collision** (docs/assets/physics.md): Havok 2018.2 tagfiles whose types are in a separate compendium

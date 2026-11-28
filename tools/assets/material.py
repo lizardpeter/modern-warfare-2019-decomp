@@ -11,14 +11,14 @@ import struct
 from dataclasses import dataclass
 
 # texture slot -> meaning, measured from the names of the images used in each slot (techsets_mp_cave, 2,132
-# materials). Layered materials repeat a slot for layers 0..4.
-SLOTS = {**{i: f"colour, layer {i}" for i in range(5)},
-         **{9 + i: f"normal, layer {i}" for i in range(5)},
+# materials). Layered materials repeat a slot for layers 0..6 (5 and 6 measured on techsets_mp_aniyah).
+SLOTS = {**{i: f"colour, layer {i}" for i in range(7)},
+         **{9 + i: f"normal, layer {i}" for i in range(7)},
          0x12: "emissive", 0x13: "emissive 2", 0x14: "emissive 3",
-         **{0x1B + i: f"per-layer map defaulting to white, layer {i} (*unverified*: gloss / occlusion)" for i in range(5)},
+         **{0x1B + i: f"per-layer map defaulting to white, layer {i} (*unverified*: gloss / occlusion)" for i in range(7)},
          0x2D: "thermal",
-         **{0x3B + i: f"per-layer map defaulting to black, layer {i} (*unverified*)" for i in range(5)},
-         **{0x5F + i: f"displacement / height, layer {i}" for i in range(5)}}
+         **{0x3B + i: f"per-layer map defaulting to black, layer {i} (*unverified*)" for i in range(7)},
+         **{0x5F + i: f"displacement / height, layer {i}" for i in range(7)}}
 
 
 @dataclass
