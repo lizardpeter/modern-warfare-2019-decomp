@@ -47,16 +47,33 @@ no zone contains will be taken from their loader code.
 
 Not loaded (the game's own loaders fail on them too, so it is not the translation):
 
-- 1,148 transient zones with models (598 `mp_ay`, 161 `mp_aw`, 143 `mp_az`, 127 `mp_bd`, 62 `mp_av`, 34 `mp_wv`, …;
-  e.g. `mp_bd_body_mp_western_kyle_4_1_lod0_l15_tr`) whose **surfaces are 0xC0 bytes, not the 0xD0 both exes read**
-  (142EA58B0 reads `count × 0xD0`; TU63's copy at 142925E90 is the same code, and so are the surface and subdivision
-  loaders, 1429262D0 / 1429267B0 / 142926860). Measured on the kyle body: its 25 surfaces start every 0xC0 bytes
-  (each starts `flags 0x43, vertex count, triangle count`; the next one begins at +0xC0 of the previous), and fields
-  sit 4 bytes earlier than in the 0xD0 form — the influence-group counts at +0x10 (44 + 173 + 333 + 1,264 = 1,814 =
-  the vertex count), the influence byte size at +0x20 (Σ k × count_k × 4 = 25,780) — so read as 0xD0 the stream
-  goes wrong at the second surface. The zone header is the same version (0xFCD) and kind as zones that load. So
-  these are zones in a surface format neither exe loads: an older build's, left in the install (the game would not
-  load them either). Reading them needs the 0xC0 layout worked out in full (*not done*).
+- **Compact surfaces, now read.** 1,148 transient zones with models (598 `mp_ay`, 161 `mp_aw`, 143 `mp_az`, 127
+  `mp_bd`, 62 `mp_av`, 34 `mp_wv`, …; e.g. `mp_bd_body_mp_western_kyle_4_1_lod0_l15_tr`) store their surfaces as
+  **0xC0-byte records, not the 0xD0 both exes read** (142EA58B0 reads `count × 0xD0`; TU63's copy at 142925E90 is
+  the same code, and so are the surface and subdivision loaders, 1429262D0 / 1429267B0 / 142926860). The zone header
+  is the same version (0xFCD) and kind as zones that load, so they are an older build's, left in the install; no exe
+  we have loads them. The translated loaders read them through an authored transcription of 142EA58B0
+  (`stand_ins.REPLACED`, `load.py ZoneLoad._xmodelsurfs`): on every zone the game loads it does exactly what the
+  game does (`loaders_check.py` passes on `mp_t_gun_course` and a transient zone), and for compact records it keeps
+  the 0xC0 records in the block as stored (so offsets into the block still resolve) and runs the game's surface
+  loader 142EA5CF0 on a 0xD0 form of each, copying the pointers it resolves back. Two compact layouts, told apart by
+  the first record of each xmodelsurfs (measured; no code reads them):
+
+  | 0xD0 (exe) | 0xC0, hash at +0x0C | 0xC0, hash at +0x10 |
+  |---|---|---|
+  | +0x00..+0x0B flags, counts | same | same |
+  | +0x10 hash | +0x0C | +0x10 |
+  | +0x14 8 × u16 influence counts (1..8 bones) | +0x10 4 × u16 (1..4 bones) | +0x14 4 × u16 |
+  | +0x24 influence byte size | +0x20 | +0x24 |
+  | +0x28..+0x57 separate stream offsets | +0x24.. interleaved streams (docs/assets/models.md) | +0x28.. |
+  | +0x58..+0xCF pointers, flags, bounds | +0x48..+0xBF | +0x48..+0xBF |
+
+  Rule: the hash at +0x0C is non-zero → first compact layout; else the pointer at +0x48 is −2 (data follows) →
+  second; else 0xD0. Measured over all 1,158 zones that failed before plus 1,500 that loaded: every zone the exes
+  load still loads to its last byte, and 1,148 of the 1,158 now do too (14,273 surfaces in the first layout, 1,978 in
+  the second). Left: `mp_frontend9b` and `japan/jp_mp_frontend9b` (stop in an xanim), the two `mp_infil_br_*ending_chopper`
+  zones, and the `mp_vh_*_arms_*` viewmodel arms (stop after their surfaces), each another older struct not yet
+  worked out.
 - 4 `dummy_*` zones with no signed unit after the header.
 
 Checked by hand against the code: `xanim` (docs/assets/animations.md) matches field for field, including which

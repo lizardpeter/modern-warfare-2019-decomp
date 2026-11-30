@@ -52,7 +52,9 @@ class ZoneLoad:
         self.mem.write(S.COMMAND_BUFFER_VARS, struct.pack('<QIIIIQ', self.command_buffer, S.COMMAND_BUFFER_SIZE,
                                                           0, 0, 0, self.command_list))
         self.pool += S.COMMAND_BUFFER_SIZE + 0x400 * 16
-        hooks = {S.READ: self._read, S.ADD_ASSET: self._add, S.SL_GET_STRING: self._sl, S.MEMCPY: self._memcpy}
+        hooks = {S.READ: self._read, S.ADD_ASSET: self._add, S.SL_GET_STRING: self._sl, S.MEMCPY: self._memcpy,
+                 0x142EA58B0: self._xmodelsurfs}
+        self.compact_surfaces = {}   # address of a 0xC0 surface record -> (layout, address of its 0xD0 form)
         for a in S.CANCEL_CHECKS + tuple(S.SKIPPED):
             hooks[a] = lambda m, args: 0
         for a, t in S.WRAPPERS.items():
@@ -109,6 +111,108 @@ class ZoneLoad:
             s.append(c)
         self.strings.append(s.decode('latin-1'))
         return len(self.strings)
+
+    # --- replaced loaders (stand_ins.REPLACED) ---
+    def _q(self, a):
+        return struct.unpack('<Q', self.mem.read(a, 8))[0]
+
+    def _setq(self, a, v):
+        self.mem.write(a, struct.pack('<Q', v & 0xFFFFFFFFFFFFFFFF))
+
+    def surface_layout(self, at):
+        """The layout of the surface record at stream offset `at` (docs/assets/layouts.md, measured): 'D0' as the
+        exes read, 'C0-hash12' (hash at +0x0C) or 'C0-hash16' (hash at +0x10, pointers 0x10 earlier than D0's)."""
+        if struct.unpack_from('<I', self.data, at + 0x0C)[0]:
+            return 'C0-hash12'
+        if struct.unpack_from('<q', self.data, at + 0x48)[0] == -2:
+            return 'C0-hash16'
+        return 'D0'
+
+    def _expand(self, layout, c):
+        """A 0xC0 surface as the 0xD0 one the loaders read: the same fields at the 0xD0 offsets. The stream offsets
+        (0xD0 +0x28..+0x57) are left -1: a compact surface interleaves its vertex streams (docs/assets/models.md), read
+        from the 0xC0 record itself."""
+        d = bytearray(0xD0)
+        d[0x28:0x58] = b'\xff' * 0x30
+        d[0x58:0xD0] = c[0x48:0xC0]                  # pointers, flags, bounds: all 0x10 later
+        if layout == 'C0-hash12':
+            d[0x00:0x0C] = c[0x00:0x0C]
+            d[0x10:0x14] = c[0x0C:0x10]              # hash
+            d[0x14:0x1C] = c[0x10:0x18]              # influence counts, 1..4 bones
+            d[0x24:0x28] = c[0x20:0x24]              # influence byte size
+        else:
+            d[0x00:0x1C] = c[0x00:0x1C]
+            d[0x24:0x28] = c[0x24:0x28]
+        return bytes(d)
+
+    def _xmodelsurfs(self, m, args):
+        """Load_Xmodelsurfs 142EA58B0, transcribed from its pseudocode; only the read of the surface array differs,
+        and only for surfaces stored in a 0xC0 layout."""
+        call = self._call
+        param_1 = args[0] & 0xFFFFFFFF
+        CUR, NAME, SURF, SUB, SUBCUR, BLK = 0x14BCEA7E0, 0x14BCE7800, 0x14BCEAB20, 0x14BCEAB18, 0x14BCEAB10, 0x153607170
+        call(0x142DF1930, [])
+        call(0x143760AE0, [param_1, self._q(CUR), 0x60])
+        call(0x1437606D0, [5])
+        u2 = self._q(NAME)
+        self._setq(NAME, self._q(CUR))
+        call(0x142E45CC0, [1])
+        u3, p4 = self._q(SURF), self._q(CUR)
+        self._setq(NAME, u2)
+        if self._q(p4 + 8):
+            call(0x142DF1380, [0xF])
+            blk = self._q(BLK)
+            self._setq(p4 + 8, blk)
+            self._setq(SURF, blk)
+            n = struct.unpack('<H', self.mem.read(self._q(CUR) + 0x38, 2))[0]
+            layout = self.surface_layout(self.pos) if n else 'D0'
+            if layout == 'D0':
+                call(0x143760AE0, [0, blk, n * 0xD0])
+                p = self._q(SURF)
+                for _ in range(n):
+                    self._setq(SURF, p)
+                    call(0x142EA5CF0, [1])
+                    p += 0xD0
+            else:
+                # the block keeps the 0xC0 records as stored, so offsets into it (later pointers) still resolve; each
+                # record is loaded through a 0xD0 copy outside the block, whose pointers are then copied back
+                at = self.pos
+                call(0x143760AE0, [0, blk, n * 0xC0])
+                for i in range(n):
+                    rec, c = blk + 0xC0 * i, self.data[at + 0xC0 * i: at + 0xC0 * (i + 1)]
+                    self.pool = (self.pool + 15) & ~15
+                    full, self.pool = self.pool, self.pool + 0xD0
+                    self.mem.write(full, self._expand(layout, c))
+                    self._setq(SURF, full)
+                    call(0x142EA5CF0, [1])
+                    self.mem.write(rec + 0x48, self.mem.read(full + 0x58, 0x78))
+                    self.compact_surfaces[rec] = (layout, full)
+        p4 = self._q(CUR)
+        l1 = self._q(p4 + 0x30)
+        self._setq(SURF, u3)
+        if l1:
+            if l1 == 0xFFFFFFFFFFFFFFFF:
+                call(0x142DF2230, [])
+            elif l1 != 0xFFFFFFFFFFFFFFFE:
+                call(0x142DFEFA0, [p4 + 0x30])
+                l1 = None
+            if l1 is not None:
+                u3 = self._q(SUB)
+                call(0x142DF1380, [7])
+                blk = self._q(BLK)
+                self._setq(p4 + 0x30, blk)
+                self._setq(SUB, blk)
+                call(0x143760AE0, [0, blk, 0x10])
+                u2 = self._q(SUBCUR)
+                self._setq(SUBCUR, self._q(SUB))
+                call(0x142EA60F0, [1])
+                self._setq(SUBCUR, u2)
+                self._setq(SUB, u3)
+                if l1 == 0xFFFFFFFFFFFFFFFF:
+                    call(0x142DF1F60, [])
+        call(0x143760620, [])
+        call(0x142DF1700, [])
+        return 0
 
     def _memcpy(self, m, args):
         d, s, n = args[:3]

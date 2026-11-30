@@ -649,7 +649,8 @@ class Program:
     def __init__(self):
         self.src = pseudocode()
         self.recorded = recorded_types()
-        self.hooked = {S.READ, S.ADD_ASSET, S.SL_GET_STRING, S.MEMCPY, *S.CANCEL_CHECKS, *S.SKIPPED, *S.WRAPPERS}
+        self.hooked = {S.READ, S.ADD_ASSET, S.SL_GET_STRING, S.MEMCPY, *S.CANCEL_CHECKS, *S.SKIPPED, *S.WRAPPERS,
+                       *S.REPLACED}
         self.cache, self.todo, self.done = {}, [], set()
         self.errors = {}
 
@@ -723,7 +724,8 @@ def bind(runtime, hooks):
 
 def main():
     p = Program()
-    out, failed = p.run([S.LOAD_ASSET_LIST, S.INIT_STREAMS, S.RESET_TRACKERS])
+    out, failed = p.run([S.LOAD_ASSET_LIST, S.INIT_STREAMS, S.RESET_TRACKERS,
+                         *(c for callees in S.REPLACED.values() for c in callees)])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     text = HEADER + '\n\n'.join(out) + '\n\nFUNCS = {' + ', '.join(
         f'{va:#x}: F_{va:X}' for va in sorted(p.done)) + '}\n'

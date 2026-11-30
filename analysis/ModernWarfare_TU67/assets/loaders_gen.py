@@ -24,6 +24,1990 @@ def bind(runtime, hooks):
     _ld, _st, _ldf, _stf = runtime.ld, runtime.st, runtime.ldf, runtime.stf
     _memset, _memcpy = runtime.memset, runtime.memcpy
 
+def F_142DF1700(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        _t2 = _s(_s((_ld(0x14bcc4858, 4, True)) + (_s(-(1), 32)), 32), 32)
+        _st(0x14bcc4858, 4, _t2)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_143760620(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_uVar1 = 0
+        _t12 = (((((_ld(0x1536075c0, 4, False)) - (1)) & 0xffffffff)) & 0xffffffff)
+        _st(0x1536075c0, 4, _t12)
+        if (((1 if (((_ld(0x1536071b8, 4, False)) & 0xffffffff)) == (((1) & 0xffffffff)) else 0)) != 0):
+            _t14 = ((((_t13 := ((((0x1536071c0 + (((((((_ld(0x1536075c0, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x10) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t13, 8, False))[1]) & 0xffffffffffffffff)
+            _st(0x153607170, 8, _t14)
+        else:
+            if (((1 if (((_ld(0x1536071b8, 4, False)) & 0xffffffff)) == (((2) & 0xffffffff)) else 0)) != 0):
+                _t15 = ((((((((_ld(0x153607170, 8, False)) + (0x1f)) & 0xffffffffffffffff)) & (0xffffffffffffffe0)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x153607170, 8, _t15)
+        _t17 = ((((_t16 := ((((0x1536071c8 + (((((((_ld(0x1536075c0, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x10) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t16, 4, False))[1]) & 0xffffffff)
+        v_uVar1 = _t17
+        if (((1 if (((v_uVar1) & 0xffffffff)) != (((_ld(0x1536071b8, 4, False)) & 0xffffffff)) else 0)) != 0):
+            _t18 = ((((0x153607178 + (((((((_ld(0x1536071b8, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            _t19 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+            _st(_t18, 8, _t19)
+            _t21 = ((((_t20 := ((((0x153607178 + (((((((v_uVar1) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t20, 8, False))[1]) & 0xffffffffffffffff)
+            _st(0x153607170, 8, _t21)
+            _t22 = ((v_uVar1) & 0xffffffff)
+            _st(0x1536071b8, 4, _t22)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142DF1F60(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_piVar1 = 0
+        v_iVar2 = 0
+        v_iVar3 = 0
+        v_iVar4 = 0
+        v_iVar5 = 0
+        v_lVar6 = 0
+        v_iVar7 = 0
+        if (((1 if (_s(_ld(0x14bcc4858, 4, True), 32)) != (_s(0, 32)) else 0)) != 0):
+            _t78 = _s(((((((_s((_ld(0x14bcc4858, 4, True)) - (1), 32)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x44) & 0xffffffffffffffff)) & 0xffffffffffffffff), 64)
+            v_lVar6 = _t78
+            _t79 = ((((((0x14bcc4810 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            v_piVar1 = _t79
+            _t80 = _s(_s((_ld(v_piVar1, 4, True)) + (_s(-(1), 32)), 32), 32)
+            _st(v_piVar1, 4, _t80)
+            _t81 = _s(_ld(0x1536071b8, 4, True), 32)
+            v_iVar2 = _t81
+            if (((1 if (_s(_ld(v_piVar1, 4, True), 32)) == (_s(0, 32)) else 0)) != 0):
+                _t82 = _s(0, 32)
+                v_iVar5 = _t82
+                _t83 = _s(_s(_ld(0x153607170, 8, False), 32), 32)
+                v_iVar7 = _t83
+                if (((1 if (((((_t84 := ((((0x14bcc47f0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t84, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
+                    _t85 = _s(_s((_ld(0x153607178, 4, True)) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
+                    v_iVar4 = _t85
+                    if (((1 if (_s(_ld(0x1536071b8, 4, True), 32)) == (_s(0, 32)) else 0)) != 0):
+                        _t86 = _s(_s((v_iVar7) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
+                        v_iVar4 = _t86
+                    if (((1 if (_s(_ld(0x14bcc4790, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t87 = _s(0, 32)
+                        v_iVar3 = _t87
+                    else:
+                        _t89 = _s(((_t88 := ((_s((_ld(0x14bcc4790, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t88, 4, True))[1], 32)
+                        v_iVar3 = _t89
+                    if (((1 if (((((_t90 := ((((0x14bcc47f0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t90, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
+                        _t91 = ((((0x14bcc47f0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                        _t92 = ((0xffffffff) & 0xffffffff)
+                        _st(_t91, 4, _t92)
+                if (((1 if (((((_t93 := ((((0x14bcc47f4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t93, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
+                    _t94 = _s(_s((_ld(0x153607180, 4, True)) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
+                    v_iVar4 = _t94
+                    if (((1 if (_s(v_iVar2, 32)) == (_s(1, 32)) else 0)) != 0):
+                        _t95 = _s(_s((v_iVar7) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
+                        v_iVar4 = _t95
+                    if (((1 if (_s(_ld(0x14bcc4798, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t96 = _s(0, 32)
+                        v_iVar3 = _t96
+                    else:
+                        _t98 = _s(((_t97 := ((_s((_ld(0x14bcc4798, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t97, 4, True))[1], 32)
+                        v_iVar3 = _t98
+                    if (((1 if (((((_t99 := ((((0x14bcc47f4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t99, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
+                        _t100 = ((((0x14bcc47f4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                        _t101 = ((0xffffffff) & 0xffffffff)
+                        _st(_t100, 4, _t101)
+                if (((1 if (((((_t102 := ((((0x14bcc47f8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t102, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
+                    _t103 = _s(_s((_ld(0x153607188, 4, True)) - (_ld(0x153607110, 4, True)), 32), 32)
+                    v_iVar4 = _t103
+                    if (((1 if (_s(v_iVar2, 32)) == (_s(2, 32)) else 0)) != 0):
+                        _t104 = _s(_s((v_iVar7) - (_ld(0x153607110, 4, True)), 32), 32)
+                        v_iVar4 = _t104
+                    if (((1 if (_s(_ld(0x14bcc47a0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t105 = _s(0, 32)
+                        v_iVar3 = _t105
+                    else:
+                        _t107 = _s(((_t106 := ((_s((_ld(0x14bcc47a0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t106, 4, True))[1], 32)
+                        v_iVar3 = _t107
+                    if (((1 if (((((_t108 := ((((0x14bcc47f8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t108, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
+                        _t109 = ((((0x14bcc47f8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                        _t110 = ((0xffffffff) & 0xffffffff)
+                        _st(_t109, 4, _t110)
+                if (((1 if (((((_t111 := ((((0x14bcc47fc + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t111, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
+                    _t112 = _s(_s((_ld(0x153607190, 4, True)) - (_ld(0x153607120, 4, True)), 32), 32)
+                    v_iVar4 = _t112
+                    if (((1 if (_s(v_iVar2, 32)) == (_s(3, 32)) else 0)) != 0):
+                        _t113 = _s(_s((v_iVar7) - (_ld(0x153607120, 4, True)), 32), 32)
+                        v_iVar4 = _t113
+                    if (((1 if (_s(_ld(0x14bcc47a8, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t114 = _s(0, 32)
+                        v_iVar3 = _t114
+                    else:
+                        _t116 = _s(((_t115 := ((_s((_ld(0x14bcc47a8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t115, 4, True))[1], 32)
+                        v_iVar3 = _t116
+                    if (((1 if (((((_t117 := ((((0x14bcc47fc + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t117, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
+                        _t118 = ((((0x14bcc47fc + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                        _t119 = ((0xffffffff) & 0xffffffff)
+                        _st(_t118, 4, _t119)
+                if (((1 if (((((_t120 := ((((0x14bcc4800 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t120, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
+                    _t121 = _s(_s((_ld(0x153607198, 4, True)) - (_ld(0x153607130, 4, True)), 32), 32)
+                    v_iVar4 = _t121
+                    if (((1 if (_s(v_iVar2, 32)) == (_s(4, 32)) else 0)) != 0):
+                        _t122 = _s(_s((v_iVar7) - (_ld(0x153607130, 4, True)), 32), 32)
+                        v_iVar4 = _t122
+                    if (((1 if (_s(_ld(0x14bcc47b0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t123 = _s(0, 32)
+                        v_iVar3 = _t123
+                    else:
+                        _t125 = _s(((_t124 := ((_s((_ld(0x14bcc47b0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t124, 4, True))[1], 32)
+                        v_iVar3 = _t125
+                    if (((1 if (((((_t126 := ((((0x14bcc4800 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t126, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
+                        _t127 = ((((0x14bcc4800 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                        _t128 = ((0xffffffff) & 0xffffffff)
+                        _st(_t127, 4, _t128)
+                if (((1 if (((((_t129 := ((((0x14bcc4804 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t129, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
+                    _t130 = _s(_s((_s(_ld(0x1536071a0, 4, True), 32)) - (_ld(0x153607140, 4, True)), 32), 32)
+                    v_iVar4 = _t130
+                    if (((1 if (_s(v_iVar2, 32)) == (_s(5, 32)) else 0)) != 0):
+                        _t131 = _s(_s((v_iVar7) - (_ld(0x153607140, 4, True)), 32), 32)
+                        v_iVar4 = _t131
+                    if (((1 if (_s(_ld(0x14bcc47b8, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t132 = _s(0, 32)
+                        v_iVar3 = _t132
+                    else:
+                        _t134 = _s(((_t133 := ((_s((_ld(0x14bcc47b8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t133, 4, True))[1], 32)
+                        v_iVar3 = _t134
+                    if (((1 if (((((_t135 := ((((0x14bcc4804 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t135, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
+                        _t136 = ((((0x14bcc4804 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                        _t137 = ((0xffffffff) & 0xffffffff)
+                        _st(_t136, 4, _t137)
+                if (((1 if (((((_t138 := ((((0x14bcc4808 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t138, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
+                    _t139 = _s(_s((_ld(0x1536071a8, 4, True)) - (_ld(0x153607150, 4, True)), 32), 32)
+                    v_iVar4 = _t139
+                    if (((1 if (_s(v_iVar2, 32)) == (_s(6, 32)) else 0)) != 0):
+                        _t140 = _s(_s((v_iVar7) - (_ld(0x153607150, 4, True)), 32), 32)
+                        v_iVar4 = _t140
+                    if (((1 if (_s(_ld(0x14bcc47c0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t141 = _s(0, 32)
+                        v_iVar3 = _t141
+                    else:
+                        _t143 = _s(((_t142 := ((_s((_ld(0x14bcc47c0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t142, 4, True))[1], 32)
+                        v_iVar3 = _t143
+                    if (((1 if (((((_t144 := ((((0x14bcc4808 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t144, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
+                        _t145 = ((((0x14bcc4808 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                        _t146 = ((0xffffffff) & 0xffffffff)
+                        _st(_t145, 4, _t146)
+                if (((1 if (((((_t147 := ((((0x14bcc480c + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t147, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
+                    _t148 = _s(_s((_ld(0x1536071b0, 4, True)) - (_ld(0x153607160, 4, True)), 32), 32)
+                    v_iVar4 = _t148
+                    if (((1 if (_s(v_iVar2, 32)) == (_s(7, 32)) else 0)) != 0):
+                        _t149 = _s(_s((v_iVar7) - (_ld(0x153607160, 4, True)), 32), 32)
+                        v_iVar4 = _t149
+                    if (((1 if (_s(_ld(0x14bcc47c8, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
+                        _t151 = _s(((_t150 := ((_s((_ld(0x14bcc47c8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t150, 4, True))[1], 32)
+                        v_iVar5 = _t151
+                    if (((1 if (((((_t152 := ((((0x14bcc480c + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t152, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar4) + (v_iVar5), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
+                        _t153 = ((((0x14bcc480c + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                        _t154 = ((0xffffffff) & 0xffffffff)
+                        _st(_t153, 4, _t154)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142EA60F0(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_uVar1 = 0
+        v_uVar2 = 0
+        v_puVar3 = 0
+        _t13 = ((_ld(0x14bceb0a0, 8, False)) & 0xffffffffffffffff)
+        v_uVar2 = _t13
+        _t14 = ((_ld(0x14bceab10, 8, False)) & 0xffffffffffffffff)
+        v_puVar3 = _t14
+        if (((1 if (_s(_s((((_t15 := ((_s((_ld(0x14bceab18, 8, True)) + (0xc), 64)) & 0xffffffffffffffff)), _ld(_t15, 1, False))[1]) & (1), 32), 32)) != (_s(0, 32)) else 0)) != 0):
+            _t16 = ((_ld(0x14bceab10, 8, False)) & 0xffffffffffffffff)
+            _st(0x14bceb0a0, 8, _t16)
+            F_142EB0430(v_param_1)
+            _t17 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            _st(0x14bceb0a0, 8, _t17)
+            return 0
+        _t19 = ((((_t18 := _ld(0x14bceab10, 8, False)), _ld(_t18, 8, False))[1]) & 0xffffffffffffffff)
+        v_uVar1 = _t19
+        if (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+            if (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
+                F_142DF2230()
+            else:
+                if (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0xfffffffffffffffe) & 0xffffffffffffffff)) else 0)) != 0):
+                    F_142DFEFA0(_ld(0x14bceab10, 8, False))
+                    return 0
+            _t20 = ((_ld(0x14bceab08, 8, False)) & 0xffffffffffffffff)
+            v_uVar2 = _t20
+            F_142DF1380(0xf)
+            _t21 = ((((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            _st(v_puVar3, 8, _t21)
+            _t22 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+            _st(0x14bceab08, 8, _t22)
+            F_143760AE0(0, _ld(0x153607170, 8, False), ((((_t23 := ((_s((_ld(0x14bceab18, 8, True)) + (8), 64)) & 0xffffffffffffffff)), _ld(_t23, 4, False))[1]) & 0xffffffffffffffff))
+            _t24 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            _st(0x14bceab08, 8, _t24)
+            if (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
+                F_142DF1F60()
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142EB0430(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_uVar1 = 0
+        F_143760AE0(v_param_1, _ld(0x14bceb0a0, 8, False), 8)
+        _t4 = ((_ld(0x14bce7818, 8, False)) & 0xffffffffffffffff)
+        v_uVar1 = _t4
+        _t5 = ((_ld(0x14bceb0a0, 8, False)) & 0xffffffffffffffff)
+        _st(0x14bce7818, 8, _t5)
+        F_142E46380(1)
+        _t6 = ((((v_uVar1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _st(0x14bce7818, 8, _t6)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E46380(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        F_143760AE0(v_param_1, _ld(0x14bce7818, 8, False), 8)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142DFEFA0(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 80
+    try:
+        v_param_1 = ((a0) & 0xffffffffffffffff)
+        v_uVar1 = 0
+        v_iVar2 = 0
+        v_uVar3 = 0
+        _t12 = ((_ld(v_param_1, 8, False)) & 0xffffffffffffffff)
+        v_uVar1 = _t12
+        _t13 = (((((((((((v_uVar1) & 0xffffffffffffffff) >> ((0x20) & 63)) & 0xffffffffffffffff)) & 0xffffffff)) & (0xf)) & 0xffffffff)) & 0xffffffff)
+        v_uVar3 = _t13
+        _t14 = (((fb - 16) + (0) * 4) & 0xffffffffffffffff)
+        _t15 = ((_s((_s(v_uVar1, 32)) - (1), 32)) & 0xffffffff)
+        _st(_t14, 4, _t15)
+        if (((1 if ((((((((((v_uVar1) & 0xffffffffffffffff) >> ((0x24) & 63)) & 0xffffffffffffffff)) & (1)) & 0xffffffffffffffff)) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+            _t16 = _s(F_142DF1580(((v_uVar3) & 0xffffffffffffffff)), 32)
+            v_iVar2 = _t16
+            _t18 = (((fb - 16) + (0) * 4) & 0xffffffffffffffff)
+            _t19 = (((((((_t17 := (((fb - 16) + (0) * 4) & 0xffffffffffffffff)), _ld(_t17, 4, False))[1]) + (v_iVar2)) & 0xffffffff)) & 0xffffffff)
+            _st(_t18, 4, _t19)
+        F_142DF0FE0(((v_uVar3) & 0xffffffffffffffff), (fb - 16))
+        _t22 = (((((((((_t20 := (((fb - 16) + (0) * 4) & 0xffffffffffffffff)), _ld(_t20, 4, False))[1]) & 0xffffffffffffffff)) + (((_t21 := ((0x1536070f0 + (((((((v_uVar3) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 8) & 0xffffffffffffffff)), _ld(_t21, 8, False))[1])) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _st(v_param_1, 8, _t22)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142DF0FE0(a0=0, a1=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = ((a0) & 0xffffffffffffffff)
+        v_param_2 = ((a1) & 0xffffffffffffffff)
+        v_uVar1 = 0
+        v_lVar2 = 0
+        v_uVar3 = 0
+        v_iVar4 = 0
+        v_uVar5 = 0
+        v_uVar6 = 0
+        v_uVar7 = 0
+        _t27 = _s(((_t26 := ((0x14bcc4790 + ((((v_param_1) & (0xffffffff)) & 0xffffffffffffffff)) * 8) & 0xffffffffffffffff)), _ld(_t26, 8, False))[1], 64)
+        v_lVar2 = _t27
+        if (((1 if (_s(v_lVar2, 64)) != (_s(0, 64)) else 0)) != 0):
+            _t28 = ((_ld(v_param_2, 4, False)) & 0xffffffff)
+            v_uVar1 = _t28
+            if (((1 if (_s(_ld(0x14bcca880, 1, True), 32)) == (_s(0, 32)) else 0)) != 0):
+                _t30 = _s(((_t29 := ((_s((v_lVar2) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t29, 4, True))[1], 32)
+                v_iVar4 = _t30
+            else:
+                _t32 = _s(((_t31 := ((_s((v_lVar2) + (0x6008), 64)) & 0xffffffffffffffff)), _ld(_t31, 4, True))[1], 32)
+                v_iVar4 = _t32
+            if (((1 if (_s(v_iVar4, 32)) != (_s(0, 32)) else 0)) != 0):
+                if (((1 if (((((_t33 := ((_s((v_lVar2) + (0x600c), 64)) & 0xffffffffffffffff)), _ld(_t33, 4, False))[1]) & 0xffffffff)) <= (((v_uVar1) & 0xffffffff)) else 0)) != 0):
+                    _t35 = (((((v_uVar1) - (((_t34 := ((_s((v_lVar2) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t34, 4, True))[1])) & 0xffffffff)) & 0xffffffff)
+                    _st(v_param_2, 4, _t35)
+                    return 0
+                _t36 = _s(0, 32)
+                v_iVar4 = _t36
+                _t38 = ((_s((((_t37 := ((_s((v_lVar2) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t37, 4, True))[1]) - (1), 32)) & 0xffffffff)
+                v_uVar7 = _t38
+                _t39 = ((0) & 0xffffffff)
+                v_uVar5 = _t39
+                if (((1 if (((1) & 0xffffffff)) < (((v_uVar7) & 0xffffffff)) else 0)) != 0):
+                    while True:
+                        _t40 = ((((((((((((v_uVar7) - (v_uVar5)) & 0xffffffff)) & 0xffffffff) >> ((1) & 31)) & 0xffffffff)) + (v_uVar5)) & 0xffffffff)) & 0xffffffff)
+                        v_uVar6 = _t40
+                        _t41 = ((v_uVar6) & 0xffffffff)
+                        v_uVar3 = _t41
+                        if (((1 if (((((_t42 := (((((v_lVar2) + (((((((v_uVar6) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t42, 4, False))[1]) & 0xffffffff)) <= (((v_uVar1) & 0xffffffff)) else 0)) != 0):
+                            _t43 = ((v_uVar7) & 0xffffffff)
+                            v_uVar3 = _t43
+                            _t44 = ((v_uVar6) & 0xffffffff)
+                            v_uVar5 = _t44
+                        _t45 = ((v_uVar3) & 0xffffffff)
+                        v_uVar7 = _t45
+                        if not (((1 if ((((((v_uVar5) + (1)) & 0xffffffff)) & 0xffffffff)) < (((v_uVar7) & 0xffffffff)) else 0)) != 0):
+                            break
+                while True:
+                    if not (((1 if ((((1 if (((v_uVar5) & 0xffffffff)) <= (((v_uVar7) & 0xffffffff)) else 0)) != 0) and (((1 if (((((_t46 := (((((v_lVar2) + (((((((v_uVar5) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t46, 4, False))[1]) & 0xffffffff)) <= (((v_uVar1) & 0xffffffff)) else 0)) != 0)) else 0)) != 0):
+                        break
+                    _t48 = _s(((_t47 := (((((_s((v_lVar2) + (4), 64)) + (((((((v_uVar5) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t47, 4, True))[1], 32)
+                    v_iVar4 = _t48
+                    _t49 = (((((v_uVar5) + (1)) & 0xffffffff)) & 0xffffffff)
+                    v_uVar5 = _t49
+                _t50 = (((((v_uVar1) - (v_iVar4)) & 0xffffffff)) & 0xffffffff)
+                _st(v_param_2, 4, _t50)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142DF1580(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = ((a0) & 0xffffffffffffffff)
+        return ((((_t2 := ((((0x14bcc47d0 + ((((((((v_param_1) & (0xffffffff)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((4) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t2, 4, False))[1]) & 0xffffffff)
+        return ((0) & 0xffffffff)
+    finally:
+        R.sp = fb
+
+
+def F_142DF2230(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_iVar1 = 0
+        v_iVar2 = 0
+        v_iVar3 = 0
+        v_iVar4 = 0
+        v_lVar5 = 0
+        v_iVar6 = 0
+        _t74 = _s(_ld(0x1536071b8, 4, True), 32)
+        v_iVar1 = _t74
+        if (((1 if (_s(_ld(0x14bcc4858, 4, True), 32)) != (_s(0, 32)) else 0)) != 0):
+            _t75 = _s(((((((_s((_ld(0x14bcc4858, 4, True)) - (1), 32)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x44) & 0xffffffffffffffff)) & 0xffffffffffffffff), 64)
+            v_lVar5 = _t75
+            _t77 = _s(((_t76 := ((((0x14bcc4810 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t76, 4, True))[1], 32)
+            v_iVar3 = _t77
+            if (((1 if (_s(v_iVar3, 32)) == (_s(0, 32)) else 0)) != 0):
+                _t78 = _s(0, 32)
+                v_iVar3 = _t78
+                _t79 = _s(_s(_ld(0x153607170, 8, False), 32), 32)
+                v_iVar6 = _t79
+                if (((1 if (_s(((_t80 := ((((0x14bcc47f0 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t80, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
+                    _t81 = _s(_s((_ld(0x153607178, 4, True)) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
+                    v_iVar4 = _t81
+                    if (((1 if (_s(_ld(0x1536071b8, 4, True), 32)) == (_s(0, 32)) else 0)) != 0):
+                        _t82 = _s(_s((v_iVar6) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
+                        v_iVar4 = _t82
+                    if (((1 if (_s(_ld(0x14bcc4790, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t83 = _s(0, 32)
+                        v_iVar2 = _t83
+                    else:
+                        _t85 = _s(((_t84 := ((_s((_ld(0x14bcc4790, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t84, 4, True))[1], 32)
+                        v_iVar2 = _t85
+                    _t86 = ((((0x14bcc47f0 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                    _t87 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
+                    _st(_t86, 4, _t87)
+                if (((1 if (_s(((_t88 := ((((0x14bcc47f4 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t88, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
+                    _t89 = _s(_s((_ld(0x153607180, 4, True)) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
+                    v_iVar4 = _t89
+                    if (((1 if (_s(v_iVar1, 32)) == (_s(1, 32)) else 0)) != 0):
+                        _t90 = _s(_s((v_iVar6) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
+                        v_iVar4 = _t90
+                    if (((1 if (_s(_ld(0x14bcc4798, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t91 = _s(0, 32)
+                        v_iVar2 = _t91
+                    else:
+                        _t93 = _s(((_t92 := ((_s((_ld(0x14bcc4798, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t92, 4, True))[1], 32)
+                        v_iVar2 = _t93
+                    _t94 = ((((0x14bcc47f4 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                    _t95 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
+                    _st(_t94, 4, _t95)
+                if (((1 if (_s(((_t96 := ((((0x14bcc47f8 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t96, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
+                    _t97 = _s(_s((_ld(0x153607188, 4, True)) - (_ld(0x153607110, 4, True)), 32), 32)
+                    v_iVar4 = _t97
+                    if (((1 if (_s(v_iVar1, 32)) == (_s(2, 32)) else 0)) != 0):
+                        _t98 = _s(_s((v_iVar6) - (_ld(0x153607110, 4, True)), 32), 32)
+                        v_iVar4 = _t98
+                    if (((1 if (_s(_ld(0x14bcc47a0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t99 = _s(0, 32)
+                        v_iVar2 = _t99
+                    else:
+                        _t101 = _s(((_t100 := ((_s((_ld(0x14bcc47a0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t100, 4, True))[1], 32)
+                        v_iVar2 = _t101
+                    _t102 = ((((0x14bcc47f8 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                    _t103 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
+                    _st(_t102, 4, _t103)
+                if (((1 if (_s(((_t104 := ((((0x14bcc47fc + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t104, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
+                    _t105 = _s(_s((_ld(0x153607190, 4, True)) - (_ld(0x153607120, 4, True)), 32), 32)
+                    v_iVar4 = _t105
+                    if (((1 if (_s(v_iVar1, 32)) == (_s(3, 32)) else 0)) != 0):
+                        _t106 = _s(_s((v_iVar6) - (_ld(0x153607120, 4, True)), 32), 32)
+                        v_iVar4 = _t106
+                    if (((1 if (_s(_ld(0x14bcc47a8, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t107 = _s(0, 32)
+                        v_iVar2 = _t107
+                    else:
+                        _t109 = _s(((_t108 := ((_s((_ld(0x14bcc47a8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t108, 4, True))[1], 32)
+                        v_iVar2 = _t109
+                    _t110 = ((((0x14bcc47fc + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                    _t111 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
+                    _st(_t110, 4, _t111)
+                if (((1 if (_s(((_t112 := ((((0x14bcc4800 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t112, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
+                    _t113 = _s(_s((_ld(0x153607198, 4, True)) - (_ld(0x153607130, 4, True)), 32), 32)
+                    v_iVar4 = _t113
+                    if (((1 if (_s(v_iVar1, 32)) == (_s(4, 32)) else 0)) != 0):
+                        _t114 = _s(_s((v_iVar6) - (_ld(0x153607130, 4, True)), 32), 32)
+                        v_iVar4 = _t114
+                    if (((1 if (_s(_ld(0x14bcc47b0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t115 = _s(0, 32)
+                        v_iVar2 = _t115
+                    else:
+                        _t117 = _s(((_t116 := ((_s((_ld(0x14bcc47b0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t116, 4, True))[1], 32)
+                        v_iVar2 = _t117
+                    _t118 = ((((0x14bcc4800 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                    _t119 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
+                    _st(_t118, 4, _t119)
+                if (((1 if (_s(((_t120 := ((((0x14bcc4804 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t120, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
+                    _t121 = _s(_s((_s(_ld(0x1536071a0, 4, True), 32)) - (_ld(0x153607140, 4, True)), 32), 32)
+                    v_iVar4 = _t121
+                    if (((1 if (_s(v_iVar1, 32)) == (_s(5, 32)) else 0)) != 0):
+                        _t122 = _s(_s((v_iVar6) - (_ld(0x153607140, 4, True)), 32), 32)
+                        v_iVar4 = _t122
+                    if (((1 if (_s(_ld(0x14bcc47b8, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t123 = _s(0, 32)
+                        v_iVar2 = _t123
+                    else:
+                        _t125 = _s(((_t124 := ((_s((_ld(0x14bcc47b8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t124, 4, True))[1], 32)
+                        v_iVar2 = _t125
+                    _t126 = ((((0x14bcc4804 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                    _t127 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
+                    _st(_t126, 4, _t127)
+                if (((1 if (_s(((_t128 := ((((0x14bcc4808 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t128, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
+                    _t129 = _s(_s((_ld(0x1536071a8, 4, True)) - (_ld(0x153607150, 4, True)), 32), 32)
+                    v_iVar4 = _t129
+                    if (((1 if (_s(v_iVar1, 32)) == (_s(6, 32)) else 0)) != 0):
+                        _t130 = _s(_s((v_iVar6) - (_ld(0x153607150, 4, True)), 32), 32)
+                        v_iVar4 = _t130
+                    if (((1 if (_s(_ld(0x14bcc47c0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
+                        _t131 = _s(0, 32)
+                        v_iVar2 = _t131
+                    else:
+                        _t133 = _s(((_t132 := ((_s((_ld(0x14bcc47c0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t132, 4, True))[1], 32)
+                        v_iVar2 = _t133
+                    _t134 = ((((0x14bcc4808 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                    _t135 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
+                    _st(_t134, 4, _t135)
+                if (((1 if (_s(((_t136 := ((((0x14bcc480c + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t136, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
+                    _t137 = _s(_s((_ld(0x1536071b0, 4, True)) - (_ld(0x153607160, 4, True)), 32), 32)
+                    v_iVar4 = _t137
+                    if (((1 if (_s(v_iVar1, 32)) == (_s(7, 32)) else 0)) != 0):
+                        _t138 = _s(_s((v_iVar6) - (_ld(0x153607160, 4, True)), 32), 32)
+                        v_iVar4 = _t138
+                    if (((1 if (_s(_ld(0x14bcc47c8, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
+                        _t140 = _s(((_t139 := ((_s((_ld(0x14bcc47c8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t139, 4, True))[1], 32)
+                        v_iVar3 = _t140
+                    _t141 = ((((0x14bcc480c + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                    _t142 = _s(_s((v_iVar4) + (v_iVar3), 32), 32)
+                    _st(_t141, 4, _t142)
+                _t144 = _s(((_t143 := ((((0x14bcc4810 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t143, 4, True))[1], 32)
+                v_iVar3 = _t144
+            _t145 = ((((0x14bcc4810 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            _t146 = _s(_s((v_iVar3) + (1), 32), 32)
+            _st(_t145, 4, _t146)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142EA5CF0(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_lVar1 = 0
+        v_uVar2 = 0
+        v_uVar3 = 0
+        v_pvVar4 = 0
+        pc = 0
+        while True:
+            if pc == 0:
+                F_143760AE0(v_param_1, _ld(0x14bceab20, 8, False), 0xd0)
+                _t129 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
+                v_pvVar4 = _t129
+                _t131 = _s(((_t130 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x58), 64)) & 0xffffffffffffffff)), _ld(_t130, 8, True))[1], 64)
+                v_lVar1 = _t131
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
+                    pc = 7
+                    continue
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 1
+                    continue
+                F_142DF2230()
+                pc = 4
+                continue
+            elif pc == 1:
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
+                    pc = 2
+                    continue
+                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x58), 64)) & 0xffffffffffffffff))
+                pc = 9
+                continue
+            elif pc == 2:
+                pc = 3
+            elif pc == 3:
+                pc = 4
+            elif pc == 4:
+                _t138 = ((_ld(0x14bceab18, 8, False)) & 0xffffffffffffffff)
+                v_uVar3 = _t138
+                F_142DF1380(7)
+                _t139 = ((_s((_s(v_pvVar4, 64)) + (0x58), 64)) & 0xffffffffffffffff)
+                _t140 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(_t139, 8, _t140)
+                _t141 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(0x14bceab18, 8, _t141)
+                F_143760AE0(0, _ld(0x153607170, 8, False), 0x10)
+                _t142 = ((_ld(0x14bceab10, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t142
+                _t143 = ((_ld(0x14bceab18, 8, False)) & 0xffffffffffffffff)
+                _st(0x14bceab10, 8, _t143)
+                F_142EA60F0(1)
+                _t144 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x14bceab10, 8, _t144)
+                _t145 = ((((v_uVar3) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x14bceab18, 8, _t145)
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 5
+                    continue
+                F_142DF1F60()
+                pc = 6
+                continue
+            elif pc == 5:
+                pc = 6
+            elif pc == 6:
+                pc = 8
+                continue
+            elif pc == 7:
+                pc = 8
+            elif pc == 8:
+                pc = 9
+            elif pc == 9:
+                _t148 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
+                v_pvVar4 = _t148
+                _t150 = _s(((_t149 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x60), 64)) & 0xffffffffffffffff)), _ld(_t149, 8, True))[1], 64)
+                v_lVar1 = _t150
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
+                    pc = 16
+                    continue
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 10
+                    continue
+                F_142DF2230()
+                pc = 13
+                continue
+            elif pc == 10:
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
+                    pc = 11
+                    continue
+                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x60), 64)) & 0xffffffffffffffff))
+                pc = 18
+                continue
+            elif pc == 11:
+                pc = 12
+            elif pc == 12:
+                pc = 13
+            elif pc == 13:
+                _t157 = ((_ld(0x14bce8df8, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t157
+                _t158 = ((F_142E65D10()) & 0xffffffffffffffff)
+                _st(0x14bce8df8, 8, _t158)
+                _t159 = ((_s((_s(v_pvVar4, 64)) + (0x60), 64)) & 0xffffffffffffffff)
+                _t160 = ((_ld(0x14bce8df8, 8, False)) & 0xffffffffffffffff)
+                _st(_t159, 8, _t160)
+                F_142E67E10(0, ((((_t161 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (2), 64)) & 0xffffffffffffffff)), _ld(_t161, 2, False))[1]) & 0xffffffffffffffff))
+                _t162 = ((v_uVar2) & 0xffffffffffffffff)
+                _st(0x14bce8df8, 8, _t162)
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 14
+                    continue
+                F_142DF1F60()
+                pc = 15
+                continue
+            elif pc == 14:
+                pc = 15
+            elif pc == 15:
+                pc = 17
+                continue
+            elif pc == 16:
+                pc = 17
+            elif pc == 17:
+                pc = 18
+            elif pc == 18:
+                _t165 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
+                v_pvVar4 = _t165
+                _t167 = _s(((_t166 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x68), 64)) & 0xffffffffffffffff)), _ld(_t166, 8, True))[1], 64)
+                v_lVar1 = _t167
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
+                    pc = 25
+                    continue
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 19
+                    continue
+                F_142DF2230()
+                pc = 22
+                continue
+            elif pc == 19:
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
+                    pc = 20
+                    continue
+                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x68), 64)) & 0xffffffffffffffff))
+                pc = 27
+                continue
+            elif pc == 20:
+                pc = 21
+            elif pc == 21:
+                pc = 22
+            elif pc == 22:
+                _t174 = ((_ld(0x14bceaaa0, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t174
+                F_142DF1380(1)
+                _t175 = ((_s((_s(v_pvVar4, 64)) + (0x68), 64)) & 0xffffffffffffffff)
+                _t176 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(_t175, 8, _t176)
+                _t177 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(0x14bceaaa0, 8, _t177)
+                F_143760AE0(0, _ld(0x153607170, 8, False), (((((((_t178 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (8), 64)) & 0xffffffffffffffff)), _ld(_t178, 1, False))[1]) & 0xffffffffffffffff)) << ((3) & 63)) & 0xffffffffffffffff))
+                _t179 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x14bceaaa0, 8, _t179)
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 23
+                    continue
+                F_142DF1F60()
+                pc = 24
+                continue
+            elif pc == 23:
+                pc = 24
+            elif pc == 24:
+                pc = 26
+                continue
+            elif pc == 25:
+                pc = 26
+            elif pc == 26:
+                pc = 27
+            elif pc == 27:
+                _t182 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
+                v_pvVar4 = _t182
+                _t184 = _s(((_t183 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x70), 64)) & 0xffffffffffffffff)), _ld(_t183, 8, True))[1], 64)
+                v_lVar1 = _t184
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
+                    pc = 34
+                    continue
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 28
+                    continue
+                F_142DF2230()
+                pc = 31
+                continue
+            elif pc == 28:
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
+                    pc = 29
+                    continue
+                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x70), 64)) & 0xffffffffffffffff))
+                pc = 36
+                continue
+            elif pc == 29:
+                pc = 30
+            elif pc == 30:
+                pc = 31
+            elif pc == 31:
+                _t191 = ((_ld(0x14bceaaa8, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t191
+                F_142DF1380(3)
+                _t192 = ((_s((_s(v_pvVar4, 64)) + (0x70), 64)) & 0xffffffffffffffff)
+                _t193 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(_t192, 8, _t193)
+                _t194 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(0x14bceaaa8, 8, _t194)
+                F_143760AE0(0, _ld(0x153607170, 8, False), (((((((_t195 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x24), 64)) & 0xffffffffffffffff)), _ld(_t195, 4, False))[1]) & 0xffffffffffffffff)) & (0xfffffffffffffffe)) & 0xffffffffffffffff))
+                _t196 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x14bceaaa8, 8, _t196)
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 32
+                    continue
+                F_142DF1F60()
+                pc = 33
+                continue
+            elif pc == 32:
+                pc = 33
+            elif pc == 33:
+                pc = 35
+                continue
+            elif pc == 34:
+                pc = 35
+            elif pc == 35:
+                pc = 36
+            elif pc == 36:
+                _t199 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
+                v_pvVar4 = _t199
+                _t200 = ((_ld(0x14bceaaf8, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t200
+                if not (((1 if (_s(((_t203 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x78), 64)) & 0xffffffffffffffff)), _ld(_t203, 8, True))[1], 64)) != (_s(0, 64)) else 0)) != 0):
+                    pc = 37
+                    continue
+                F_142DF1380(0xf)
+                _t204 = ((_s((_s(v_pvVar4, 64)) + (0x78), 64)) & 0xffffffffffffffff)
+                _t205 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(_t204, 8, _t205)
+                _t206 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(0x14bceaaf8, 8, _t206)
+                F_142EA61D0(0)
+                F_1465F7110(_s((_s(v_pvVar4, 64)) + (0x78), 64), _ld(0x14bceab20, 8, False))
+                pc = 38
+                continue
+            elif pc == 37:
+                pc = 38
+            elif pc == 38:
+                _t207 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
+                v_pvVar4 = _t207
+                _t209 = _s(((_t208 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xb8), 64)) & 0xffffffffffffffff)), _ld(_t208, 8, True))[1], 64)
+                v_lVar1 = _t209
+                _t210 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x14bceaaf8, 8, _t210)
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
+                    pc = 45
+                    continue
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 39
+                    continue
+                F_142DF2230()
+                pc = 42
+                continue
+            elif pc == 39:
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
+                    pc = 40
+                    continue
+                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xb8), 64)) & 0xffffffffffffffff))
+                pc = 47
+                continue
+            elif pc == 40:
+                pc = 41
+            elif pc == 41:
+                pc = 42
+            elif pc == 42:
+                _t217 = ((_ld(0x14bce7790, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t217
+                _t218 = ((F_142E41BC0()) & 0xffffffffffffffff)
+                _st(0x14bce7790, 8, _t218)
+                _t219 = ((_s((_s(v_pvVar4, 64)) + (0xb8), 64)) & 0xffffffffffffffff)
+                _t220 = ((_ld(0x14bce7790, 8, False)) & 0xffffffffffffffff)
+                _st(_t219, 8, _t220)
+                F_142E43B30(0, ((((_t221 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (8), 64)) & 0xffffffffffffffff)), _ld(_t221, 1, False))[1]) & 0xffffffffffffffff))
+                _t222 = ((v_uVar2) & 0xffffffffffffffff)
+                _st(0x14bce7790, 8, _t222)
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 43
+                    continue
+                F_142DF1F60()
+                pc = 44
+                continue
+            elif pc == 43:
+                pc = 44
+            elif pc == 44:
+                pc = 46
+                continue
+            elif pc == 45:
+                pc = 46
+            elif pc == 46:
+                pc = 47
+            elif pc == 47:
+                _t225 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
+                v_pvVar4 = _t225
+                _t227 = _s(((_t226 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xc0), 64)) & 0xffffffffffffffff)), _ld(_t226, 8, True))[1], 64)
+                v_lVar1 = _t227
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
+                    pc = 54
+                    continue
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 48
+                    continue
+                F_142DF2230()
+                pc = 51
+                continue
+            elif pc == 48:
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
+                    pc = 49
+                    continue
+                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xc0), 64)) & 0xffffffffffffffff))
+                pc = 56
+                continue
+            elif pc == 49:
+                pc = 50
+            elif pc == 50:
+                pc = 51
+            elif pc == 51:
+                _t234 = ((_ld(0x14bceaac8, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t234
+                F_142DF1380(0xf)
+                _t235 = ((_s((_s(v_pvVar4, 64)) + (0xc0), 64)) & 0xffffffffffffffff)
+                _t236 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(_t235, 8, _t236)
+                _t237 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(0x14bceaac8, 8, _t237)
+                F_142EA35F0(0)
+                _t238 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x14bceaac8, 8, _t238)
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 52
+                    continue
+                F_142DF1F60()
+                pc = 53
+                continue
+            elif pc == 52:
+                pc = 53
+            elif pc == 53:
+                pc = 55
+                continue
+            elif pc == 54:
+                pc = 55
+            elif pc == 55:
+                pc = 56
+            elif pc == 56:
+                _t241 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
+                v_pvVar4 = _t241
+                _t243 = _s(((_t242 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xc8), 64)) & 0xffffffffffffffff)), _ld(_t242, 8, True))[1], 64)
+                v_lVar1 = _t243
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
+                    pc = 63
+                    continue
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 57
+                    continue
+                F_142DF2230()
+                pc = 60
+                continue
+            elif pc == 57:
+                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
+                    pc = 58
+                    continue
+                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xc8), 64)) & 0xffffffffffffffff))
+                return 0
+            elif pc == 58:
+                pc = 59
+            elif pc == 59:
+                pc = 60
+            elif pc == 60:
+                _t250 = ((_ld(0x14bceaad0, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t250
+                F_142DF1380(0xf)
+                _t251 = ((_s((_s(v_pvVar4, 64)) + (0xc8), 64)) & 0xffffffffffffffff)
+                _t252 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(_t251, 8, _t252)
+                _t253 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(0x14bceaad0, 8, _t253)
+                F_142EA3700(0)
+                _t254 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x14bceaad0, 8, _t254)
+                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                    pc = 61
+                    continue
+                F_142DF1F60()
+                pc = 62
+                continue
+            elif pc == 61:
+                pc = 62
+            elif pc == 62:
+                pc = 64
+                continue
+            elif pc == 63:
+                pc = 64
+            elif pc == 64:
+                return 0
+    finally:
+        R.sp = fb
+
+
+def F_142EA3700(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_lVar1 = 0
+        v_uVar2 = 0
+        v_puVar3 = 0
+        F_143760AE0(v_param_1, _ld(0x14bceaad0, 8, False), 0x10)
+        _t10 = ((_ld(0x14bceaad0, 8, False)) & 0xffffffffffffffff)
+        v_puVar3 = _t10
+        _t12 = _s(((_t11 := ((((_ld(0x14bceaad0, 8, False) + (2) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t11, 8, True))[1], 64)
+        v_lVar1 = _t12
+        if (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
+            if (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                F_142DF2230()
+            else:
+                if (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
+                    F_142DFEFA0(((((_ld(0x14bceaad0, 8, False) + (2) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff))
+                    return 0
+            _t13 = ((_ld(0x14bce77c8, 8, False)) & 0xffffffffffffffff)
+            v_uVar2 = _t13
+            _t14 = ((F_142E42110()) & 0xffffffffffffffff)
+            _st(0x14bce77c8, 8, _t14)
+            _t15 = ((((v_puVar3 + (2) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            _t16 = ((_ld(0x14bce77c8, 8, False)) & 0xffffffffffffffff)
+            _st(_t15, 8, _t16)
+            F_142E463A0(0, ((((((((_t17 := _ld(0x14bceaad0, 8, False)), _ld(_t17, 4, False))[1]) & 0xffffffff) >> ((1) & 31)) & 0xffffffff)) & 0xffffffffffffffff))
+            _t18 = ((v_uVar2) & 0xffffffffffffffff)
+            _st(0x14bce77c8, 8, _t18)
+            if (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
+                F_142DF1F60()
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E463A0(a0=0, a1=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_param_2 = _s(a1, 64)
+        F_143760AE0(v_param_1, _ld(0x14bce77c8, 8, False), _s(_s(v_param_2, 64) * _s(2, 64), 64))
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E42110(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        F_142DF1380(1)
+        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+        return ((0) & 0xffffffffffffffff)
+    finally:
+        R.sp = fb
+
+
+def F_142EA35F0(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_uVar1 = 0
+        v_uVar2 = 0
+        v_puVar3 = 0
+        pc = 0
+        while True:
+            if pc == 0:
+                F_143760AE0(v_param_1, _ld(0x14bceaac8, 8, False), 0x20)
+                _t34 = ((_ld(0x14bceaac8, 8, False)) & 0xffffffffffffffff)
+                v_puVar3 = _t34
+                _t36 = ((((_t35 := _ld(0x14bceaac8, 8, False)), _ld(_t35, 8, False))[1]) & 0xffffffffffffffff)
+                v_uVar1 = _t36
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 7
+                    continue
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 1
+                    continue
+                F_142DF2230()
+                pc = 4
+                continue
+            elif pc == 1:
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0xfffffffffffffffe) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 2
+                    continue
+                F_142DFEFA0(_ld(0x14bceaac8, 8, False))
+                pc = 9
+                continue
+            elif pc == 2:
+                pc = 3
+            elif pc == 3:
+                pc = 4
+            elif pc == 4:
+                _t43 = ((_ld(0x14bce76c8, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t43
+                _t44 = ((F_142E420C0()) & 0xffffffffffffffff)
+                _st(0x14bce76c8, 8, _t44)
+                _t45 = ((_ld(0x14bce76c8, 8, False)) & 0xffffffffffffffff)
+                _st(v_puVar3, 8, _t45)
+                F_142E46330(0, ((((((((((_t46 := ((_ld(0x14bceaac8, 8, False) + (2) * 8) & 0xffffffffffffffff)), _ld(_t46, 8, False))[1]) & 0xffffffff)) & 0xffffffff) >> ((3) & 31)) & 0xffffffff)) & 0xffffffffffffffff))
+                _t47 = ((v_uVar2) & 0xffffffffffffffff)
+                _st(0x14bce76c8, 8, _t47)
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 5
+                    continue
+                F_142DF1F60()
+                pc = 6
+                continue
+            elif pc == 5:
+                pc = 6
+            elif pc == 6:
+                pc = 8
+                continue
+            elif pc == 7:
+                pc = 8
+            elif pc == 8:
+                pc = 9
+            elif pc == 9:
+                _t50 = ((_ld(0x14bceaac8, 8, False)) & 0xffffffffffffffff)
+                v_puVar3 = _t50
+                _t52 = ((((_t51 := ((_ld(0x14bceaac8, 8, False) + (1) * 8) & 0xffffffffffffffff)), _ld(_t51, 8, False))[1]) & 0xffffffffffffffff)
+                v_uVar1 = _t52
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 16
+                    continue
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 10
+                    continue
+                F_142DF2230()
+                pc = 13
+                continue
+            elif pc == 10:
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0xfffffffffffffffe) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 11
+                    continue
+                F_142DFEFA0(((_ld(0x14bceaac8, 8, False) + (1) * 8) & 0xffffffffffffffff))
+                return 0
+            elif pc == 11:
+                pc = 12
+            elif pc == 12:
+                pc = 13
+            elif pc == 13:
+                _t59 = ((_ld(0x14bce77c8, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t59
+                _t60 = ((F_142E42110()) & 0xffffffffffffffff)
+                _st(0x14bce77c8, 8, _t60)
+                _t61 = ((v_puVar3 + (1) * 8) & 0xffffffffffffffff)
+                _t62 = ((_ld(0x14bce77c8, 8, False)) & 0xffffffffffffffff)
+                _st(_t61, 8, _t62)
+                F_142E463A0(0, ((((_t63 := ((_s((_s(_ld(0x14bceaac8, 8, False), 64)) + (0x14), 64)) & 0xffffffffffffffff)), _ld(_t63, 2, False))[1]) & 0xffffffffffffffff))
+                _t64 = ((v_uVar2) & 0xffffffffffffffff)
+                _st(0x14bce77c8, 8, _t64)
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 14
+                    continue
+                F_142DF1F60()
+                pc = 15
+                continue
+            elif pc == 14:
+                pc = 15
+            elif pc == 15:
+                pc = 17
+                continue
+            elif pc == 16:
+                pc = 17
+            elif pc == 17:
+                return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E46330(a0=0, a1=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_param_2 = _s(a1, 64)
+        F_143760AE0(v_param_1, _ld(0x14bce76c8, 8, False), _s(_s(v_param_2, 64) * _s(8, 64), 64))
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E420C0(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        F_142DF1380(7)
+        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+        return ((0) & 0xffffffffffffffff)
+    finally:
+        R.sp = fb
+
+
+def F_142E43B30(a0=0, a1=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_param_2 = _s(a1, 64)
+        F_143760AE0(v_param_1, _ld(0x14bce7790, 8, False), _s(_s(v_param_2, 64) * _s(0x18, 64), 64))
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E41BC0(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        F_142DF1380(3)
+        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+        return ((0) & 0xffffffffffffffff)
+    finally:
+        R.sp = fb
+
+
+def F_1465F7110(a0=0, a1=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = ((a0) & 0xffffffffffffffff)
+        v_param_2 = ((a1) & 0xffffffffffffffff)
+        H[0x1465f7490](R, [v_param_2])
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142EA61D0(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_plVar1 = 0
+        v_uVar2 = 0
+        v_uVar3 = 0
+        F_143760AE0(v_param_1, _ld(0x14bceaaf8, 8, False), 0x80)
+        _t12 = ((_ld(0x14bceaaf8, 8, False)) & 0xffffffffffffffff)
+        v_plVar1 = _t12
+        _t13 = ((_ld(0x14bceaae8, 8, True)) & 0xffffffffffffffff)
+        v_uVar2 = _t13
+        if (((1 if (_s(((_t14 := _ld(0x14bceaaf8, 8, False)), _ld(_t14, 8, True))[1], 64)) != (_s(0, 64)) else 0)) != 0):
+            F_142DF1380(7)
+            _t15 = _s(_ld(0x153607170, 8, True), 64)
+            _st(v_plVar1, 8, _t15)
+            _t16 = _s(_ld(0x153607170, 8, True), 64)
+            _st(0x14bceaae8, 8, _t16)
+            F_142EA6280(0, ((((_t17 := ((_s((_ld(0x14bceab20, 8, True)) + (9), 64)) & 0xffffffffffffffff)), _ld(_t17, 1, False))[1]) & 0xffffffffffffffff))
+        _t18 = ((_ld(0x14bceaaf0, 8, False)) & 0xffffffffffffffff)
+        v_uVar3 = _t18
+        _t19 = ((((_ld(0x14bceaaf8, 8, False) + (3) * 8) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        v_plVar1 = _t19
+        _t20 = _s(v_uVar2, 64)
+        _st(0x14bceaae8, 8, _t20)
+        _t21 = ((v_plVar1) & 0xffffffffffffffff)
+        _st(0x14bceaaf0, 8, _t21)
+        F_143760AE0(1, v_plVar1, 0x68)
+        H[0x1465f7050](R, [v_plVar1])
+        _t22 = ((((v_uVar3) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _st(0x14bceaaf0, 8, _t22)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142EA6280(a0=0, a1=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_param_2 = _s(a1, 64)
+        v_uVar1 = 0
+        v_uVar2 = 0
+        v_uVar3 = 0
+        v_puVar4 = 0
+        v_puVar5 = 0
+        pc = 0
+        while True:
+            if pc == 0:
+                F_143760AE0(v_param_1, _ld(0x14bceaae8, 8, False), _s(_s(v_param_2, 64) * _s(0x238, 64), 64))
+                _t110 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
+                v_puVar5 = _t110
+                pc = 1
+            elif pc == 1:
+                if not (((1 if (_s(v_param_2, 64)) == (_s(0, 64)) else 0)) != 0):
+                    pc = 2
+                    continue
+                return 0
+            elif pc == 2:
+                pc = 3
+            elif pc == 3:
+                _t116 = ((v_puVar5) & 0xffffffffffffffff)
+                _st(0x14bceaae8, 8, _t116)
+                F_143760AE0(1, v_puVar5, 0x238)
+                _t117 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
+                v_puVar4 = _t117
+                _t119 = ((((_t118 := _ld(0x14bceaae8, 8, False)), _ld(_t118, 8, False))[1]) & 0xffffffffffffffff)
+                v_uVar1 = _t119
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 10
+                    continue
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 4
+                    continue
+                F_142DF2230()
+                pc = 7
+                continue
+            elif pc == 4:
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0xfffffffffffffffe) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 5
+                    continue
+                F_142DFEFA0(_ld(0x14bceaae8, 8, False))
+                pc = 12
+                continue
+            elif pc == 5:
+                pc = 6
+            elif pc == 6:
+                pc = 7
+            elif pc == 7:
+                _t126 = ((_ld(0x14bceaae0, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t126
+                F_142DF1380(3)
+                _t127 = ((((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(v_puVar4, 8, _t127)
+                _t128 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                _st(0x14bceaae0, 8, _t128)
+                F_143760AE0(0, _ld(0x153607170, 8, False), (((((((_t129 := ((_s((_ld(0x14bceab20, 8, True)) + (8), 64)) & 0xffffffffffffffff)), _ld(_t129, 1, False))[1]) & 0xffffffffffffffff)) << ((4) & 63)) & 0xffffffffffffffff))
+                _t130 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x14bceaae0, 8, _t130)
+                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 8
+                    continue
+                F_142DF1F60()
+                pc = 9
+                continue
+            elif pc == 8:
+                pc = 9
+            elif pc == 9:
+                pc = 11
+                continue
+            elif pc == 10:
+                pc = 11
+            elif pc == 11:
+                pc = 12
+            elif pc == 12:
+                _t133 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
+                v_puVar4 = _t133
+                _t134 = ((_ld(0x14bce7248, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t134
+                if not (((1 if (((((_t137 := ((_ld(0x14bceaae8, 8, False) + (0xa) * 8) & 0xffffffffffffffff)), _ld(_t137, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 13
+                    continue
+                _t138 = ((F_142E41E20()) & 0xffffffffffffffff)
+                _st(0x14bce7248, 8, _t138)
+                _t139 = ((v_puVar4 + (0xa) * 8) & 0xffffffffffffffff)
+                _t140 = ((_ld(0x14bce7248, 8, False)) & 0xffffffffffffffff)
+                _st(_t139, 8, _t140)
+                F_142E46090(0, ((((_s(_s(_s(((_t141 := ((_ld(0x14bceaae8, 8, False) + (1) * 8) & 0xffffffffffffffff)), _ld(_t141, 8, False))[1], 32), 32) * _s(6, 32), 32)) & 0xffffffff)) & 0xffffffffffffffff))
+                pc = 14
+                continue
+            elif pc == 13:
+                pc = 14
+            elif pc == 14:
+                _t142 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
+                v_puVar4 = _t142
+                if not (((1 if (((((_t145 := ((_ld(0x14bceaae8, 8, False) + (0xb) * 8) & 0xffffffffffffffff)), _ld(_t145, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 15
+                    continue
+                _t146 = ((v_uVar2) & 0xffffffffffffffff)
+                _st(0x14bce7248, 8, _t146)
+                _t147 = ((F_142E41E20()) & 0xffffffffffffffff)
+                _st(0x14bce7248, 8, _t147)
+                _t148 = ((v_puVar4 + (0xb) * 8) & 0xffffffffffffffff)
+                _t149 = ((_ld(0x14bce7248, 8, False)) & 0xffffffffffffffff)
+                _st(_t148, 8, _t149)
+                F_142E46090(0, ((((_s((((_t150 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0xc), 64)) & 0xffffffffffffffff)), _ld(_t150, 4, True))[1]) << ((4) & 31), 32)) & 0xffffffff)) & 0xffffffffffffffff))
+                pc = 16
+                continue
+            elif pc == 15:
+                pc = 16
+            elif pc == 16:
+                _t151 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
+                v_puVar4 = _t151
+                _t152 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
+                v_uVar3 = _t152
+                _t153 = ((v_uVar2) & 0xffffffffffffffff)
+                _st(0x14bce7248, 8, _t153)
+                if not (((1 if (((((_t156 := ((_ld(0x14bceaae8, 8, False) + (0xc) * 8) & 0xffffffffffffffff)), _ld(_t156, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 17
+                    continue
+                _t157 = ((F_142E41E00()) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t157)
+                _t158 = ((v_puVar4 + (0xc) * 8) & 0xffffffffffffffff)
+                _t159 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
+                _st(_t158, 8, _t159)
+                F_142E46070(0, ((((_t160 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0xc), 64)) & 0xffffffffffffffff)), _ld(_t160, 4, False))[1]) & 0xffffffffffffffff))
+                pc = 18
+                continue
+            elif pc == 17:
+                pc = 18
+            elif pc == 18:
+                _t161 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
+                v_puVar4 = _t161
+                if not (((1 if (((((_t164 := ((_ld(0x14bceaae8, 8, False) + (0xd) * 8) & 0xffffffffffffffff)), _ld(_t164, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 19
+                    continue
+                _t165 = ((v_uVar3) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t165)
+                _t166 = ((F_142E41E00()) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t166)
+                _t167 = ((v_puVar4 + (0xd) * 8) & 0xffffffffffffffff)
+                _t168 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
+                _st(_t167, 8, _t168)
+                F_142E46070(0, ((((((((_t169 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0x1c), 64)) & 0xffffffffffffffff)), _ld(_t169, 4, False))[1]) & 0xffffffff) >> ((2) & 31)) & 0xffffffff)) & 0xffffffffffffffff))
+                pc = 20
+                continue
+            elif pc == 19:
+                pc = 20
+            elif pc == 20:
+                _t170 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
+                v_puVar4 = _t170
+                if not (((1 if (((((_t173 := ((_ld(0x14bceaae8, 8, False) + (0xe) * 8) & 0xffffffffffffffff)), _ld(_t173, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 21
+                    continue
+                _t174 = ((v_uVar3) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t174)
+                _t175 = ((F_142E41E00()) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t175)
+                _t176 = ((v_puVar4 + (0xe) * 8) & 0xffffffffffffffff)
+                _t177 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
+                _st(_t176, 8, _t177)
+                F_142E46070(0, ((((_s(_s(_s(((_t178 := ((_ld(0x14bceaae8, 8, False) + (4) * 8) & 0xffffffffffffffff)), _ld(_t178, 8, False))[1], 32), 32) * _s(2, 32), 32)) & 0xffffffff)) & 0xffffffffffffffff))
+                pc = 22
+                continue
+            elif pc == 21:
+                pc = 22
+            elif pc == 22:
+                _t179 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
+                v_puVar4 = _t179
+                if not (((1 if (((((_t182 := ((_ld(0x14bceaae8, 8, False) + (0xf) * 8) & 0xffffffffffffffff)), _ld(_t182, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 23
+                    continue
+                _t183 = ((v_uVar3) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t183)
+                _t184 = ((F_142E41E00()) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t184)
+                _t185 = ((v_puVar4 + (0xf) * 8) & 0xffffffffffffffff)
+                _t186 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
+                _st(_t185, 8, _t186)
+                F_142E46070(0, ((((((((_t187 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0x34), 64)) & 0xffffffffffffffff)), _ld(_t187, 4, False))[1]) & 0xffffffff) >> ((2) & 31)) & 0xffffffff)) & 0xffffffffffffffff))
+                pc = 24
+                continue
+            elif pc == 23:
+                pc = 24
+            elif pc == 24:
+                _t188 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
+                v_puVar4 = _t188
+                if not (((1 if (((((_t191 := ((_ld(0x14bceaae8, 8, False) + (0x10) * 8) & 0xffffffffffffffff)), _ld(_t191, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 25
+                    continue
+                _t192 = ((v_uVar3) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t192)
+                _t193 = ((F_142E41E00()) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t193)
+                _t194 = ((v_puVar4 + (0x10) * 8) & 0xffffffffffffffff)
+                _t195 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
+                _st(_t194, 8, _t195)
+                F_142E46070(0, ((((((((_t196 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0x3c), 64)) & 0xffffffffffffffff)), _ld(_t196, 4, False))[1]) & 0xffffffff) >> ((2) & 31)) & 0xffffffff)) & 0xffffffffffffffff))
+                pc = 26
+                continue
+            elif pc == 25:
+                pc = 26
+            elif pc == 26:
+                _t197 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
+                v_puVar4 = _t197
+                if not (((1 if (((((_t200 := ((_ld(0x14bceaae8, 8, False) + (0x11) * 8) & 0xffffffffffffffff)), _ld(_t200, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 27
+                    continue
+                _t201 = ((v_uVar3) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t201)
+                _t202 = ((F_142E41E00()) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t202)
+                _t203 = ((v_puVar4 + (0x11) * 8) & 0xffffffffffffffff)
+                _t204 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
+                _st(_t203, 8, _t204)
+                F_142E46070(0, ((((((_t205 := ((_ld(0x14bceaae8, 8, False) + (8) * 8) & 0xffffffffffffffff)), _ld(_t205, 8, False))[1]) & 0xffffffff)) & 0xffffffffffffffff))
+                pc = 28
+                continue
+            elif pc == 27:
+                pc = 28
+            elif pc == 28:
+                _t206 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
+                v_puVar4 = _t206
+                _t207 = ((_ld(0x14bce72e0, 8, False)) & 0xffffffffffffffff)
+                v_uVar2 = _t207
+                _t208 = ((v_uVar3) & 0xffffffffffffffff)
+                _st(0x14bce72d8, 8, _t208)
+                if not (((1 if (((((_t211 := ((_ld(0x14bceaae8, 8, False) + (0x12) * 8) & 0xffffffffffffffff)), _ld(_t211, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                    pc = 29
+                    continue
+                _t212 = ((F_142E41DE0()) & 0xffffffffffffffff)
+                _st(0x14bce72e0, 8, _t212)
+                _t213 = ((v_puVar4 + (0x12) * 8) & 0xffffffffffffffff)
+                _t214 = ((_ld(0x14bce72e0, 8, False)) & 0xffffffffffffffff)
+                _st(_t213, 8, _t214)
+                F_142E46050(0, ((((_s((((_t215 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0xc), 64)) & 0xffffffffffffffff)), _ld(_t215, 4, True))[1]) << ((3) & 31), 32)) & 0xffffffff)) & 0xffffffffffffffff))
+                pc = 30
+                continue
+            elif pc == 29:
+                pc = 30
+            elif pc == 30:
+                _t216 = ((((v_puVar5 + (0x47) * 8) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                v_puVar5 = _t216
+                _t217 = _s(_s((v_param_2) + (_s(-(1), 32)), 64), 64)
+                v_param_2 = _t217
+                _t218 = ((v_uVar2) & 0xffffffffffffffff)
+                _st(0x14bce72e0, 8, _t218)
+                pc = 31
+            elif pc == 31:
+                if ((1) != 0):
+                    pc = 1
+                    continue
+                pc = 32
+            elif pc == 32:
+                return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E46050(a0=0, a1=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_param_2 = _s(a1, 64)
+        F_143760AE0(v_param_1, _ld(0x14bce72e0, 8, False), _s(_s(v_param_2, 64) * _s(4, 64), 64))
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E41DE0(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        F_142DF1380(3)
+        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+        return ((0) & 0xffffffffffffffff)
+    finally:
+        R.sp = fb
+
+
+def F_142E46070(a0=0, a1=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_param_2 = _s(a1, 64)
+        F_143760AE0(v_param_1, _ld(0x14bce72d8, 8, False), _s(_s(v_param_2, 64) * _s(4, 64), 64))
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E41E00(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        F_142DF1380(3)
+        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+        return ((0) & 0xffffffffffffffff)
+    finally:
+        R.sp = fb
+
+
+def F_142E46090(a0=0, a1=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_param_2 = _s(a1, 64)
+        F_143760AE0(v_param_1, _ld(0x14bce7248, 8, False), _s(_s(v_param_2, 64) * _s(2, 64), 64))
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E41E20(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        F_142DF1380(3)
+        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+        return ((0) & 0xffffffffffffffff)
+    finally:
+        R.sp = fb
+
+
+def F_142E67E10(a0=0, a1=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_param_2 = _s(a1, 64)
+        F_143760AE0(v_param_1, _ld(0x14bce8df8, 8, False), _s(_s(v_param_2, 64) * _s(4, 64), 64))
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E65D10(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        F_142DF1380(3)
+        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+        return ((0) & 0xffffffffffffffff)
+    finally:
+        R.sp = fb
+
+
+def F_142DF1380(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = ((a0) & 0xffffffffffffffff)
+        v_piVar1 = 0
+        v_uVar2 = 0
+        v_lVar3 = 0
+        v_uVar4 = 0
+        v_uVar5 = 0
+        v_iVar6 = 0
+        v_iVar7 = 0
+        v_uVar8 = 0
+        v_uVar9 = 0
+        if (((1 if (_s(_ld(0x14bcca880, 1, True), 32)) == (_s(0, 32)) else 0)) != 0):
+            _t62 = _s(((_t61 := ((0x14bcc4790 + (_ld(0x1536071b8, 4, False)) * 8) & 0xffffffffffffffff)), _ld(_t61, 8, False))[1], 64)
+            v_lVar3 = _t62
+            if (((1 if (_s(v_lVar3, 64)) != (_s(0, 64)) else 0)) != 0):
+                _t64 = ((((_t63 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t63, 4, False))[1]) & 0xffffffff)
+                v_uVar4 = _t64
+                if (((1 if (((v_uVar4) & 0xffffffff)) != (((0) & 0xffffffff)) else 0)) != 0):
+                    _t65 = (((((_ld(0x153607170, 8, False)) & (v_param_1)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                    v_uVar8 = _t65
+                    _t66 = ((((((((_ld(0x153607170, 8, False)) + (v_uVar4)) & 0xffffffffffffffff)) & (v_param_1)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                    v_uVar5 = _t66
+                    if (((1 if (((v_uVar8) & 0xffffffffffffffff)) != (((v_uVar5) & 0xffffffffffffffff)) else 0)) != 0):
+                        _t67 = _s(0, 32)
+                        v_iVar6 = _t67
+                        _t68 = ((0) & 0xffffffff)
+                        v_uVar9 = _t68
+                        if (((1 if (((v_uVar8) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                            _t69 = ((_s((_s((_s(v_param_1, 32)) - (_s(v_uVar8, 32)), 32)) + (1), 32)) & 0xffffffff)
+                            v_uVar9 = _t69
+                        _t70 = _s(0, 32)
+                        v_iVar7 = _t70
+                        if (((1 if (((v_uVar5) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                            _t71 = _s(_s((_s((_s(v_param_1, 32)) - (_s(v_uVar5, 32)), 32)) + (1), 32), 32)
+                            v_iVar7 = _t71
+                        if (((1 if (((((_t72 := ((0x14bcc4790 + (_ld(0x1536071b8, 4, False)) * 8) & 0xffffffffffffffff)), _ld(_t72, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+                            _t75 = _s(((_t74 := (((((((_t73 := ((0x14bcc4790 + (_ld(0x1536071b8, 4, False)) * 8) & 0xffffffffffffffff)), _ld(_t73, 8, False))[1]) + (0x6004)) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t74, 4, True))[1], 32)
+                            v_iVar6 = _t75
+                        _t77 = _s(_s((_s((_s(_ld(0x153607170, 8, False), 32)) - (((_t76 := ((((0x1536070f0 + (((((((_ld(0x1536071b8, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 8) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t76, 4, True))[1]), 32)) + (v_iVar6), 32), 32)
+                        v_iVar6 = _t77
+                        _t78 = ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)
+                        _t79 = ((((((((v_uVar4) - (v_uVar9)) & 0xffffffff)) + (v_iVar7)) & 0xffffffff)) & 0xffffffff)
+                        _st(_t78, 4, _t79)
+                        _t80 = (((((_ld(0x153607170, 8, False)) + (v_uVar9)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                        _st(0x153607170, 8, _t80)
+                        _t82 = (((((((v_lVar3) + (((((((((_t81 := ((_s((v_lVar3) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t81, 4, False))[1]) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                        v_piVar1 = _t82
+                        _t84 = ((_s((v_lVar3) + (0x6000), 64)) & 0xffffffffffffffff)
+                        _t85 = (((((((_t83 := ((_s((v_lVar3) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t83, 4, False))[1]) + (1)) & 0xffffffff)) & 0xffffffff)
+                        _st(_t84, 4, _t85)
+                        _t86 = _s(v_iVar6, 32)
+                        _st(v_piVar1, 4, _t86)
+                        _t88 = ((v_piVar1 + (1) * 4) & 0xffffffffffffffff)
+                        _t89 = _s(((_t87 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t87, 4, True))[1], 32)
+                        _st(_t88, 4, _t89)
+                        _t90 = ((_s((v_lVar3) + (0x600c), 64)) & 0xffffffffffffffff)
+                        _t91 = _s(_s((v_iVar6) + (v_iVar7), 32), 32)
+                        _st(_t90, 4, _t91)
+                        return 0
+            _t92 = ((((((((_ld(0x153607170, 8, False)) + (v_param_1)) & 0xffffffffffffffff)) & (((~(v_param_1)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            _st(0x153607170, 8, _t92)
+        else:
+            _t94 = _s(((_t93 := ((0x14bcc4790 + (_ld(0x1536071b8, 4, False)) * 8) & 0xffffffffffffffff)), _ld(_t93, 8, False))[1], 64)
+            v_lVar3 = _t94
+            _t96 = ((_s((_s(_ld(0x153607170, 8, False), 32)) - (((_t95 := ((((0x1536070f0 + (((((((_ld(0x1536071b8, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 8) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t95, 4, True))[1]), 32)) & 0xffffffff)
+            v_uVar4 = _t96
+            if (((1 if (_s(v_lVar3, 64)) == (_s(0, 64)) else 0)) != 0):
+                _t97 = (((((_ld(0x153607170, 8, False)) + ((((((((((v_uVar4) + (v_param_1)) & 0xffffffffffffffff)) & (((~(v_param_1)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) - (((v_uVar4) & 0xffffffffffffffff))) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x153607170, 8, _t97)
+                return 0
+            _t99 = (((((((_t98 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t98, 4, True))[1]) + (v_uVar4)) & 0xffffffff)) & 0xffffffff)
+            v_uVar4 = _t99
+            _t100 = ((((((((((((((v_uVar4) + (v_param_1)) & 0xffffffffffffffff)) & (((~(v_param_1)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) - (((v_uVar4) & 0xffffffffffffffff))) & 0xffffffffffffffff)) + (_ld(0x153607170, 8, False))) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            _st(0x153607170, 8, _t100)
+            if (((1 if (((((_t101 := ((_s((v_lVar3) + (0x6008), 64)) & 0xffffffffffffffff)), _ld(_t101, 4, False))[1]) & 0xffffffff)) < (((((_t102 := ((_s((v_lVar3) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t102, 4, False))[1]) & 0xffffffff)) else 0)) != 0):
+                _t105 = (((((_s((_s(_ld(0x153607170, 8, False), 32)) - (((_t103 := ((((0x1536070f0 + (((((((_ld(0x1536071b8, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 8) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t103, 4, True))[1]), 32)) + (((_t104 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t104, 4, False))[1])) & 0xffffffff)) & 0xffffffff)
+                v_uVar9 = _t105
+                _t107 = (((((((_t106 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t106, 4, False))[1]) + (_ld(0x153607170, 8, False))) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x153607170, 8, _t107)
+                _t109 = ((((_t108 := ((_s((v_lVar3) + (0x6008), 64)) & 0xffffffffffffffff)), _ld(_t108, 4, False))[1]) & 0xffffffff)
+                v_uVar4 = _t109
+                while True:
+                    if not (((1 if ((((1 if ((((1 if (((v_uVar4) & 0xffffffff)) < (((((_t110 := ((_s((v_lVar3) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t110, 4, False))[1]) & 0xffffffff)) else 0)) != 0) and (((1 if (((((_t111 := (((((v_lVar3) + (((((((v_uVar4) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t111, 4, False))[1]) & 0xffffffff)) <= (((v_uVar9) & 0xffffffff)) else 0)) != 0)) else 0)) != 0) and (((((_t113 := ((((_t112 := (((((_s((v_lVar3) + (4), 64)) + (((((((v_uVar4) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t112, 4, False))[1]) & 0xffffffff)), (v_uVar2 := _t113), _t113)[-1], (1 if (((v_uVar2) & 0xffffffff)) <= (((v_uVar9) & 0xffffffff)) else 0))[-1]) != 0)) else 0)) != 0):
+                        break
+                    _t114 = (((((v_uVar4) + (1)) & 0xffffffff)) & 0xffffffff)
+                    v_uVar4 = _t114
+                    _t115 = ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)
+                    _t116 = ((v_uVar2) & 0xffffffff)
+                    _st(_t115, 4, _t116)
+                    _t117 = ((_s((v_lVar3) + (0x6008), 64)) & 0xffffffffffffffff)
+                    _t118 = ((v_uVar4) & 0xffffffff)
+                    _st(_t117, 4, _t118)
+                _t120 = (((((_ld(0x153607170, 8, False)) - (((_t119 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t119, 4, False))[1])) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+                _st(0x153607170, 8, _t120)
+                return 0
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142E45CC0(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_uVar1 = 0
+        v_uVar2 = 0
+        v_puVar3 = 0
+        F_143760AE0(v_param_1, _ld(0x14bce7800, 8, False), 8)
+        _t13 = ((_ld(0x14bce7800, 8, False)) & 0xffffffffffffffff)
+        v_puVar3 = _t13
+        _t14 = ((_ld(0x14bce77f0, 8, False)) & 0xffffffffffffffff)
+        v_uVar2 = _t14
+        _t16 = ((((_t15 := _ld(0x14bce7800, 8, False)), _ld(_t15, 8, False))[1]) & 0xffffffffffffffff)
+        v_uVar1 = _t16
+        if (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
+            if (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
+                if (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xfffffffffffffffe) & 0xffffffffffffffff)) else 0)) != 0):
+                    _t17 = _ld(0x14bce7800, 8, False)
+                    _t18 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                    _st(_t17, 8, _t18)
+                    _t19 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+                    _st(0x14bce77f0, 8, _t19)
+                    F_143760BC0(v_puVar3)
+                    _t20 = ((v_uVar2) & 0xffffffffffffffff)
+                    _st(0x14bce77f0, 8, _t20)
+                    return 0
+                F_142DFEFA0(_ld(0x14bce7800, 8, False))
+                return 0
+            F_142DF2230()
+            _t21 = ((_ld(0x14bce77f0, 8, False)) & 0xffffffffffffffff)
+            v_uVar2 = _t21
+            _t22 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+            _st(v_puVar3, 8, _t22)
+            _t23 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+            _st(0x14bce77f0, 8, _t23)
+            F_143760BC0(v_puVar3)
+            _t24 = ((v_uVar2) & 0xffffffffffffffff)
+            _st(0x14bce77f0, 8, _t24)
+            F_142DF1F60()
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_143760BC0(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = ((a0) & 0xffffffffffffffff)
+        v_cVar1 = 0
+        v_pcVar2 = 0
+        v_pcVar3 = 0
+        _t7 = ((((_ld(v_param_1, 8, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        v_pcVar2 = _t7
+        H[0x143755ea0](R, [_s(v_pcVar2, 64), 1])
+        _t8 = _s(_ld(v_pcVar2, 1, True), 8)
+        v_cVar1 = _t8
+        _t9 = ((v_pcVar2) & 0xffffffffffffffff)
+        v_pcVar3 = _t9
+        while True:
+            if not (((1 if (_s(v_cVar1, 32)) != (_s(0, 32)) else 0)) != 0):
+                break
+            _t10 = ((((v_pcVar3 + (1) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            v_pcVar3 = _t10
+            H[0x143755ea0](R, [_s(v_pcVar3, 64), 1])
+            _t11 = _s(_ld(v_pcVar3, 1, True), 8)
+            v_cVar1 = _t11
+        _t12 = ((((v_pcVar3 + (_s((_s((_s(_ld(0x153607170, 8, False), 64)) + (1), 64)) - (_s(v_pcVar2, 64)), 64)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _st(0x153607170, 8, _t12)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_1437606D0(a0=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = ((a0) & 0xffffffff)
+        v_uVar1 = 0
+        _t15 = ((((0x1536071c8 + (((((((_ld(0x1536075c0, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x10) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t16 = ((_ld(0x1536071b8, 4, False)) & 0xffffffff)
+        _st(_t15, 4, _t16)
+        if (((1 if (((v_param_1) & 0xffffffff)) != (((_ld(0x1536071b8, 4, False)) & 0xffffffff)) else 0)) != 0):
+            _t17 = (((((_ld(0x1536075c0, 4, False)) + (1)) & 0xffffffff)) & 0xffffffff)
+            _st(0x1536075c0, 4, _t17)
+            _t18 = ((((0x153607178 + (((((((_ld(0x1536071b8, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            _t19 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+            _st(_t18, 8, _t19)
+            _t21 = ((((_t20 := ((((0x153607178 + (((((((v_param_1) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t20, 8, False))[1]) & 0xffffffffffffffff)
+            _st(0x153607170, 8, _t21)
+            _t22 = ((v_param_1) & 0xffffffff)
+            _st(0x1536071b8, 4, _t22)
+            _t23 = ((((0x1536071c0 + ((((((((((_ld(0x1536075c0, 4, False)) - (1)) & 0xffffffff)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x10) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+            _t24 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+            _st(_t23, 8, _t24)
+            return 0
+        _t25 = ((((_ld(0x1536075c0, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        v_uVar1 = _t25
+        _t26 = (((((_ld(0x1536075c0, 4, False)) + (1)) & 0xffffffff)) & 0xffffffff)
+        _st(0x1536075c0, 4, _t26)
+        _t27 = ((((0x1536071c0 + (((((v_uVar1) & 0xffffffffffffffff) * ((0x10) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t28 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
+        _st(_t27, 8, _t28)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_143760AE0(a0=0, a1=0, a2=0, *_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_param_1 = _s(a0, 32)
+        v_param_2 = ((a1) & 0xffffffffffffffff)
+        v_param_3 = ((a2) & 0xffffffffffffffff)
+        if (((1 if ((((1 if (_s(v_param_1, 32)) != (_s(1, 32)) else 0)) != 0) and (((1 if (((v_param_3) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0)) else 0)) != 0):
+            if (((1 if (_s(_ld(0x1536071b8, 4, True), 32)) == (_s(4, 32)) else 0)) != 0):
+                _memset(v_param_2, 0, v_param_3)
+                _t3 = _s((((_ld(0x153607170, 8, True)) + (v_param_3)) & 0xffffffffffffffff), 64)
+                _st(0x153607170, 8, _t3)
+                return 0
+            H[0x143755ea0](R, [_s(v_param_2, 64), v_param_3])
+            _t4 = _s((((_ld(0x153607170, 8, True)) + (v_param_3)) & 0xffffffffffffffff), 64)
+            _st(0x153607170, 8, _t4)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
+def F_142DF1930(*_):
+    fb = R.sp
+    R.sp = fb - 64
+    try:
+        v_iVar1 = 0
+        v_iVar2 = 0
+        v_iVar3 = 0
+        v_iVar4 = 0
+        v_iVar5 = 0
+        v_lVar6 = 0
+        v_iVar7 = 0
+        v_iVar8 = 0
+        v_iVar9 = 0
+        _t85 = _s(_ld(0x1536071b8, 4, True), 32)
+        v_iVar1 = _t85
+        _t86 = _s(_s(_ld(0x153607170, 8, False), 32), 32)
+        v_iVar7 = _t86
+        _t87 = _s(((((((_ld(0x14bcc4858, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x44) & 0xffffffffffffffff)) & 0xffffffffffffffff), 64)
+        v_lVar6 = _t87
+        _t88 = _s(_s((_ld(0x153607178, 4, True)) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
+        v_iVar2 = _t88
+        if (((1 if (_s(_ld(0x1536071b8, 4, True), 32)) == (_s(0, 32)) else 0)) != 0):
+            _t89 = _s(_s((v_iVar7) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
+            v_iVar2 = _t89
+        _t90 = _s(0, 32)
+        v_iVar9 = _t90
+        if (((1 if (_s(_ld(0x14bcc4790, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
+            _t92 = _s(((_t91 := ((_s((_ld(0x14bcc4790, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t91, 4, True))[1], 32)
+            v_iVar9 = _t92
+        _t93 = ((((0x14bcc47f0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t94 = ((0) & 0xffffffff)
+        _st(_t93, 4, _t94)
+        _t95 = _s(_s((_ld(0x153607180, 4, True)) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
+        v_iVar8 = _t95
+        _t96 = _s(_s((v_iVar7) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
+        v_iVar3 = _t96
+        _t97 = ((((0x14bcc47d0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t98 = _s(_s((v_iVar9) + (v_iVar2), 32), 32)
+        _st(_t97, 4, _t98)
+        if (((1 if (_s(v_iVar1, 32)) == (_s(1, 32)) else 0)) != 0):
+            _t99 = _s(v_iVar3, 32)
+            v_iVar8 = _t99
+        _t100 = _s(0, 32)
+        v_iVar2 = _t100
+        _t101 = _s(v_iVar2, 32)
+        v_iVar9 = _t101
+        if (((1 if (_s(_ld(0x14bcc4798, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
+            _t103 = _s(((_t102 := ((_s((_ld(0x14bcc4798, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t102, 4, True))[1], 32)
+            v_iVar9 = _t103
+        _t104 = _s(_s((v_iVar7) - (_ld(0x153607110, 4, True)), 32), 32)
+        v_iVar4 = _t104
+        _t105 = _s(_s((_ld(0x153607188, 4, True)) - (_ld(0x153607110, 4, True)), 32), 32)
+        v_iVar3 = _t105
+        _t106 = ((((0x14bcc47d4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t107 = _s(_s((v_iVar9) + (v_iVar8), 32), 32)
+        _st(_t106, 4, _t107)
+        _t108 = ((((0x14bcc47f4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t109 = ((0) & 0xffffffff)
+        _st(_t108, 4, _t109)
+        if (((1 if (_s(v_iVar1, 32)) == (_s(2, 32)) else 0)) != 0):
+            _t110 = _s(v_iVar4, 32)
+            v_iVar3 = _t110
+        _t111 = _s(v_iVar2, 32)
+        v_iVar9 = _t111
+        if (((1 if (_s(_ld(0x14bcc47a0, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
+            _t113 = _s(((_t112 := ((_s((_ld(0x14bcc47a0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t112, 4, True))[1], 32)
+            v_iVar9 = _t113
+        _t114 = _s(_s((v_iVar7) - (_ld(0x153607120, 4, True)), 32), 32)
+        v_iVar4 = _t114
+        _t115 = _s(_s((_ld(0x153607190, 4, True)) - (_ld(0x153607120, 4, True)), 32), 32)
+        v_iVar8 = _t115
+        _t116 = ((((0x14bcc47d8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t117 = _s(_s((v_iVar9) + (v_iVar3), 32), 32)
+        _st(_t116, 4, _t117)
+        _t118 = ((((0x14bcc47f8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t119 = ((0) & 0xffffffff)
+        _st(_t118, 4, _t119)
+        if (((1 if (_s(v_iVar1, 32)) == (_s(3, 32)) else 0)) != 0):
+            _t120 = _s(v_iVar4, 32)
+            v_iVar8 = _t120
+        _t121 = _s(v_iVar2, 32)
+        v_iVar9 = _t121
+        if (((1 if (_s(_ld(0x14bcc47a8, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
+            _t123 = _s(((_t122 := ((_s((_ld(0x14bcc47a8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t122, 4, True))[1], 32)
+            v_iVar9 = _t123
+        _t124 = _s(_s((v_iVar7) - (_ld(0x153607130, 4, True)), 32), 32)
+        v_iVar4 = _t124
+        _t125 = _s(_s((_ld(0x153607198, 4, True)) - (_ld(0x153607130, 4, True)), 32), 32)
+        v_iVar3 = _t125
+        _t126 = ((((0x14bcc47dc + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t127 = _s(_s((v_iVar9) + (v_iVar8), 32), 32)
+        _st(_t126, 4, _t127)
+        _t128 = ((((0x14bcc47fc + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t129 = ((0) & 0xffffffff)
+        _st(_t128, 4, _t129)
+        if (((1 if (_s(v_iVar1, 32)) == (_s(4, 32)) else 0)) != 0):
+            _t130 = _s(v_iVar4, 32)
+            v_iVar3 = _t130
+        _t131 = _s(v_iVar2, 32)
+        v_iVar9 = _t131
+        if (((1 if (_s(_ld(0x14bcc47b0, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
+            _t133 = _s(((_t132 := ((_s((_ld(0x14bcc47b0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t132, 4, True))[1], 32)
+            v_iVar9 = _t133
+        _t134 = _s(_s((v_iVar7) - (_ld(0x153607140, 4, True)), 32), 32)
+        v_iVar4 = _t134
+        _t135 = _s(_s((_s(_ld(0x1536071a0, 4, True), 32)) - (_ld(0x153607140, 4, True)), 32), 32)
+        v_iVar8 = _t135
+        _t136 = ((((0x14bcc47e0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t137 = _s(_s((v_iVar9) + (v_iVar3), 32), 32)
+        _st(_t136, 4, _t137)
+        _t138 = ((((0x14bcc4800 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t139 = ((0) & 0xffffffff)
+        _st(_t138, 4, _t139)
+        if (((1 if (_s(v_iVar1, 32)) == (_s(5, 32)) else 0)) != 0):
+            _t140 = _s(v_iVar4, 32)
+            v_iVar8 = _t140
+        _t141 = _s(0, 32)
+        v_iVar9 = _t141
+        _t142 = _s(v_iVar9, 32)
+        v_iVar3 = _t142
+        if (((1 if (_s(_ld(0x14bcc47b8, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
+            _t144 = _s(((_t143 := ((_s((_ld(0x14bcc47b8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t143, 4, True))[1], 32)
+            v_iVar3 = _t144
+        _t145 = _s(_s((v_iVar7) - (_ld(0x153607150, 4, True)), 32), 32)
+        v_iVar5 = _t145
+        _t146 = _s(_s((_ld(0x1536071a8, 4, True)) - (_ld(0x153607150, 4, True)), 32), 32)
+        v_iVar4 = _t146
+        _t147 = ((((0x14bcc47e4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t148 = _s(_s((v_iVar3) + (v_iVar8), 32), 32)
+        _st(_t147, 4, _t148)
+        _t149 = ((((0x14bcc4804 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t150 = ((0) & 0xffffffff)
+        _st(_t149, 4, _t150)
+        if (((1 if (_s(v_iVar1, 32)) == (_s(6, 32)) else 0)) != 0):
+            _t151 = _s(v_iVar5, 32)
+            v_iVar4 = _t151
+        if (((1 if (_s(_ld(0x14bcc47c0, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
+            _t153 = _s(((_t152 := ((_s((_ld(0x14bcc47c0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t152, 4, True))[1], 32)
+            v_iVar9 = _t153
+        _t154 = _s(_s((v_iVar7) - (_ld(0x153607160, 4, True)), 32), 32)
+        v_iVar7 = _t154
+        _t155 = _s(_s((_ld(0x1536071b0, 4, True)) - (_ld(0x153607160, 4, True)), 32), 32)
+        v_iVar8 = _t155
+        _t156 = ((((0x14bcc47e8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t157 = _s(_s((v_iVar9) + (v_iVar4), 32), 32)
+        _st(_t156, 4, _t157)
+        _t158 = ((((0x14bcc4808 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t159 = ((0) & 0xffffffff)
+        _st(_t158, 4, _t159)
+        if (((1 if (_s(v_iVar1, 32)) == (_s(7, 32)) else 0)) != 0):
+            _t160 = _s(v_iVar7, 32)
+            v_iVar8 = _t160
+        if (((1 if (_s(_ld(0x14bcc47c8, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
+            _t162 = _s(((_t161 := ((_s((_ld(0x14bcc47c8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t161, 4, True))[1], 32)
+            v_iVar2 = _t162
+        _t163 = ((((0x14bcc47ec + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t164 = _s(_s((v_iVar2) + (v_iVar8), 32), 32)
+        _st(_t163, 4, _t164)
+        _t165 = ((((0x14bcc480c + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
+        _t166 = ((0) & 0xffffffffffffffff)
+        _st(_t165, 8, _t166)
+        _t167 = ((_ld(0x14bcc4858, 4, False)) & 0xffffffff)
+        _st(0x14bcc485c, 4, _t167)
+        _t168 = (((((_ld(0x14bcc4858, 4, False)) + (1)) & 0xffffffff)) & 0xffffffff)
+        _st(0x14bcc4858, 4, _t168)
+        return 0
+        return 0
+    finally:
+        R.sp = fb
+
+
 def F_142DF10B0(*_):
     fb = R.sp
     R.sp = fb - 64
@@ -1648,162 +3632,6 @@ def F_142E67930(a0=0, *_):
         R.sp = fb
 
 
-def F_142DF1F60(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_piVar1 = 0
-        v_iVar2 = 0
-        v_iVar3 = 0
-        v_iVar4 = 0
-        v_iVar5 = 0
-        v_lVar6 = 0
-        v_iVar7 = 0
-        if (((1 if (_s(_ld(0x14bcc4858, 4, True), 32)) != (_s(0, 32)) else 0)) != 0):
-            _t78 = _s(((((((_s((_ld(0x14bcc4858, 4, True)) - (1), 32)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x44) & 0xffffffffffffffff)) & 0xffffffffffffffff), 64)
-            v_lVar6 = _t78
-            _t79 = ((((((0x14bcc4810 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            v_piVar1 = _t79
-            _t80 = _s(_s((_ld(v_piVar1, 4, True)) + (_s(-(1), 32)), 32), 32)
-            _st(v_piVar1, 4, _t80)
-            _t81 = _s(_ld(0x1536071b8, 4, True), 32)
-            v_iVar2 = _t81
-            if (((1 if (_s(_ld(v_piVar1, 4, True), 32)) == (_s(0, 32)) else 0)) != 0):
-                _t82 = _s(0, 32)
-                v_iVar5 = _t82
-                _t83 = _s(_s(_ld(0x153607170, 8, False), 32), 32)
-                v_iVar7 = _t83
-                if (((1 if (((((_t84 := ((((0x14bcc47f0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t84, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
-                    _t85 = _s(_s((_ld(0x153607178, 4, True)) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
-                    v_iVar4 = _t85
-                    if (((1 if (_s(_ld(0x1536071b8, 4, True), 32)) == (_s(0, 32)) else 0)) != 0):
-                        _t86 = _s(_s((v_iVar7) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
-                        v_iVar4 = _t86
-                    if (((1 if (_s(_ld(0x14bcc4790, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t87 = _s(0, 32)
-                        v_iVar3 = _t87
-                    else:
-                        _t89 = _s(((_t88 := ((_s((_ld(0x14bcc4790, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t88, 4, True))[1], 32)
-                        v_iVar3 = _t89
-                    if (((1 if (((((_t90 := ((((0x14bcc47f0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t90, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
-                        _t91 = ((((0x14bcc47f0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                        _t92 = ((0xffffffff) & 0xffffffff)
-                        _st(_t91, 4, _t92)
-                if (((1 if (((((_t93 := ((((0x14bcc47f4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t93, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
-                    _t94 = _s(_s((_ld(0x153607180, 4, True)) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
-                    v_iVar4 = _t94
-                    if (((1 if (_s(v_iVar2, 32)) == (_s(1, 32)) else 0)) != 0):
-                        _t95 = _s(_s((v_iVar7) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
-                        v_iVar4 = _t95
-                    if (((1 if (_s(_ld(0x14bcc4798, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t96 = _s(0, 32)
-                        v_iVar3 = _t96
-                    else:
-                        _t98 = _s(((_t97 := ((_s((_ld(0x14bcc4798, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t97, 4, True))[1], 32)
-                        v_iVar3 = _t98
-                    if (((1 if (((((_t99 := ((((0x14bcc47f4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t99, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
-                        _t100 = ((((0x14bcc47f4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                        _t101 = ((0xffffffff) & 0xffffffff)
-                        _st(_t100, 4, _t101)
-                if (((1 if (((((_t102 := ((((0x14bcc47f8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t102, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
-                    _t103 = _s(_s((_ld(0x153607188, 4, True)) - (_ld(0x153607110, 4, True)), 32), 32)
-                    v_iVar4 = _t103
-                    if (((1 if (_s(v_iVar2, 32)) == (_s(2, 32)) else 0)) != 0):
-                        _t104 = _s(_s((v_iVar7) - (_ld(0x153607110, 4, True)), 32), 32)
-                        v_iVar4 = _t104
-                    if (((1 if (_s(_ld(0x14bcc47a0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t105 = _s(0, 32)
-                        v_iVar3 = _t105
-                    else:
-                        _t107 = _s(((_t106 := ((_s((_ld(0x14bcc47a0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t106, 4, True))[1], 32)
-                        v_iVar3 = _t107
-                    if (((1 if (((((_t108 := ((((0x14bcc47f8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t108, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
-                        _t109 = ((((0x14bcc47f8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                        _t110 = ((0xffffffff) & 0xffffffff)
-                        _st(_t109, 4, _t110)
-                if (((1 if (((((_t111 := ((((0x14bcc47fc + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t111, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
-                    _t112 = _s(_s((_ld(0x153607190, 4, True)) - (_ld(0x153607120, 4, True)), 32), 32)
-                    v_iVar4 = _t112
-                    if (((1 if (_s(v_iVar2, 32)) == (_s(3, 32)) else 0)) != 0):
-                        _t113 = _s(_s((v_iVar7) - (_ld(0x153607120, 4, True)), 32), 32)
-                        v_iVar4 = _t113
-                    if (((1 if (_s(_ld(0x14bcc47a8, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t114 = _s(0, 32)
-                        v_iVar3 = _t114
-                    else:
-                        _t116 = _s(((_t115 := ((_s((_ld(0x14bcc47a8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t115, 4, True))[1], 32)
-                        v_iVar3 = _t116
-                    if (((1 if (((((_t117 := ((((0x14bcc47fc + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t117, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
-                        _t118 = ((((0x14bcc47fc + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                        _t119 = ((0xffffffff) & 0xffffffff)
-                        _st(_t118, 4, _t119)
-                if (((1 if (((((_t120 := ((((0x14bcc4800 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t120, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
-                    _t121 = _s(_s((_ld(0x153607198, 4, True)) - (_ld(0x153607130, 4, True)), 32), 32)
-                    v_iVar4 = _t121
-                    if (((1 if (_s(v_iVar2, 32)) == (_s(4, 32)) else 0)) != 0):
-                        _t122 = _s(_s((v_iVar7) - (_ld(0x153607130, 4, True)), 32), 32)
-                        v_iVar4 = _t122
-                    if (((1 if (_s(_ld(0x14bcc47b0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t123 = _s(0, 32)
-                        v_iVar3 = _t123
-                    else:
-                        _t125 = _s(((_t124 := ((_s((_ld(0x14bcc47b0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t124, 4, True))[1], 32)
-                        v_iVar3 = _t125
-                    if (((1 if (((((_t126 := ((((0x14bcc4800 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t126, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
-                        _t127 = ((((0x14bcc4800 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                        _t128 = ((0xffffffff) & 0xffffffff)
-                        _st(_t127, 4, _t128)
-                if (((1 if (((((_t129 := ((((0x14bcc4804 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t129, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
-                    _t130 = _s(_s((_s(_ld(0x1536071a0, 4, True), 32)) - (_ld(0x153607140, 4, True)), 32), 32)
-                    v_iVar4 = _t130
-                    if (((1 if (_s(v_iVar2, 32)) == (_s(5, 32)) else 0)) != 0):
-                        _t131 = _s(_s((v_iVar7) - (_ld(0x153607140, 4, True)), 32), 32)
-                        v_iVar4 = _t131
-                    if (((1 if (_s(_ld(0x14bcc47b8, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t132 = _s(0, 32)
-                        v_iVar3 = _t132
-                    else:
-                        _t134 = _s(((_t133 := ((_s((_ld(0x14bcc47b8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t133, 4, True))[1], 32)
-                        v_iVar3 = _t134
-                    if (((1 if (((((_t135 := ((((0x14bcc4804 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t135, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
-                        _t136 = ((((0x14bcc4804 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                        _t137 = ((0xffffffff) & 0xffffffff)
-                        _st(_t136, 4, _t137)
-                if (((1 if (((((_t138 := ((((0x14bcc4808 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t138, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
-                    _t139 = _s(_s((_ld(0x1536071a8, 4, True)) - (_ld(0x153607150, 4, True)), 32), 32)
-                    v_iVar4 = _t139
-                    if (((1 if (_s(v_iVar2, 32)) == (_s(6, 32)) else 0)) != 0):
-                        _t140 = _s(_s((v_iVar7) - (_ld(0x153607150, 4, True)), 32), 32)
-                        v_iVar4 = _t140
-                    if (((1 if (_s(_ld(0x14bcc47c0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t141 = _s(0, 32)
-                        v_iVar3 = _t141
-                    else:
-                        _t143 = _s(((_t142 := ((_s((_ld(0x14bcc47c0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t142, 4, True))[1], 32)
-                        v_iVar3 = _t143
-                    if (((1 if (((((_t144 := ((((0x14bcc4808 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t144, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar3) + (v_iVar4), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
-                        _t145 = ((((0x14bcc4808 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                        _t146 = ((0xffffffff) & 0xffffffff)
-                        _st(_t145, 4, _t146)
-                if (((1 if (((((_t147 := ((((0x14bcc480c + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t147, 4, False))[1]) & 0xffffffff)) != (((0xffffffff) & 0xffffffff)) else 0)) != 0):
-                    _t148 = _s(_s((_ld(0x1536071b0, 4, True)) - (_ld(0x153607160, 4, True)), 32), 32)
-                    v_iVar4 = _t148
-                    if (((1 if (_s(v_iVar2, 32)) == (_s(7, 32)) else 0)) != 0):
-                        _t149 = _s(_s((v_iVar7) - (_ld(0x153607160, 4, True)), 32), 32)
-                        v_iVar4 = _t149
-                    if (((1 if (_s(_ld(0x14bcc47c8, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
-                        _t151 = _s(((_t150 := ((_s((_ld(0x14bcc47c8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t150, 4, True))[1], 32)
-                        v_iVar5 = _t151
-                    if (((1 if (((((_t152 := ((((0x14bcc480c + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t152, 4, False))[1]) & 0xffffffff)) < (((((_s((v_iVar4) + (v_iVar5), 32)) & 0xffffffff)) & 0xffffffff)) else 0)) != 0):
-                        _t153 = ((((0x14bcc480c + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                        _t154 = ((0xffffffff) & 0xffffffff)
-                        _st(_t153, 4, _t154)
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
 def F_142E67870(a0=0, *_):
     fb = R.sp
     R.sp = fb - 64
@@ -1837,18 +3665,6 @@ def F_142E67870(a0=0, *_):
         _st(0x14bce8d70, 8, _t18)
         F_143760620()
         F_142DF1700()
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142DF1700(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        _t2 = _s(_s((_ld(0x14bcc4858, 4, True)) + (_s(-(1), 32)), 32), 32)
-        _st(0x14bcc4858, 4, _t2)
         return 0
         return 0
     finally:
@@ -2067,360 +3883,6 @@ def F_142E67A50(a0=0, *_):
         R.sp = fb
 
 
-def F_142E45CC0(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_uVar1 = 0
-        v_uVar2 = 0
-        v_puVar3 = 0
-        F_143760AE0(v_param_1, _ld(0x14bce7800, 8, False), 8)
-        _t13 = ((_ld(0x14bce7800, 8, False)) & 0xffffffffffffffff)
-        v_puVar3 = _t13
-        _t14 = ((_ld(0x14bce77f0, 8, False)) & 0xffffffffffffffff)
-        v_uVar2 = _t14
-        _t16 = ((((_t15 := _ld(0x14bce7800, 8, False)), _ld(_t15, 8, False))[1]) & 0xffffffffffffffff)
-        v_uVar1 = _t16
-        if (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-            if (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
-                if (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xfffffffffffffffe) & 0xffffffffffffffff)) else 0)) != 0):
-                    _t17 = _ld(0x14bce7800, 8, False)
-                    _t18 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                    _st(_t17, 8, _t18)
-                    _t19 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                    _st(0x14bce77f0, 8, _t19)
-                    F_143760BC0(v_puVar3)
-                    _t20 = ((v_uVar2) & 0xffffffffffffffff)
-                    _st(0x14bce77f0, 8, _t20)
-                    return 0
-                F_142DFEFA0(_ld(0x14bce7800, 8, False))
-                return 0
-            F_142DF2230()
-            _t21 = ((_ld(0x14bce77f0, 8, False)) & 0xffffffffffffffff)
-            v_uVar2 = _t21
-            _t22 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-            _st(v_puVar3, 8, _t22)
-            _t23 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-            _st(0x14bce77f0, 8, _t23)
-            F_143760BC0(v_puVar3)
-            _t24 = ((v_uVar2) & 0xffffffffffffffff)
-            _st(0x14bce77f0, 8, _t24)
-            F_142DF1F60()
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142DFEFA0(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 80
-    try:
-        v_param_1 = ((a0) & 0xffffffffffffffff)
-        v_uVar1 = 0
-        v_iVar2 = 0
-        v_uVar3 = 0
-        _t12 = ((_ld(v_param_1, 8, False)) & 0xffffffffffffffff)
-        v_uVar1 = _t12
-        _t13 = (((((((((((v_uVar1) & 0xffffffffffffffff) >> ((0x20) & 63)) & 0xffffffffffffffff)) & 0xffffffff)) & (0xf)) & 0xffffffff)) & 0xffffffff)
-        v_uVar3 = _t13
-        _t14 = (((fb - 16) + (0) * 4) & 0xffffffffffffffff)
-        _t15 = ((_s((_s(v_uVar1, 32)) - (1), 32)) & 0xffffffff)
-        _st(_t14, 4, _t15)
-        if (((1 if ((((((((((v_uVar1) & 0xffffffffffffffff) >> ((0x24) & 63)) & 0xffffffffffffffff)) & (1)) & 0xffffffffffffffff)) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-            _t16 = _s(F_142DF1580(((v_uVar3) & 0xffffffffffffffff)), 32)
-            v_iVar2 = _t16
-            _t18 = (((fb - 16) + (0) * 4) & 0xffffffffffffffff)
-            _t19 = (((((((_t17 := (((fb - 16) + (0) * 4) & 0xffffffffffffffff)), _ld(_t17, 4, False))[1]) + (v_iVar2)) & 0xffffffff)) & 0xffffffff)
-            _st(_t18, 4, _t19)
-        F_142DF0FE0(((v_uVar3) & 0xffffffffffffffff), (fb - 16))
-        _t22 = (((((((((_t20 := (((fb - 16) + (0) * 4) & 0xffffffffffffffff)), _ld(_t20, 4, False))[1]) & 0xffffffffffffffff)) + (((_t21 := ((0x1536070f0 + (((((((v_uVar3) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 8) & 0xffffffffffffffff)), _ld(_t21, 8, False))[1])) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _st(v_param_1, 8, _t22)
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142DF0FE0(a0=0, a1=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = ((a0) & 0xffffffffffffffff)
-        v_param_2 = ((a1) & 0xffffffffffffffff)
-        v_uVar1 = 0
-        v_lVar2 = 0
-        v_uVar3 = 0
-        v_iVar4 = 0
-        v_uVar5 = 0
-        v_uVar6 = 0
-        v_uVar7 = 0
-        _t27 = _s(((_t26 := ((0x14bcc4790 + ((((v_param_1) & (0xffffffff)) & 0xffffffffffffffff)) * 8) & 0xffffffffffffffff)), _ld(_t26, 8, False))[1], 64)
-        v_lVar2 = _t27
-        if (((1 if (_s(v_lVar2, 64)) != (_s(0, 64)) else 0)) != 0):
-            _t28 = ((_ld(v_param_2, 4, False)) & 0xffffffff)
-            v_uVar1 = _t28
-            if (((1 if (_s(_ld(0x14bcca880, 1, True), 32)) == (_s(0, 32)) else 0)) != 0):
-                _t30 = _s(((_t29 := ((_s((v_lVar2) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t29, 4, True))[1], 32)
-                v_iVar4 = _t30
-            else:
-                _t32 = _s(((_t31 := ((_s((v_lVar2) + (0x6008), 64)) & 0xffffffffffffffff)), _ld(_t31, 4, True))[1], 32)
-                v_iVar4 = _t32
-            if (((1 if (_s(v_iVar4, 32)) != (_s(0, 32)) else 0)) != 0):
-                if (((1 if (((((_t33 := ((_s((v_lVar2) + (0x600c), 64)) & 0xffffffffffffffff)), _ld(_t33, 4, False))[1]) & 0xffffffff)) <= (((v_uVar1) & 0xffffffff)) else 0)) != 0):
-                    _t35 = (((((v_uVar1) - (((_t34 := ((_s((v_lVar2) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t34, 4, True))[1])) & 0xffffffff)) & 0xffffffff)
-                    _st(v_param_2, 4, _t35)
-                    return 0
-                _t36 = _s(0, 32)
-                v_iVar4 = _t36
-                _t38 = ((_s((((_t37 := ((_s((v_lVar2) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t37, 4, True))[1]) - (1), 32)) & 0xffffffff)
-                v_uVar7 = _t38
-                _t39 = ((0) & 0xffffffff)
-                v_uVar5 = _t39
-                if (((1 if (((1) & 0xffffffff)) < (((v_uVar7) & 0xffffffff)) else 0)) != 0):
-                    while True:
-                        _t40 = ((((((((((((v_uVar7) - (v_uVar5)) & 0xffffffff)) & 0xffffffff) >> ((1) & 31)) & 0xffffffff)) + (v_uVar5)) & 0xffffffff)) & 0xffffffff)
-                        v_uVar6 = _t40
-                        _t41 = ((v_uVar6) & 0xffffffff)
-                        v_uVar3 = _t41
-                        if (((1 if (((((_t42 := (((((v_lVar2) + (((((((v_uVar6) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t42, 4, False))[1]) & 0xffffffff)) <= (((v_uVar1) & 0xffffffff)) else 0)) != 0):
-                            _t43 = ((v_uVar7) & 0xffffffff)
-                            v_uVar3 = _t43
-                            _t44 = ((v_uVar6) & 0xffffffff)
-                            v_uVar5 = _t44
-                        _t45 = ((v_uVar3) & 0xffffffff)
-                        v_uVar7 = _t45
-                        if not (((1 if ((((((v_uVar5) + (1)) & 0xffffffff)) & 0xffffffff)) < (((v_uVar7) & 0xffffffff)) else 0)) != 0):
-                            break
-                while True:
-                    if not (((1 if ((((1 if (((v_uVar5) & 0xffffffff)) <= (((v_uVar7) & 0xffffffff)) else 0)) != 0) and (((1 if (((((_t46 := (((((v_lVar2) + (((((((v_uVar5) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t46, 4, False))[1]) & 0xffffffff)) <= (((v_uVar1) & 0xffffffff)) else 0)) != 0)) else 0)) != 0):
-                        break
-                    _t48 = _s(((_t47 := (((((_s((v_lVar2) + (4), 64)) + (((((((v_uVar5) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t47, 4, True))[1], 32)
-                    v_iVar4 = _t48
-                    _t49 = (((((v_uVar5) + (1)) & 0xffffffff)) & 0xffffffff)
-                    v_uVar5 = _t49
-                _t50 = (((((v_uVar1) - (v_iVar4)) & 0xffffffff)) & 0xffffffff)
-                _st(v_param_2, 4, _t50)
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142DF1580(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = ((a0) & 0xffffffffffffffff)
-        return ((((_t2 := ((((0x14bcc47d0 + ((((((((v_param_1) & (0xffffffff)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((4) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t2, 4, False))[1]) & 0xffffffff)
-        return ((0) & 0xffffffff)
-    finally:
-        R.sp = fb
-
-
-def F_143760BC0(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = ((a0) & 0xffffffffffffffff)
-        v_cVar1 = 0
-        v_pcVar2 = 0
-        v_pcVar3 = 0
-        _t7 = ((((_ld(v_param_1, 8, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        v_pcVar2 = _t7
-        H[0x143755ea0](R, [_s(v_pcVar2, 64), 1])
-        _t8 = _s(_ld(v_pcVar2, 1, True), 8)
-        v_cVar1 = _t8
-        _t9 = ((v_pcVar2) & 0xffffffffffffffff)
-        v_pcVar3 = _t9
-        while True:
-            if not (((1 if (_s(v_cVar1, 32)) != (_s(0, 32)) else 0)) != 0):
-                break
-            _t10 = ((((v_pcVar3 + (1) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            v_pcVar3 = _t10
-            H[0x143755ea0](R, [_s(v_pcVar3, 64), 1])
-            _t11 = _s(_ld(v_pcVar3, 1, True), 8)
-            v_cVar1 = _t11
-        _t12 = ((((v_pcVar3 + (_s((_s((_s(_ld(0x153607170, 8, False), 64)) + (1), 64)) - (_s(v_pcVar2, 64)), 64)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _st(0x153607170, 8, _t12)
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142DF1930(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_iVar1 = 0
-        v_iVar2 = 0
-        v_iVar3 = 0
-        v_iVar4 = 0
-        v_iVar5 = 0
-        v_lVar6 = 0
-        v_iVar7 = 0
-        v_iVar8 = 0
-        v_iVar9 = 0
-        _t85 = _s(_ld(0x1536071b8, 4, True), 32)
-        v_iVar1 = _t85
-        _t86 = _s(_s(_ld(0x153607170, 8, False), 32), 32)
-        v_iVar7 = _t86
-        _t87 = _s(((((((_ld(0x14bcc4858, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x44) & 0xffffffffffffffff)) & 0xffffffffffffffff), 64)
-        v_lVar6 = _t87
-        _t88 = _s(_s((_ld(0x153607178, 4, True)) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
-        v_iVar2 = _t88
-        if (((1 if (_s(_ld(0x1536071b8, 4, True), 32)) == (_s(0, 32)) else 0)) != 0):
-            _t89 = _s(_s((v_iVar7) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
-            v_iVar2 = _t89
-        _t90 = _s(0, 32)
-        v_iVar9 = _t90
-        if (((1 if (_s(_ld(0x14bcc4790, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
-            _t92 = _s(((_t91 := ((_s((_ld(0x14bcc4790, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t91, 4, True))[1], 32)
-            v_iVar9 = _t92
-        _t93 = ((((0x14bcc47f0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t94 = ((0) & 0xffffffff)
-        _st(_t93, 4, _t94)
-        _t95 = _s(_s((_ld(0x153607180, 4, True)) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
-        v_iVar8 = _t95
-        _t96 = _s(_s((v_iVar7) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
-        v_iVar3 = _t96
-        _t97 = ((((0x14bcc47d0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t98 = _s(_s((v_iVar9) + (v_iVar2), 32), 32)
-        _st(_t97, 4, _t98)
-        if (((1 if (_s(v_iVar1, 32)) == (_s(1, 32)) else 0)) != 0):
-            _t99 = _s(v_iVar3, 32)
-            v_iVar8 = _t99
-        _t100 = _s(0, 32)
-        v_iVar2 = _t100
-        _t101 = _s(v_iVar2, 32)
-        v_iVar9 = _t101
-        if (((1 if (_s(_ld(0x14bcc4798, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
-            _t103 = _s(((_t102 := ((_s((_ld(0x14bcc4798, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t102, 4, True))[1], 32)
-            v_iVar9 = _t103
-        _t104 = _s(_s((v_iVar7) - (_ld(0x153607110, 4, True)), 32), 32)
-        v_iVar4 = _t104
-        _t105 = _s(_s((_ld(0x153607188, 4, True)) - (_ld(0x153607110, 4, True)), 32), 32)
-        v_iVar3 = _t105
-        _t106 = ((((0x14bcc47d4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t107 = _s(_s((v_iVar9) + (v_iVar8), 32), 32)
-        _st(_t106, 4, _t107)
-        _t108 = ((((0x14bcc47f4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t109 = ((0) & 0xffffffff)
-        _st(_t108, 4, _t109)
-        if (((1 if (_s(v_iVar1, 32)) == (_s(2, 32)) else 0)) != 0):
-            _t110 = _s(v_iVar4, 32)
-            v_iVar3 = _t110
-        _t111 = _s(v_iVar2, 32)
-        v_iVar9 = _t111
-        if (((1 if (_s(_ld(0x14bcc47a0, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
-            _t113 = _s(((_t112 := ((_s((_ld(0x14bcc47a0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t112, 4, True))[1], 32)
-            v_iVar9 = _t113
-        _t114 = _s(_s((v_iVar7) - (_ld(0x153607120, 4, True)), 32), 32)
-        v_iVar4 = _t114
-        _t115 = _s(_s((_ld(0x153607190, 4, True)) - (_ld(0x153607120, 4, True)), 32), 32)
-        v_iVar8 = _t115
-        _t116 = ((((0x14bcc47d8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t117 = _s(_s((v_iVar9) + (v_iVar3), 32), 32)
-        _st(_t116, 4, _t117)
-        _t118 = ((((0x14bcc47f8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t119 = ((0) & 0xffffffff)
-        _st(_t118, 4, _t119)
-        if (((1 if (_s(v_iVar1, 32)) == (_s(3, 32)) else 0)) != 0):
-            _t120 = _s(v_iVar4, 32)
-            v_iVar8 = _t120
-        _t121 = _s(v_iVar2, 32)
-        v_iVar9 = _t121
-        if (((1 if (_s(_ld(0x14bcc47a8, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
-            _t123 = _s(((_t122 := ((_s((_ld(0x14bcc47a8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t122, 4, True))[1], 32)
-            v_iVar9 = _t123
-        _t124 = _s(_s((v_iVar7) - (_ld(0x153607130, 4, True)), 32), 32)
-        v_iVar4 = _t124
-        _t125 = _s(_s((_ld(0x153607198, 4, True)) - (_ld(0x153607130, 4, True)), 32), 32)
-        v_iVar3 = _t125
-        _t126 = ((((0x14bcc47dc + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t127 = _s(_s((v_iVar9) + (v_iVar8), 32), 32)
-        _st(_t126, 4, _t127)
-        _t128 = ((((0x14bcc47fc + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t129 = ((0) & 0xffffffff)
-        _st(_t128, 4, _t129)
-        if (((1 if (_s(v_iVar1, 32)) == (_s(4, 32)) else 0)) != 0):
-            _t130 = _s(v_iVar4, 32)
-            v_iVar3 = _t130
-        _t131 = _s(v_iVar2, 32)
-        v_iVar9 = _t131
-        if (((1 if (_s(_ld(0x14bcc47b0, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
-            _t133 = _s(((_t132 := ((_s((_ld(0x14bcc47b0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t132, 4, True))[1], 32)
-            v_iVar9 = _t133
-        _t134 = _s(_s((v_iVar7) - (_ld(0x153607140, 4, True)), 32), 32)
-        v_iVar4 = _t134
-        _t135 = _s(_s((_s(_ld(0x1536071a0, 4, True), 32)) - (_ld(0x153607140, 4, True)), 32), 32)
-        v_iVar8 = _t135
-        _t136 = ((((0x14bcc47e0 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t137 = _s(_s((v_iVar9) + (v_iVar3), 32), 32)
-        _st(_t136, 4, _t137)
-        _t138 = ((((0x14bcc4800 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t139 = ((0) & 0xffffffff)
-        _st(_t138, 4, _t139)
-        if (((1 if (_s(v_iVar1, 32)) == (_s(5, 32)) else 0)) != 0):
-            _t140 = _s(v_iVar4, 32)
-            v_iVar8 = _t140
-        _t141 = _s(0, 32)
-        v_iVar9 = _t141
-        _t142 = _s(v_iVar9, 32)
-        v_iVar3 = _t142
-        if (((1 if (_s(_ld(0x14bcc47b8, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
-            _t144 = _s(((_t143 := ((_s((_ld(0x14bcc47b8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t143, 4, True))[1], 32)
-            v_iVar3 = _t144
-        _t145 = _s(_s((v_iVar7) - (_ld(0x153607150, 4, True)), 32), 32)
-        v_iVar5 = _t145
-        _t146 = _s(_s((_ld(0x1536071a8, 4, True)) - (_ld(0x153607150, 4, True)), 32), 32)
-        v_iVar4 = _t146
-        _t147 = ((((0x14bcc47e4 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t148 = _s(_s((v_iVar3) + (v_iVar8), 32), 32)
-        _st(_t147, 4, _t148)
-        _t149 = ((((0x14bcc4804 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t150 = ((0) & 0xffffffff)
-        _st(_t149, 4, _t150)
-        if (((1 if (_s(v_iVar1, 32)) == (_s(6, 32)) else 0)) != 0):
-            _t151 = _s(v_iVar5, 32)
-            v_iVar4 = _t151
-        if (((1 if (_s(_ld(0x14bcc47c0, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
-            _t153 = _s(((_t152 := ((_s((_ld(0x14bcc47c0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t152, 4, True))[1], 32)
-            v_iVar9 = _t153
-        _t154 = _s(_s((v_iVar7) - (_ld(0x153607160, 4, True)), 32), 32)
-        v_iVar7 = _t154
-        _t155 = _s(_s((_ld(0x1536071b0, 4, True)) - (_ld(0x153607160, 4, True)), 32), 32)
-        v_iVar8 = _t155
-        _t156 = ((((0x14bcc47e8 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t157 = _s(_s((v_iVar9) + (v_iVar4), 32), 32)
-        _st(_t156, 4, _t157)
-        _t158 = ((((0x14bcc4808 + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t159 = ((0) & 0xffffffff)
-        _st(_t158, 4, _t159)
-        if (((1 if (_s(v_iVar1, 32)) == (_s(7, 32)) else 0)) != 0):
-            _t160 = _s(v_iVar7, 32)
-            v_iVar8 = _t160
-        if (((1 if (_s(_ld(0x14bcc47c8, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
-            _t162 = _s(((_t161 := ((_s((_ld(0x14bcc47c8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t161, 4, True))[1], 32)
-            v_iVar2 = _t162
-        _t163 = ((((0x14bcc47ec + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t164 = _s(_s((v_iVar2) + (v_iVar8), 32), 32)
-        _st(_t163, 4, _t164)
-        _t165 = ((((0x14bcc480c + (v_lVar6) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t166 = ((0) & 0xffffffffffffffff)
-        _st(_t165, 8, _t166)
-        _t167 = ((_ld(0x14bcc4858, 4, False)) & 0xffffffff)
-        _st(0x14bcc485c, 4, _t167)
-        _t168 = (((((_ld(0x14bcc4858, 4, False)) + (1)) & 0xffffffff)) & 0xffffffff)
-        _st(0x14bcc4858, 4, _t168)
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
 def F_1437604F0(*_):
     fb = R.sp
     R.sp = fb - 64
@@ -2500,260 +3962,6 @@ def F_142DFEF30(a0=0, *_):
         F_142DF0FE0(((v_uVar3) & 0xffffffffffffffff), (fb - 16))
         _t24 = ((((_t23 := (((((((((_t21 := (((fb - 16) + (0) * 4) & 0xffffffffffffffff)), _ld(_t21, 4, False))[1]) & 0xffffffffffffffff)) + (((_t22 := ((0x1536070f0 + (((((((v_uVar3) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 8) & 0xffffffffffffffff)), _ld(_t22, 8, False))[1])) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t23, 8, False))[1]) & 0xffffffffffffffff)
         _st(v_param_1, 8, _t24)
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142DF1380(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = ((a0) & 0xffffffffffffffff)
-        v_piVar1 = 0
-        v_uVar2 = 0
-        v_lVar3 = 0
-        v_uVar4 = 0
-        v_uVar5 = 0
-        v_iVar6 = 0
-        v_iVar7 = 0
-        v_uVar8 = 0
-        v_uVar9 = 0
-        if (((1 if (_s(_ld(0x14bcca880, 1, True), 32)) == (_s(0, 32)) else 0)) != 0):
-            _t62 = _s(((_t61 := ((0x14bcc4790 + (_ld(0x1536071b8, 4, False)) * 8) & 0xffffffffffffffff)), _ld(_t61, 8, False))[1], 64)
-            v_lVar3 = _t62
-            if (((1 if (_s(v_lVar3, 64)) != (_s(0, 64)) else 0)) != 0):
-                _t64 = ((((_t63 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t63, 4, False))[1]) & 0xffffffff)
-                v_uVar4 = _t64
-                if (((1 if (((v_uVar4) & 0xffffffff)) != (((0) & 0xffffffff)) else 0)) != 0):
-                    _t65 = (((((_ld(0x153607170, 8, False)) & (v_param_1)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                    v_uVar8 = _t65
-                    _t66 = ((((((((_ld(0x153607170, 8, False)) + (v_uVar4)) & 0xffffffffffffffff)) & (v_param_1)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                    v_uVar5 = _t66
-                    if (((1 if (((v_uVar8) & 0xffffffffffffffff)) != (((v_uVar5) & 0xffffffffffffffff)) else 0)) != 0):
-                        _t67 = _s(0, 32)
-                        v_iVar6 = _t67
-                        _t68 = ((0) & 0xffffffff)
-                        v_uVar9 = _t68
-                        if (((1 if (((v_uVar8) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                            _t69 = ((_s((_s((_s(v_param_1, 32)) - (_s(v_uVar8, 32)), 32)) + (1), 32)) & 0xffffffff)
-                            v_uVar9 = _t69
-                        _t70 = _s(0, 32)
-                        v_iVar7 = _t70
-                        if (((1 if (((v_uVar5) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                            _t71 = _s(_s((_s((_s(v_param_1, 32)) - (_s(v_uVar5, 32)), 32)) + (1), 32), 32)
-                            v_iVar7 = _t71
-                        if (((1 if (((((_t72 := ((0x14bcc4790 + (_ld(0x1536071b8, 4, False)) * 8) & 0xffffffffffffffff)), _ld(_t72, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                            _t75 = _s(((_t74 := (((((((_t73 := ((0x14bcc4790 + (_ld(0x1536071b8, 4, False)) * 8) & 0xffffffffffffffff)), _ld(_t73, 8, False))[1]) + (0x6004)) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t74, 4, True))[1], 32)
-                            v_iVar6 = _t75
-                        _t77 = _s(_s((_s((_s(_ld(0x153607170, 8, False), 32)) - (((_t76 := ((((0x1536070f0 + (((((((_ld(0x1536071b8, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 8) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t76, 4, True))[1]), 32)) + (v_iVar6), 32), 32)
-                        v_iVar6 = _t77
-                        _t78 = ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)
-                        _t79 = ((((((((v_uVar4) - (v_uVar9)) & 0xffffffff)) + (v_iVar7)) & 0xffffffff)) & 0xffffffff)
-                        _st(_t78, 4, _t79)
-                        _t80 = (((((_ld(0x153607170, 8, False)) + (v_uVar9)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                        _st(0x153607170, 8, _t80)
-                        _t82 = (((((((v_lVar3) + (((((((((_t81 := ((_s((v_lVar3) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t81, 4, False))[1]) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                        v_piVar1 = _t82
-                        _t84 = ((_s((v_lVar3) + (0x6000), 64)) & 0xffffffffffffffff)
-                        _t85 = (((((((_t83 := ((_s((v_lVar3) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t83, 4, False))[1]) + (1)) & 0xffffffff)) & 0xffffffff)
-                        _st(_t84, 4, _t85)
-                        _t86 = _s(v_iVar6, 32)
-                        _st(v_piVar1, 4, _t86)
-                        _t88 = ((v_piVar1 + (1) * 4) & 0xffffffffffffffff)
-                        _t89 = _s(((_t87 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t87, 4, True))[1], 32)
-                        _st(_t88, 4, _t89)
-                        _t90 = ((_s((v_lVar3) + (0x600c), 64)) & 0xffffffffffffffff)
-                        _t91 = _s(_s((v_iVar6) + (v_iVar7), 32), 32)
-                        _st(_t90, 4, _t91)
-                        return 0
-            _t92 = ((((((((_ld(0x153607170, 8, False)) + (v_param_1)) & 0xffffffffffffffff)) & (((~(v_param_1)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            _st(0x153607170, 8, _t92)
-        else:
-            _t94 = _s(((_t93 := ((0x14bcc4790 + (_ld(0x1536071b8, 4, False)) * 8) & 0xffffffffffffffff)), _ld(_t93, 8, False))[1], 64)
-            v_lVar3 = _t94
-            _t96 = ((_s((_s(_ld(0x153607170, 8, False), 32)) - (((_t95 := ((((0x1536070f0 + (((((((_ld(0x1536071b8, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 8) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t95, 4, True))[1]), 32)) & 0xffffffff)
-            v_uVar4 = _t96
-            if (((1 if (_s(v_lVar3, 64)) == (_s(0, 64)) else 0)) != 0):
-                _t97 = (((((_ld(0x153607170, 8, False)) + ((((((((((v_uVar4) + (v_param_1)) & 0xffffffffffffffff)) & (((~(v_param_1)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) - (((v_uVar4) & 0xffffffffffffffff))) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x153607170, 8, _t97)
-                return 0
-            _t99 = (((((((_t98 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t98, 4, True))[1]) + (v_uVar4)) & 0xffffffff)) & 0xffffffff)
-            v_uVar4 = _t99
-            _t100 = ((((((((((((((v_uVar4) + (v_param_1)) & 0xffffffffffffffff)) & (((~(v_param_1)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) - (((v_uVar4) & 0xffffffffffffffff))) & 0xffffffffffffffff)) + (_ld(0x153607170, 8, False))) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            _st(0x153607170, 8, _t100)
-            if (((1 if (((((_t101 := ((_s((v_lVar3) + (0x6008), 64)) & 0xffffffffffffffff)), _ld(_t101, 4, False))[1]) & 0xffffffff)) < (((((_t102 := ((_s((v_lVar3) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t102, 4, False))[1]) & 0xffffffff)) else 0)) != 0):
-                _t105 = (((((_s((_s(_ld(0x153607170, 8, False), 32)) - (((_t103 := ((((0x1536070f0 + (((((((_ld(0x1536071b8, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 8) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t103, 4, True))[1]), 32)) + (((_t104 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t104, 4, False))[1])) & 0xffffffff)) & 0xffffffff)
-                v_uVar9 = _t105
-                _t107 = (((((((_t106 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t106, 4, False))[1]) + (_ld(0x153607170, 8, False))) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x153607170, 8, _t107)
-                _t109 = ((((_t108 := ((_s((v_lVar3) + (0x6008), 64)) & 0xffffffffffffffff)), _ld(_t108, 4, False))[1]) & 0xffffffff)
-                v_uVar4 = _t109
-                while True:
-                    if not (((1 if ((((1 if ((((1 if (((v_uVar4) & 0xffffffff)) < (((((_t110 := ((_s((v_lVar3) + (0x6000), 64)) & 0xffffffffffffffff)), _ld(_t110, 4, False))[1]) & 0xffffffff)) else 0)) != 0) and (((1 if (((((_t111 := (((((v_lVar3) + (((((((v_uVar4) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t111, 4, False))[1]) & 0xffffffff)) <= (((v_uVar9) & 0xffffffff)) else 0)) != 0)) else 0)) != 0) and (((((_t113 := ((((_t112 := (((((_s((v_lVar3) + (4), 64)) + (((((((v_uVar4) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((8) & 0xffffffffffffffff)) & 0xffffffffffffffff))) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t112, 4, False))[1]) & 0xffffffff)), (v_uVar2 := _t113), _t113)[-1], (1 if (((v_uVar2) & 0xffffffff)) <= (((v_uVar9) & 0xffffffff)) else 0))[-1]) != 0)) else 0)) != 0):
-                        break
-                    _t114 = (((((v_uVar4) + (1)) & 0xffffffff)) & 0xffffffff)
-                    v_uVar4 = _t114
-                    _t115 = ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)
-                    _t116 = ((v_uVar2) & 0xffffffff)
-                    _st(_t115, 4, _t116)
-                    _t117 = ((_s((v_lVar3) + (0x6008), 64)) & 0xffffffffffffffff)
-                    _t118 = ((v_uVar4) & 0xffffffff)
-                    _st(_t117, 4, _t118)
-                _t120 = (((((_ld(0x153607170, 8, False)) - (((_t119 := ((_s((v_lVar3) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t119, 4, False))[1])) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x153607170, 8, _t120)
-                return 0
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142DF2230(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_iVar1 = 0
-        v_iVar2 = 0
-        v_iVar3 = 0
-        v_iVar4 = 0
-        v_lVar5 = 0
-        v_iVar6 = 0
-        _t74 = _s(_ld(0x1536071b8, 4, True), 32)
-        v_iVar1 = _t74
-        if (((1 if (_s(_ld(0x14bcc4858, 4, True), 32)) != (_s(0, 32)) else 0)) != 0):
-            _t75 = _s(((((((_s((_ld(0x14bcc4858, 4, True)) - (1), 32)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x44) & 0xffffffffffffffff)) & 0xffffffffffffffff), 64)
-            v_lVar5 = _t75
-            _t77 = _s(((_t76 := ((((0x14bcc4810 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t76, 4, True))[1], 32)
-            v_iVar3 = _t77
-            if (((1 if (_s(v_iVar3, 32)) == (_s(0, 32)) else 0)) != 0):
-                _t78 = _s(0, 32)
-                v_iVar3 = _t78
-                _t79 = _s(_s(_ld(0x153607170, 8, False), 32), 32)
-                v_iVar6 = _t79
-                if (((1 if (_s(((_t80 := ((((0x14bcc47f0 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t80, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
-                    _t81 = _s(_s((_ld(0x153607178, 4, True)) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
-                    v_iVar4 = _t81
-                    if (((1 if (_s(_ld(0x1536071b8, 4, True), 32)) == (_s(0, 32)) else 0)) != 0):
-                        _t82 = _s(_s((v_iVar6) - (_s(_ld(0x1536070f0, 4, True), 32)), 32), 32)
-                        v_iVar4 = _t82
-                    if (((1 if (_s(_ld(0x14bcc4790, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t83 = _s(0, 32)
-                        v_iVar2 = _t83
-                    else:
-                        _t85 = _s(((_t84 := ((_s((_ld(0x14bcc4790, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t84, 4, True))[1], 32)
-                        v_iVar2 = _t85
-                    _t86 = ((((0x14bcc47f0 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                    _t87 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
-                    _st(_t86, 4, _t87)
-                if (((1 if (_s(((_t88 := ((((0x14bcc47f4 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t88, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
-                    _t89 = _s(_s((_ld(0x153607180, 4, True)) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
-                    v_iVar4 = _t89
-                    if (((1 if (_s(v_iVar1, 32)) == (_s(1, 32)) else 0)) != 0):
-                        _t90 = _s(_s((v_iVar6) - (_s(_ld(0x153607100, 4, True), 32)), 32), 32)
-                        v_iVar4 = _t90
-                    if (((1 if (_s(_ld(0x14bcc4798, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t91 = _s(0, 32)
-                        v_iVar2 = _t91
-                    else:
-                        _t93 = _s(((_t92 := ((_s((_ld(0x14bcc4798, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t92, 4, True))[1], 32)
-                        v_iVar2 = _t93
-                    _t94 = ((((0x14bcc47f4 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                    _t95 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
-                    _st(_t94, 4, _t95)
-                if (((1 if (_s(((_t96 := ((((0x14bcc47f8 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t96, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
-                    _t97 = _s(_s((_ld(0x153607188, 4, True)) - (_ld(0x153607110, 4, True)), 32), 32)
-                    v_iVar4 = _t97
-                    if (((1 if (_s(v_iVar1, 32)) == (_s(2, 32)) else 0)) != 0):
-                        _t98 = _s(_s((v_iVar6) - (_ld(0x153607110, 4, True)), 32), 32)
-                        v_iVar4 = _t98
-                    if (((1 if (_s(_ld(0x14bcc47a0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t99 = _s(0, 32)
-                        v_iVar2 = _t99
-                    else:
-                        _t101 = _s(((_t100 := ((_s((_ld(0x14bcc47a0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t100, 4, True))[1], 32)
-                        v_iVar2 = _t101
-                    _t102 = ((((0x14bcc47f8 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                    _t103 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
-                    _st(_t102, 4, _t103)
-                if (((1 if (_s(((_t104 := ((((0x14bcc47fc + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t104, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
-                    _t105 = _s(_s((_ld(0x153607190, 4, True)) - (_ld(0x153607120, 4, True)), 32), 32)
-                    v_iVar4 = _t105
-                    if (((1 if (_s(v_iVar1, 32)) == (_s(3, 32)) else 0)) != 0):
-                        _t106 = _s(_s((v_iVar6) - (_ld(0x153607120, 4, True)), 32), 32)
-                        v_iVar4 = _t106
-                    if (((1 if (_s(_ld(0x14bcc47a8, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t107 = _s(0, 32)
-                        v_iVar2 = _t107
-                    else:
-                        _t109 = _s(((_t108 := ((_s((_ld(0x14bcc47a8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t108, 4, True))[1], 32)
-                        v_iVar2 = _t109
-                    _t110 = ((((0x14bcc47fc + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                    _t111 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
-                    _st(_t110, 4, _t111)
-                if (((1 if (_s(((_t112 := ((((0x14bcc4800 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t112, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
-                    _t113 = _s(_s((_ld(0x153607198, 4, True)) - (_ld(0x153607130, 4, True)), 32), 32)
-                    v_iVar4 = _t113
-                    if (((1 if (_s(v_iVar1, 32)) == (_s(4, 32)) else 0)) != 0):
-                        _t114 = _s(_s((v_iVar6) - (_ld(0x153607130, 4, True)), 32), 32)
-                        v_iVar4 = _t114
-                    if (((1 if (_s(_ld(0x14bcc47b0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t115 = _s(0, 32)
-                        v_iVar2 = _t115
-                    else:
-                        _t117 = _s(((_t116 := ((_s((_ld(0x14bcc47b0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t116, 4, True))[1], 32)
-                        v_iVar2 = _t117
-                    _t118 = ((((0x14bcc4800 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                    _t119 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
-                    _st(_t118, 4, _t119)
-                if (((1 if (_s(((_t120 := ((((0x14bcc4804 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t120, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
-                    _t121 = _s(_s((_s(_ld(0x1536071a0, 4, True), 32)) - (_ld(0x153607140, 4, True)), 32), 32)
-                    v_iVar4 = _t121
-                    if (((1 if (_s(v_iVar1, 32)) == (_s(5, 32)) else 0)) != 0):
-                        _t122 = _s(_s((v_iVar6) - (_ld(0x153607140, 4, True)), 32), 32)
-                        v_iVar4 = _t122
-                    if (((1 if (_s(_ld(0x14bcc47b8, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t123 = _s(0, 32)
-                        v_iVar2 = _t123
-                    else:
-                        _t125 = _s(((_t124 := ((_s((_ld(0x14bcc47b8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t124, 4, True))[1], 32)
-                        v_iVar2 = _t125
-                    _t126 = ((((0x14bcc4804 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                    _t127 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
-                    _st(_t126, 4, _t127)
-                if (((1 if (_s(((_t128 := ((((0x14bcc4808 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t128, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
-                    _t129 = _s(_s((_ld(0x1536071a8, 4, True)) - (_ld(0x153607150, 4, True)), 32), 32)
-                    v_iVar4 = _t129
-                    if (((1 if (_s(v_iVar1, 32)) == (_s(6, 32)) else 0)) != 0):
-                        _t130 = _s(_s((v_iVar6) - (_ld(0x153607150, 4, True)), 32), 32)
-                        v_iVar4 = _t130
-                    if (((1 if (_s(_ld(0x14bcc47c0, 8, True), 64)) == (_s(0, 64)) else 0)) != 0):
-                        _t131 = _s(0, 32)
-                        v_iVar2 = _t131
-                    else:
-                        _t133 = _s(((_t132 := ((_s((_ld(0x14bcc47c0, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t132, 4, True))[1], 32)
-                        v_iVar2 = _t133
-                    _t134 = ((((0x14bcc4808 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                    _t135 = _s(_s((v_iVar2) + (v_iVar4), 32), 32)
-                    _st(_t134, 4, _t135)
-                if (((1 if (_s(((_t136 := ((((0x14bcc480c + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t136, 4, True))[1], 32)) != (_s(_s(-(1), 32), 32)) else 0)) != 0):
-                    _t137 = _s(_s((_ld(0x1536071b0, 4, True)) - (_ld(0x153607160, 4, True)), 32), 32)
-                    v_iVar4 = _t137
-                    if (((1 if (_s(v_iVar1, 32)) == (_s(7, 32)) else 0)) != 0):
-                        _t138 = _s(_s((v_iVar6) - (_ld(0x153607160, 4, True)), 32), 32)
-                        v_iVar4 = _t138
-                    if (((1 if (_s(_ld(0x14bcc47c8, 8, True), 64)) != (_s(0, 64)) else 0)) != 0):
-                        _t140 = _s(((_t139 := ((_s((_ld(0x14bcc47c8, 8, True)) + (0x6004), 64)) & 0xffffffffffffffff)), _ld(_t139, 4, True))[1], 32)
-                        v_iVar3 = _t140
-                    _t141 = ((((0x14bcc480c + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                    _t142 = _s(_s((v_iVar4) + (v_iVar3), 32), 32)
-                    _st(_t141, 4, _t142)
-                _t144 = _s(((_t143 := ((((0x14bcc4810 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t143, 4, True))[1], 32)
-                v_iVar3 = _t144
-            _t145 = ((((0x14bcc4810 + (v_lVar5) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            _t146 = _s(_s((v_iVar3) + (1), 32), 32)
-            _st(_t145, 4, _t146)
         return 0
         return 0
     finally:
@@ -6159,38 +7367,6 @@ def F_1466A4340(*_):
         R.sp = fb
 
 
-def F_142EB0430(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_uVar1 = 0
-        F_143760AE0(v_param_1, _ld(0x14bceb0a0, 8, False), 8)
-        _t4 = ((_ld(0x14bce7818, 8, False)) & 0xffffffffffffffff)
-        v_uVar1 = _t4
-        _t5 = ((_ld(0x14bceb0a0, 8, False)) & 0xffffffffffffffff)
-        _st(0x14bce7818, 8, _t5)
-        F_142E46380(1)
-        _t6 = ((((v_uVar1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _st(0x14bce7818, 8, _t6)
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142E46380(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        F_143760AE0(v_param_1, _ld(0x14bce7818, 8, False), 8)
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
 def F_142EAB170(a0=0, *_):
     fb = R.sp
     R.sp = fb - 64
@@ -9043,30 +10219,6 @@ def F_142E43DA0(a0=0, *_):
         F_143760AE0(v_param_1, _ld(0x14bce72a8, 8, False), 0x20)
         return 0
         return 0
-    finally:
-        R.sp = fb
-
-
-def F_142E46090(a0=0, a1=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_param_2 = _s(a1, 64)
-        F_143760AE0(v_param_1, _ld(0x14bce7248, 8, False), _s(_s(v_param_2, 64) * _s(2, 64), 64))
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142E41E20(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        F_142DF1380(3)
-        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-        return ((0) & 0xffffffffffffffff)
     finally:
         R.sp = fb
 
@@ -17916,30 +19068,6 @@ def F_142E53F80(a0=0, *_):
         R.sp = fb
 
 
-def F_142E463A0(a0=0, a1=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_param_2 = _s(a1, 64)
-        F_143760AE0(v_param_1, _ld(0x14bce77c8, 8, False), _s(_s(v_param_2, 64) * _s(2, 64), 64))
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142E42110(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        F_142DF1380(1)
-        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-        return ((0) & 0xffffffffffffffff)
-    finally:
-        R.sp = fb
-
-
 def F_142E462F0(a0=0, a1=0, *_):
     fb = R.sp
     R.sp = fb - 64
@@ -20717,30 +21845,6 @@ def F_142EAC160(a0=0, *_):
         R.sp = fb
 
 
-def F_142E43B30(a0=0, a1=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_param_2 = _s(a1, 64)
-        F_143760AE0(v_param_1, _ld(0x14bce7790, 8, False), _s(_s(v_param_2, 64) * _s(0x18, 64), 64))
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142E41BC0(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        F_142DF1380(3)
-        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-        return ((0) & 0xffffffffffffffff)
-    finally:
-        R.sp = fb
-
-
 def F_142E7C8B0(a0=0, *_):
     fb = R.sp
     R.sp = fb - 64
@@ -21318,7 +22422,7 @@ def F_142EA5B70(a0=0, a1=0, *_):
             elif pc == 8:
                 pc = 9
             elif pc == 9:
-                F_142EA58B0(0)
+                H[0x142ea58b0](R, [0])
                 _t66 = ((_ld(v_puVar2, 8, False)) & 0xffffffffffffffff)
                 _st((fb - 16), 8, _t66)
                 _t67 = ((H[0x143757490](R, [8, (((fb - 16)) & 0xffffffffffffffff)])) & 0xffffffffffffffff)
@@ -21366,1153 +22470,6 @@ def F_142EA5B70(a0=0, a1=0, *_):
                 pc = 18
             elif pc == 18:
                 return 0
-    finally:
-        R.sp = fb
-
-
-def F_142EA58B0(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_lVar1 = 0
-        v_uVar2 = 0
-        v_uVar3 = 0
-        v_pvVar4 = 0
-        v_uVar5 = 0
-        pc = 0
-        while True:
-            if pc == 0:
-                F_142DF1930()
-                F_143760AE0(v_param_1, _ld(0x14bcea7e0, 8, False), 0x60)
-                F_1437606D0(5)
-                _t41 = ((_ld(0x14bce7800, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t41
-                _t42 = ((_ld(0x14bcea7e0, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bce7800, 8, _t42)
-                F_142E45CC0(1)
-                _t43 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
-                v_uVar3 = _t43
-                _t44 = ((_ld(0x14bcea7e0, 8, False)) & 0xffffffffffffffff)
-                v_pvVar4 = _t44
-                _t45 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bce7800, 8, _t45)
-                if not (((1 if (_s(((_t48 := ((_s((_s(_ld(0x14bcea7e0, 8, False), 64)) + (8), 64)) & 0xffffffffffffffff)), _ld(_t48, 8, True))[1], 64)) != (_s(0, 64)) else 0)) != 0):
-                    pc = 4
-                    continue
-                F_142DF1380(0xf)
-                _t49 = ((_s((_s(v_pvVar4, 64)) + (8), 64)) & 0xffffffffffffffff)
-                _t50 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(_t49, 8, _t50)
-                _t51 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bceab20, 8, _t51)
-                _t53 = ((((((_t52 := ((_s((_s(_ld(0x14bcea7e0, 8, False), 64)) + (0x38), 64)) & 0xffffffffffffffff)), _ld(_t52, 2, False))[1]) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                v_uVar5 = _t53
-                F_143760AE0(0, _ld(0x153607170, 8, False), ((((v_uVar5) & 0xffffffffffffffff) * ((0xd0) & 0xffffffffffffffff)) & 0xffffffffffffffff))
-                _t54 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
-                v_pvVar4 = _t54
-                pc = 1
-            elif pc == 1:
-                if not (((1 if (((v_uVar5) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 3
-                    continue
-                _t58 = ((v_pvVar4) & 0xffffffffffffffff)
-                _st(0x14bceab20, 8, _t58)
-                F_142EA5CF0(1)
-                _t59 = ((((_s((_s(v_pvVar4, 64)) + (0xd0), 64)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                v_pvVar4 = _t59
-                pc = 2
-            elif pc == 2:
-                _t60 = (((((v_uVar5) - (1)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                v_uVar5 = _t60
-                pc = 1
-                continue
-            elif pc == 3:
-                pc = 5
-                continue
-            elif pc == 4:
-                pc = 5
-            elif pc == 5:
-                _t61 = ((_ld(0x14bcea7e0, 8, False)) & 0xffffffffffffffff)
-                v_pvVar4 = _t61
-                _t63 = _s(((_t62 := ((_s((_s(_ld(0x14bcea7e0, 8, False), 64)) + (0x30), 64)) & 0xffffffffffffffff)), _ld(_t62, 8, True))[1], 64)
-                v_lVar1 = _t63
-                _t64 = ((((v_uVar3) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bceab20, 8, _t64)
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
-                    pc = 12
-                    continue
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 6
-                    continue
-                F_142DF2230()
-                pc = 9
-                continue
-            elif pc == 6:
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
-                    pc = 7
-                    continue
-                F_142DFEFA0(((_s((_s(_ld(0x14bcea7e0, 8, False), 64)) + (0x30), 64)) & 0xffffffffffffffff))
-                pc = 14
-                continue
-            elif pc == 7:
-                pc = 8
-            elif pc == 8:
-                pc = 9
-            elif pc == 9:
-                _t71 = ((_ld(0x14bceab18, 8, False)) & 0xffffffffffffffff)
-                v_uVar3 = _t71
-                F_142DF1380(7)
-                _t72 = ((_s((_s(v_pvVar4, 64)) + (0x30), 64)) & 0xffffffffffffffff)
-                _t73 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(_t72, 8, _t73)
-                _t74 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bceab18, 8, _t74)
-                F_143760AE0(0, _ld(0x153607170, 8, False), 0x10)
-                _t75 = ((_ld(0x14bceab10, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t75
-                _t76 = ((_ld(0x14bceab18, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bceab10, 8, _t76)
-                F_142EA60F0(1)
-                _t77 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bceab10, 8, _t77)
-                _t78 = ((((v_uVar3) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bceab18, 8, _t78)
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 10
-                    continue
-                F_142DF1F60()
-                pc = 11
-                continue
-            elif pc == 10:
-                pc = 11
-            elif pc == 11:
-                pc = 13
-                continue
-            elif pc == 12:
-                pc = 13
-            elif pc == 13:
-                pc = 14
-            elif pc == 14:
-                F_143760620()
-                F_142DF1700()
-                return 0
-    finally:
-        R.sp = fb
-
-
-def F_142EA60F0(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_uVar1 = 0
-        v_uVar2 = 0
-        v_puVar3 = 0
-        _t13 = ((_ld(0x14bceb0a0, 8, False)) & 0xffffffffffffffff)
-        v_uVar2 = _t13
-        _t14 = ((_ld(0x14bceab10, 8, False)) & 0xffffffffffffffff)
-        v_puVar3 = _t14
-        if (((1 if (_s(_s((((_t15 := ((_s((_ld(0x14bceab18, 8, True)) + (0xc), 64)) & 0xffffffffffffffff)), _ld(_t15, 1, False))[1]) & (1), 32), 32)) != (_s(0, 32)) else 0)) != 0):
-            _t16 = ((_ld(0x14bceab10, 8, False)) & 0xffffffffffffffff)
-            _st(0x14bceb0a0, 8, _t16)
-            F_142EB0430(v_param_1)
-            _t17 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            _st(0x14bceb0a0, 8, _t17)
-            return 0
-        _t19 = ((((_t18 := _ld(0x14bceab10, 8, False)), _ld(_t18, 8, False))[1]) & 0xffffffffffffffff)
-        v_uVar1 = _t19
-        if (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-            if (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
-                F_142DF2230()
-            else:
-                if (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0xfffffffffffffffe) & 0xffffffffffffffff)) else 0)) != 0):
-                    F_142DFEFA0(_ld(0x14bceab10, 8, False))
-                    return 0
-            _t20 = ((_ld(0x14bceab08, 8, False)) & 0xffffffffffffffff)
-            v_uVar2 = _t20
-            F_142DF1380(0xf)
-            _t21 = ((((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            _st(v_puVar3, 8, _t21)
-            _t22 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-            _st(0x14bceab08, 8, _t22)
-            F_143760AE0(0, _ld(0x153607170, 8, False), ((((_t23 := ((_s((_ld(0x14bceab18, 8, True)) + (8), 64)) & 0xffffffffffffffff)), _ld(_t23, 4, False))[1]) & 0xffffffffffffffff))
-            _t24 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            _st(0x14bceab08, 8, _t24)
-            if (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
-                F_142DF1F60()
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142EA5CF0(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_lVar1 = 0
-        v_uVar2 = 0
-        v_uVar3 = 0
-        v_pvVar4 = 0
-        pc = 0
-        while True:
-            if pc == 0:
-                F_143760AE0(v_param_1, _ld(0x14bceab20, 8, False), 0xd0)
-                _t129 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
-                v_pvVar4 = _t129
-                _t131 = _s(((_t130 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x58), 64)) & 0xffffffffffffffff)), _ld(_t130, 8, True))[1], 64)
-                v_lVar1 = _t131
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
-                    pc = 7
-                    continue
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 1
-                    continue
-                F_142DF2230()
-                pc = 4
-                continue
-            elif pc == 1:
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
-                    pc = 2
-                    continue
-                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x58), 64)) & 0xffffffffffffffff))
-                pc = 9
-                continue
-            elif pc == 2:
-                pc = 3
-            elif pc == 3:
-                pc = 4
-            elif pc == 4:
-                _t138 = ((_ld(0x14bceab18, 8, False)) & 0xffffffffffffffff)
-                v_uVar3 = _t138
-                F_142DF1380(7)
-                _t139 = ((_s((_s(v_pvVar4, 64)) + (0x58), 64)) & 0xffffffffffffffff)
-                _t140 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(_t139, 8, _t140)
-                _t141 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bceab18, 8, _t141)
-                F_143760AE0(0, _ld(0x153607170, 8, False), 0x10)
-                _t142 = ((_ld(0x14bceab10, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t142
-                _t143 = ((_ld(0x14bceab18, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bceab10, 8, _t143)
-                F_142EA60F0(1)
-                _t144 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bceab10, 8, _t144)
-                _t145 = ((((v_uVar3) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bceab18, 8, _t145)
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 5
-                    continue
-                F_142DF1F60()
-                pc = 6
-                continue
-            elif pc == 5:
-                pc = 6
-            elif pc == 6:
-                pc = 8
-                continue
-            elif pc == 7:
-                pc = 8
-            elif pc == 8:
-                pc = 9
-            elif pc == 9:
-                _t148 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
-                v_pvVar4 = _t148
-                _t150 = _s(((_t149 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x60), 64)) & 0xffffffffffffffff)), _ld(_t149, 8, True))[1], 64)
-                v_lVar1 = _t150
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
-                    pc = 16
-                    continue
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 10
-                    continue
-                F_142DF2230()
-                pc = 13
-                continue
-            elif pc == 10:
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
-                    pc = 11
-                    continue
-                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x60), 64)) & 0xffffffffffffffff))
-                pc = 18
-                continue
-            elif pc == 11:
-                pc = 12
-            elif pc == 12:
-                pc = 13
-            elif pc == 13:
-                _t157 = ((_ld(0x14bce8df8, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t157
-                _t158 = ((F_142E65D10()) & 0xffffffffffffffff)
-                _st(0x14bce8df8, 8, _t158)
-                _t159 = ((_s((_s(v_pvVar4, 64)) + (0x60), 64)) & 0xffffffffffffffff)
-                _t160 = ((_ld(0x14bce8df8, 8, False)) & 0xffffffffffffffff)
-                _st(_t159, 8, _t160)
-                F_142E67E10(0, ((((_t161 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (2), 64)) & 0xffffffffffffffff)), _ld(_t161, 2, False))[1]) & 0xffffffffffffffff))
-                _t162 = ((v_uVar2) & 0xffffffffffffffff)
-                _st(0x14bce8df8, 8, _t162)
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 14
-                    continue
-                F_142DF1F60()
-                pc = 15
-                continue
-            elif pc == 14:
-                pc = 15
-            elif pc == 15:
-                pc = 17
-                continue
-            elif pc == 16:
-                pc = 17
-            elif pc == 17:
-                pc = 18
-            elif pc == 18:
-                _t165 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
-                v_pvVar4 = _t165
-                _t167 = _s(((_t166 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x68), 64)) & 0xffffffffffffffff)), _ld(_t166, 8, True))[1], 64)
-                v_lVar1 = _t167
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
-                    pc = 25
-                    continue
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 19
-                    continue
-                F_142DF2230()
-                pc = 22
-                continue
-            elif pc == 19:
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
-                    pc = 20
-                    continue
-                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x68), 64)) & 0xffffffffffffffff))
-                pc = 27
-                continue
-            elif pc == 20:
-                pc = 21
-            elif pc == 21:
-                pc = 22
-            elif pc == 22:
-                _t174 = ((_ld(0x14bceaaa0, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t174
-                F_142DF1380(1)
-                _t175 = ((_s((_s(v_pvVar4, 64)) + (0x68), 64)) & 0xffffffffffffffff)
-                _t176 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(_t175, 8, _t176)
-                _t177 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bceaaa0, 8, _t177)
-                F_143760AE0(0, _ld(0x153607170, 8, False), (((((((_t178 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (8), 64)) & 0xffffffffffffffff)), _ld(_t178, 1, False))[1]) & 0xffffffffffffffff)) << ((3) & 63)) & 0xffffffffffffffff))
-                _t179 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bceaaa0, 8, _t179)
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 23
-                    continue
-                F_142DF1F60()
-                pc = 24
-                continue
-            elif pc == 23:
-                pc = 24
-            elif pc == 24:
-                pc = 26
-                continue
-            elif pc == 25:
-                pc = 26
-            elif pc == 26:
-                pc = 27
-            elif pc == 27:
-                _t182 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
-                v_pvVar4 = _t182
-                _t184 = _s(((_t183 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x70), 64)) & 0xffffffffffffffff)), _ld(_t183, 8, True))[1], 64)
-                v_lVar1 = _t184
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
-                    pc = 34
-                    continue
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 28
-                    continue
-                F_142DF2230()
-                pc = 31
-                continue
-            elif pc == 28:
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
-                    pc = 29
-                    continue
-                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x70), 64)) & 0xffffffffffffffff))
-                pc = 36
-                continue
-            elif pc == 29:
-                pc = 30
-            elif pc == 30:
-                pc = 31
-            elif pc == 31:
-                _t191 = ((_ld(0x14bceaaa8, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t191
-                F_142DF1380(3)
-                _t192 = ((_s((_s(v_pvVar4, 64)) + (0x70), 64)) & 0xffffffffffffffff)
-                _t193 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(_t192, 8, _t193)
-                _t194 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bceaaa8, 8, _t194)
-                F_143760AE0(0, _ld(0x153607170, 8, False), (((((((_t195 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x24), 64)) & 0xffffffffffffffff)), _ld(_t195, 4, False))[1]) & 0xffffffffffffffff)) & (0xfffffffffffffffe)) & 0xffffffffffffffff))
-                _t196 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bceaaa8, 8, _t196)
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 32
-                    continue
-                F_142DF1F60()
-                pc = 33
-                continue
-            elif pc == 32:
-                pc = 33
-            elif pc == 33:
-                pc = 35
-                continue
-            elif pc == 34:
-                pc = 35
-            elif pc == 35:
-                pc = 36
-            elif pc == 36:
-                _t199 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
-                v_pvVar4 = _t199
-                _t200 = ((_ld(0x14bceaaf8, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t200
-                if not (((1 if (_s(((_t203 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0x78), 64)) & 0xffffffffffffffff)), _ld(_t203, 8, True))[1], 64)) != (_s(0, 64)) else 0)) != 0):
-                    pc = 37
-                    continue
-                F_142DF1380(0xf)
-                _t204 = ((_s((_s(v_pvVar4, 64)) + (0x78), 64)) & 0xffffffffffffffff)
-                _t205 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(_t204, 8, _t205)
-                _t206 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bceaaf8, 8, _t206)
-                F_142EA61D0(0)
-                F_1465F7110(_s((_s(v_pvVar4, 64)) + (0x78), 64), _ld(0x14bceab20, 8, False))
-                pc = 38
-                continue
-            elif pc == 37:
-                pc = 38
-            elif pc == 38:
-                _t207 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
-                v_pvVar4 = _t207
-                _t209 = _s(((_t208 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xb8), 64)) & 0xffffffffffffffff)), _ld(_t208, 8, True))[1], 64)
-                v_lVar1 = _t209
-                _t210 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bceaaf8, 8, _t210)
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
-                    pc = 45
-                    continue
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 39
-                    continue
-                F_142DF2230()
-                pc = 42
-                continue
-            elif pc == 39:
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
-                    pc = 40
-                    continue
-                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xb8), 64)) & 0xffffffffffffffff))
-                pc = 47
-                continue
-            elif pc == 40:
-                pc = 41
-            elif pc == 41:
-                pc = 42
-            elif pc == 42:
-                _t217 = ((_ld(0x14bce7790, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t217
-                _t218 = ((F_142E41BC0()) & 0xffffffffffffffff)
-                _st(0x14bce7790, 8, _t218)
-                _t219 = ((_s((_s(v_pvVar4, 64)) + (0xb8), 64)) & 0xffffffffffffffff)
-                _t220 = ((_ld(0x14bce7790, 8, False)) & 0xffffffffffffffff)
-                _st(_t219, 8, _t220)
-                F_142E43B30(0, ((((_t221 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (8), 64)) & 0xffffffffffffffff)), _ld(_t221, 1, False))[1]) & 0xffffffffffffffff))
-                _t222 = ((v_uVar2) & 0xffffffffffffffff)
-                _st(0x14bce7790, 8, _t222)
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 43
-                    continue
-                F_142DF1F60()
-                pc = 44
-                continue
-            elif pc == 43:
-                pc = 44
-            elif pc == 44:
-                pc = 46
-                continue
-            elif pc == 45:
-                pc = 46
-            elif pc == 46:
-                pc = 47
-            elif pc == 47:
-                _t225 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
-                v_pvVar4 = _t225
-                _t227 = _s(((_t226 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xc0), 64)) & 0xffffffffffffffff)), _ld(_t226, 8, True))[1], 64)
-                v_lVar1 = _t227
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
-                    pc = 54
-                    continue
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 48
-                    continue
-                F_142DF2230()
-                pc = 51
-                continue
-            elif pc == 48:
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
-                    pc = 49
-                    continue
-                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xc0), 64)) & 0xffffffffffffffff))
-                pc = 56
-                continue
-            elif pc == 49:
-                pc = 50
-            elif pc == 50:
-                pc = 51
-            elif pc == 51:
-                _t234 = ((_ld(0x14bceaac8, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t234
-                F_142DF1380(0xf)
-                _t235 = ((_s((_s(v_pvVar4, 64)) + (0xc0), 64)) & 0xffffffffffffffff)
-                _t236 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(_t235, 8, _t236)
-                _t237 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bceaac8, 8, _t237)
-                F_142EA35F0(0)
-                _t238 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bceaac8, 8, _t238)
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 52
-                    continue
-                F_142DF1F60()
-                pc = 53
-                continue
-            elif pc == 52:
-                pc = 53
-            elif pc == 53:
-                pc = 55
-                continue
-            elif pc == 54:
-                pc = 55
-            elif pc == 55:
-                pc = 56
-            elif pc == 56:
-                _t241 = ((_ld(0x14bceab20, 8, False)) & 0xffffffffffffffff)
-                v_pvVar4 = _t241
-                _t243 = _s(((_t242 := ((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xc8), 64)) & 0xffffffffffffffff)), _ld(_t242, 8, True))[1], 64)
-                v_lVar1 = _t243
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
-                    pc = 63
-                    continue
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 57
-                    continue
-                F_142DF2230()
-                pc = 60
-                continue
-            elif pc == 57:
-                if not (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
-                    pc = 58
-                    continue
-                F_142DFEFA0(((_s((_s(_ld(0x14bceab20, 8, False), 64)) + (0xc8), 64)) & 0xffffffffffffffff))
-                return 0
-            elif pc == 58:
-                pc = 59
-            elif pc == 59:
-                pc = 60
-            elif pc == 60:
-                _t250 = ((_ld(0x14bceaad0, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t250
-                F_142DF1380(0xf)
-                _t251 = ((_s((_s(v_pvVar4, 64)) + (0xc8), 64)) & 0xffffffffffffffff)
-                _t252 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(_t251, 8, _t252)
-                _t253 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bceaad0, 8, _t253)
-                F_142EA3700(0)
-                _t254 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bceaad0, 8, _t254)
-                if not (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                    pc = 61
-                    continue
-                F_142DF1F60()
-                pc = 62
-                continue
-            elif pc == 61:
-                pc = 62
-            elif pc == 62:
-                pc = 64
-                continue
-            elif pc == 63:
-                pc = 64
-            elif pc == 64:
-                return 0
-    finally:
-        R.sp = fb
-
-
-def F_142EA3700(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_lVar1 = 0
-        v_uVar2 = 0
-        v_puVar3 = 0
-        F_143760AE0(v_param_1, _ld(0x14bceaad0, 8, False), 0x10)
-        _t10 = ((_ld(0x14bceaad0, 8, False)) & 0xffffffffffffffff)
-        v_puVar3 = _t10
-        _t12 = _s(((_t11 := ((((_ld(0x14bceaad0, 8, False) + (2) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t11, 8, True))[1], 64)
-        v_lVar1 = _t12
-        if (((1 if (_s(v_lVar1, 64)) != (_s(0, 64)) else 0)) != 0):
-            if (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                F_142DF2230()
-            else:
-                if (((1 if (_s(v_lVar1, 64)) != (_s(_s(-(2), 32), 64)) else 0)) != 0):
-                    F_142DFEFA0(((((_ld(0x14bceaad0, 8, False) + (2) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff))
-                    return 0
-            _t13 = ((_ld(0x14bce77c8, 8, False)) & 0xffffffffffffffff)
-            v_uVar2 = _t13
-            _t14 = ((F_142E42110()) & 0xffffffffffffffff)
-            _st(0x14bce77c8, 8, _t14)
-            _t15 = ((((v_puVar3 + (2) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            _t16 = ((_ld(0x14bce77c8, 8, False)) & 0xffffffffffffffff)
-            _st(_t15, 8, _t16)
-            F_142E463A0(0, ((((((((_t17 := _ld(0x14bceaad0, 8, False)), _ld(_t17, 4, False))[1]) & 0xffffffff) >> ((1) & 31)) & 0xffffffff)) & 0xffffffffffffffff))
-            _t18 = ((v_uVar2) & 0xffffffffffffffff)
-            _st(0x14bce77c8, 8, _t18)
-            if (((1 if (_s(v_lVar1, 64)) == (_s(_s(-(1), 32), 64)) else 0)) != 0):
-                F_142DF1F60()
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142EA35F0(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_uVar1 = 0
-        v_uVar2 = 0
-        v_puVar3 = 0
-        pc = 0
-        while True:
-            if pc == 0:
-                F_143760AE0(v_param_1, _ld(0x14bceaac8, 8, False), 0x20)
-                _t34 = ((_ld(0x14bceaac8, 8, False)) & 0xffffffffffffffff)
-                v_puVar3 = _t34
-                _t36 = ((((_t35 := _ld(0x14bceaac8, 8, False)), _ld(_t35, 8, False))[1]) & 0xffffffffffffffff)
-                v_uVar1 = _t36
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 7
-                    continue
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 1
-                    continue
-                F_142DF2230()
-                pc = 4
-                continue
-            elif pc == 1:
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0xfffffffffffffffe) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 2
-                    continue
-                F_142DFEFA0(_ld(0x14bceaac8, 8, False))
-                pc = 9
-                continue
-            elif pc == 2:
-                pc = 3
-            elif pc == 3:
-                pc = 4
-            elif pc == 4:
-                _t43 = ((_ld(0x14bce76c8, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t43
-                _t44 = ((F_142E420C0()) & 0xffffffffffffffff)
-                _st(0x14bce76c8, 8, _t44)
-                _t45 = ((_ld(0x14bce76c8, 8, False)) & 0xffffffffffffffff)
-                _st(v_puVar3, 8, _t45)
-                F_142E46330(0, ((((((((((_t46 := ((_ld(0x14bceaac8, 8, False) + (2) * 8) & 0xffffffffffffffff)), _ld(_t46, 8, False))[1]) & 0xffffffff)) & 0xffffffff) >> ((3) & 31)) & 0xffffffff)) & 0xffffffffffffffff))
-                _t47 = ((v_uVar2) & 0xffffffffffffffff)
-                _st(0x14bce76c8, 8, _t47)
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 5
-                    continue
-                F_142DF1F60()
-                pc = 6
-                continue
-            elif pc == 5:
-                pc = 6
-            elif pc == 6:
-                pc = 8
-                continue
-            elif pc == 7:
-                pc = 8
-            elif pc == 8:
-                pc = 9
-            elif pc == 9:
-                _t50 = ((_ld(0x14bceaac8, 8, False)) & 0xffffffffffffffff)
-                v_puVar3 = _t50
-                _t52 = ((((_t51 := ((_ld(0x14bceaac8, 8, False) + (1) * 8) & 0xffffffffffffffff)), _ld(_t51, 8, False))[1]) & 0xffffffffffffffff)
-                v_uVar1 = _t52
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 16
-                    continue
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 10
-                    continue
-                F_142DF2230()
-                pc = 13
-                continue
-            elif pc == 10:
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0xfffffffffffffffe) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 11
-                    continue
-                F_142DFEFA0(((_ld(0x14bceaac8, 8, False) + (1) * 8) & 0xffffffffffffffff))
-                return 0
-            elif pc == 11:
-                pc = 12
-            elif pc == 12:
-                pc = 13
-            elif pc == 13:
-                _t59 = ((_ld(0x14bce77c8, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t59
-                _t60 = ((F_142E42110()) & 0xffffffffffffffff)
-                _st(0x14bce77c8, 8, _t60)
-                _t61 = ((v_puVar3 + (1) * 8) & 0xffffffffffffffff)
-                _t62 = ((_ld(0x14bce77c8, 8, False)) & 0xffffffffffffffff)
-                _st(_t61, 8, _t62)
-                F_142E463A0(0, ((((_t63 := ((_s((_s(_ld(0x14bceaac8, 8, False), 64)) + (0x14), 64)) & 0xffffffffffffffff)), _ld(_t63, 2, False))[1]) & 0xffffffffffffffff))
-                _t64 = ((v_uVar2) & 0xffffffffffffffff)
-                _st(0x14bce77c8, 8, _t64)
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 14
-                    continue
-                F_142DF1F60()
-                pc = 15
-                continue
-            elif pc == 14:
-                pc = 15
-            elif pc == 15:
-                pc = 17
-                continue
-            elif pc == 16:
-                pc = 17
-            elif pc == 17:
-                return 0
-    finally:
-        R.sp = fb
-
-
-def F_142E46330(a0=0, a1=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_param_2 = _s(a1, 64)
-        F_143760AE0(v_param_1, _ld(0x14bce76c8, 8, False), _s(_s(v_param_2, 64) * _s(8, 64), 64))
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142E420C0(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        F_142DF1380(7)
-        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-        return ((0) & 0xffffffffffffffff)
-    finally:
-        R.sp = fb
-
-
-def F_1465F7110(a0=0, a1=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = ((a0) & 0xffffffffffffffff)
-        v_param_2 = ((a1) & 0xffffffffffffffff)
-        H[0x1465f7490](R, [v_param_2])
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142EA61D0(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_plVar1 = 0
-        v_uVar2 = 0
-        v_uVar3 = 0
-        F_143760AE0(v_param_1, _ld(0x14bceaaf8, 8, False), 0x80)
-        _t12 = ((_ld(0x14bceaaf8, 8, False)) & 0xffffffffffffffff)
-        v_plVar1 = _t12
-        _t13 = ((_ld(0x14bceaae8, 8, True)) & 0xffffffffffffffff)
-        v_uVar2 = _t13
-        if (((1 if (_s(((_t14 := _ld(0x14bceaaf8, 8, False)), _ld(_t14, 8, True))[1], 64)) != (_s(0, 64)) else 0)) != 0):
-            F_142DF1380(7)
-            _t15 = _s(_ld(0x153607170, 8, True), 64)
-            _st(v_plVar1, 8, _t15)
-            _t16 = _s(_ld(0x153607170, 8, True), 64)
-            _st(0x14bceaae8, 8, _t16)
-            F_142EA6280(0, ((((_t17 := ((_s((_ld(0x14bceab20, 8, True)) + (9), 64)) & 0xffffffffffffffff)), _ld(_t17, 1, False))[1]) & 0xffffffffffffffff))
-        _t18 = ((_ld(0x14bceaaf0, 8, False)) & 0xffffffffffffffff)
-        v_uVar3 = _t18
-        _t19 = ((((_ld(0x14bceaaf8, 8, False) + (3) * 8) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        v_plVar1 = _t19
-        _t20 = _s(v_uVar2, 64)
-        _st(0x14bceaae8, 8, _t20)
-        _t21 = ((v_plVar1) & 0xffffffffffffffff)
-        _st(0x14bceaaf0, 8, _t21)
-        F_143760AE0(1, v_plVar1, 0x68)
-        H[0x1465f7050](R, [v_plVar1])
-        _t22 = ((((v_uVar3) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _st(0x14bceaaf0, 8, _t22)
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142EA6280(a0=0, a1=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_param_2 = _s(a1, 64)
-        v_uVar1 = 0
-        v_uVar2 = 0
-        v_uVar3 = 0
-        v_puVar4 = 0
-        v_puVar5 = 0
-        pc = 0
-        while True:
-            if pc == 0:
-                F_143760AE0(v_param_1, _ld(0x14bceaae8, 8, False), _s(_s(v_param_2, 64) * _s(0x238, 64), 64))
-                _t110 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
-                v_puVar5 = _t110
-                pc = 1
-            elif pc == 1:
-                if not (((1 if (_s(v_param_2, 64)) == (_s(0, 64)) else 0)) != 0):
-                    pc = 2
-                    continue
-                return 0
-            elif pc == 2:
-                pc = 3
-            elif pc == 3:
-                _t116 = ((v_puVar5) & 0xffffffffffffffff)
-                _st(0x14bceaae8, 8, _t116)
-                F_143760AE0(1, v_puVar5, 0x238)
-                _t117 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
-                v_puVar4 = _t117
-                _t119 = ((((_t118 := _ld(0x14bceaae8, 8, False)), _ld(_t118, 8, False))[1]) & 0xffffffffffffffff)
-                v_uVar1 = _t119
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 10
-                    continue
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 4
-                    continue
-                F_142DF2230()
-                pc = 7
-                continue
-            elif pc == 4:
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) != (((0xfffffffffffffffe) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 5
-                    continue
-                F_142DFEFA0(_ld(0x14bceaae8, 8, False))
-                pc = 12
-                continue
-            elif pc == 5:
-                pc = 6
-            elif pc == 6:
-                pc = 7
-            elif pc == 7:
-                _t126 = ((_ld(0x14bceaae0, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t126
-                F_142DF1380(3)
-                _t127 = ((((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(v_puVar4, 8, _t127)
-                _t128 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-                _st(0x14bceaae0, 8, _t128)
-                F_143760AE0(0, _ld(0x153607170, 8, False), (((((((_t129 := ((_s((_ld(0x14bceab20, 8, True)) + (8), 64)) & 0xffffffffffffffff)), _ld(_t129, 1, False))[1]) & 0xffffffffffffffff)) << ((4) & 63)) & 0xffffffffffffffff))
-                _t130 = ((((v_uVar2) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x14bceaae0, 8, _t130)
-                if not (((1 if (((v_uVar1) & 0xffffffffffffffff)) == (((0xffffffffffffffff) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 8
-                    continue
-                F_142DF1F60()
-                pc = 9
-                continue
-            elif pc == 8:
-                pc = 9
-            elif pc == 9:
-                pc = 11
-                continue
-            elif pc == 10:
-                pc = 11
-            elif pc == 11:
-                pc = 12
-            elif pc == 12:
-                _t133 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
-                v_puVar4 = _t133
-                _t134 = ((_ld(0x14bce7248, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t134
-                if not (((1 if (((((_t137 := ((_ld(0x14bceaae8, 8, False) + (0xa) * 8) & 0xffffffffffffffff)), _ld(_t137, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 13
-                    continue
-                _t138 = ((F_142E41E20()) & 0xffffffffffffffff)
-                _st(0x14bce7248, 8, _t138)
-                _t139 = ((v_puVar4 + (0xa) * 8) & 0xffffffffffffffff)
-                _t140 = ((_ld(0x14bce7248, 8, False)) & 0xffffffffffffffff)
-                _st(_t139, 8, _t140)
-                F_142E46090(0, ((((_s(_s(_s(((_t141 := ((_ld(0x14bceaae8, 8, False) + (1) * 8) & 0xffffffffffffffff)), _ld(_t141, 8, False))[1], 32), 32) * _s(6, 32), 32)) & 0xffffffff)) & 0xffffffffffffffff))
-                pc = 14
-                continue
-            elif pc == 13:
-                pc = 14
-            elif pc == 14:
-                _t142 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
-                v_puVar4 = _t142
-                if not (((1 if (((((_t145 := ((_ld(0x14bceaae8, 8, False) + (0xb) * 8) & 0xffffffffffffffff)), _ld(_t145, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 15
-                    continue
-                _t146 = ((v_uVar2) & 0xffffffffffffffff)
-                _st(0x14bce7248, 8, _t146)
-                _t147 = ((F_142E41E20()) & 0xffffffffffffffff)
-                _st(0x14bce7248, 8, _t147)
-                _t148 = ((v_puVar4 + (0xb) * 8) & 0xffffffffffffffff)
-                _t149 = ((_ld(0x14bce7248, 8, False)) & 0xffffffffffffffff)
-                _st(_t148, 8, _t149)
-                F_142E46090(0, ((((_s((((_t150 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0xc), 64)) & 0xffffffffffffffff)), _ld(_t150, 4, True))[1]) << ((4) & 31), 32)) & 0xffffffff)) & 0xffffffffffffffff))
-                pc = 16
-                continue
-            elif pc == 15:
-                pc = 16
-            elif pc == 16:
-                _t151 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
-                v_puVar4 = _t151
-                _t152 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
-                v_uVar3 = _t152
-                _t153 = ((v_uVar2) & 0xffffffffffffffff)
-                _st(0x14bce7248, 8, _t153)
-                if not (((1 if (((((_t156 := ((_ld(0x14bceaae8, 8, False) + (0xc) * 8) & 0xffffffffffffffff)), _ld(_t156, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 17
-                    continue
-                _t157 = ((F_142E41E00()) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t157)
-                _t158 = ((v_puVar4 + (0xc) * 8) & 0xffffffffffffffff)
-                _t159 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
-                _st(_t158, 8, _t159)
-                F_142E46070(0, ((((_t160 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0xc), 64)) & 0xffffffffffffffff)), _ld(_t160, 4, False))[1]) & 0xffffffffffffffff))
-                pc = 18
-                continue
-            elif pc == 17:
-                pc = 18
-            elif pc == 18:
-                _t161 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
-                v_puVar4 = _t161
-                if not (((1 if (((((_t164 := ((_ld(0x14bceaae8, 8, False) + (0xd) * 8) & 0xffffffffffffffff)), _ld(_t164, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 19
-                    continue
-                _t165 = ((v_uVar3) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t165)
-                _t166 = ((F_142E41E00()) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t166)
-                _t167 = ((v_puVar4 + (0xd) * 8) & 0xffffffffffffffff)
-                _t168 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
-                _st(_t167, 8, _t168)
-                F_142E46070(0, ((((((((_t169 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0x1c), 64)) & 0xffffffffffffffff)), _ld(_t169, 4, False))[1]) & 0xffffffff) >> ((2) & 31)) & 0xffffffff)) & 0xffffffffffffffff))
-                pc = 20
-                continue
-            elif pc == 19:
-                pc = 20
-            elif pc == 20:
-                _t170 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
-                v_puVar4 = _t170
-                if not (((1 if (((((_t173 := ((_ld(0x14bceaae8, 8, False) + (0xe) * 8) & 0xffffffffffffffff)), _ld(_t173, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 21
-                    continue
-                _t174 = ((v_uVar3) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t174)
-                _t175 = ((F_142E41E00()) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t175)
-                _t176 = ((v_puVar4 + (0xe) * 8) & 0xffffffffffffffff)
-                _t177 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
-                _st(_t176, 8, _t177)
-                F_142E46070(0, ((((_s(_s(_s(((_t178 := ((_ld(0x14bceaae8, 8, False) + (4) * 8) & 0xffffffffffffffff)), _ld(_t178, 8, False))[1], 32), 32) * _s(2, 32), 32)) & 0xffffffff)) & 0xffffffffffffffff))
-                pc = 22
-                continue
-            elif pc == 21:
-                pc = 22
-            elif pc == 22:
-                _t179 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
-                v_puVar4 = _t179
-                if not (((1 if (((((_t182 := ((_ld(0x14bceaae8, 8, False) + (0xf) * 8) & 0xffffffffffffffff)), _ld(_t182, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 23
-                    continue
-                _t183 = ((v_uVar3) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t183)
-                _t184 = ((F_142E41E00()) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t184)
-                _t185 = ((v_puVar4 + (0xf) * 8) & 0xffffffffffffffff)
-                _t186 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
-                _st(_t185, 8, _t186)
-                F_142E46070(0, ((((((((_t187 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0x34), 64)) & 0xffffffffffffffff)), _ld(_t187, 4, False))[1]) & 0xffffffff) >> ((2) & 31)) & 0xffffffff)) & 0xffffffffffffffff))
-                pc = 24
-                continue
-            elif pc == 23:
-                pc = 24
-            elif pc == 24:
-                _t188 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
-                v_puVar4 = _t188
-                if not (((1 if (((((_t191 := ((_ld(0x14bceaae8, 8, False) + (0x10) * 8) & 0xffffffffffffffff)), _ld(_t191, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 25
-                    continue
-                _t192 = ((v_uVar3) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t192)
-                _t193 = ((F_142E41E00()) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t193)
-                _t194 = ((v_puVar4 + (0x10) * 8) & 0xffffffffffffffff)
-                _t195 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
-                _st(_t194, 8, _t195)
-                F_142E46070(0, ((((((((_t196 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0x3c), 64)) & 0xffffffffffffffff)), _ld(_t196, 4, False))[1]) & 0xffffffff) >> ((2) & 31)) & 0xffffffff)) & 0xffffffffffffffff))
-                pc = 26
-                continue
-            elif pc == 25:
-                pc = 26
-            elif pc == 26:
-                _t197 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
-                v_puVar4 = _t197
-                if not (((1 if (((((_t200 := ((_ld(0x14bceaae8, 8, False) + (0x11) * 8) & 0xffffffffffffffff)), _ld(_t200, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 27
-                    continue
-                _t201 = ((v_uVar3) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t201)
-                _t202 = ((F_142E41E00()) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t202)
-                _t203 = ((v_puVar4 + (0x11) * 8) & 0xffffffffffffffff)
-                _t204 = ((_ld(0x14bce72d8, 8, False)) & 0xffffffffffffffff)
-                _st(_t203, 8, _t204)
-                F_142E46070(0, ((((((_t205 := ((_ld(0x14bceaae8, 8, False) + (8) * 8) & 0xffffffffffffffff)), _ld(_t205, 8, False))[1]) & 0xffffffff)) & 0xffffffffffffffff))
-                pc = 28
-                continue
-            elif pc == 27:
-                pc = 28
-            elif pc == 28:
-                _t206 = ((_ld(0x14bceaae8, 8, False)) & 0xffffffffffffffff)
-                v_puVar4 = _t206
-                _t207 = ((_ld(0x14bce72e0, 8, False)) & 0xffffffffffffffff)
-                v_uVar2 = _t207
-                _t208 = ((v_uVar3) & 0xffffffffffffffff)
-                _st(0x14bce72d8, 8, _t208)
-                if not (((1 if (((((_t211 := ((_ld(0x14bceaae8, 8, False) + (0x12) * 8) & 0xffffffffffffffff)), _ld(_t211, 8, False))[1]) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0):
-                    pc = 29
-                    continue
-                _t212 = ((F_142E41DE0()) & 0xffffffffffffffff)
-                _st(0x14bce72e0, 8, _t212)
-                _t213 = ((v_puVar4 + (0x12) * 8) & 0xffffffffffffffff)
-                _t214 = ((_ld(0x14bce72e0, 8, False)) & 0xffffffffffffffff)
-                _st(_t213, 8, _t214)
-                F_142E46050(0, ((((_s((((_t215 := ((_s((_s(_ld(0x14bceaae8, 8, False), 64)) + (0xc), 64)) & 0xffffffffffffffff)), _ld(_t215, 4, True))[1]) << ((3) & 31), 32)) & 0xffffffff)) & 0xffffffffffffffff))
-                pc = 30
-                continue
-            elif pc == 29:
-                pc = 30
-            elif pc == 30:
-                _t216 = ((((v_puVar5 + (0x47) * 8) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                v_puVar5 = _t216
-                _t217 = _s(_s((v_param_2) + (_s(-(1), 32)), 64), 64)
-                v_param_2 = _t217
-                _t218 = ((v_uVar2) & 0xffffffffffffffff)
-                _st(0x14bce72e0, 8, _t218)
-                pc = 31
-            elif pc == 31:
-                if ((1) != 0):
-                    pc = 1
-                    continue
-                pc = 32
-            elif pc == 32:
-                return 0
-    finally:
-        R.sp = fb
-
-
-def F_142E46050(a0=0, a1=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_param_2 = _s(a1, 64)
-        F_143760AE0(v_param_1, _ld(0x14bce72e0, 8, False), _s(_s(v_param_2, 64) * _s(4, 64), 64))
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142E41DE0(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        F_142DF1380(3)
-        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-        return ((0) & 0xffffffffffffffff)
-    finally:
-        R.sp = fb
-
-
-def F_142E46070(a0=0, a1=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_param_2 = _s(a1, 64)
-        F_143760AE0(v_param_1, _ld(0x14bce72d8, 8, False), _s(_s(v_param_2, 64) * _s(4, 64), 64))
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142E41E00(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        F_142DF1380(3)
-        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-        return ((0) & 0xffffffffffffffff)
-    finally:
-        R.sp = fb
-
-
-def F_142E67E10(a0=0, a1=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_param_2 = _s(a1, 64)
-        F_143760AE0(v_param_1, _ld(0x14bce8df8, 8, False), _s(_s(v_param_2, 64) * _s(4, 64), 64))
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-def F_142E65D10(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        F_142DF1380(3)
-        return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-        return ((0) & 0xffffffffffffffff)
     finally:
         R.sp = fb
 
@@ -65239,7 +65196,7 @@ def F_142EA5A50(a0=0, *_):
             elif pc == 5:
                 pc = 6
             elif pc == 6:
-                F_142EA58B0(0)
+                H[0x142ea58b0](R, [0])
                 _t50 = ((_ld(v_puVar2, 8, False)) & 0xffffffffffffffff)
                 _st((fb - 16), 8, _t50)
                 _t51 = ((H[0x143757490](R, [8, (((fb - 16)) & 0xffffffffffffffff)])) & 0xffffffffffffffff)
@@ -68110,28 +68067,6 @@ def F_142E7BEC0(a0=0, *_):
         R.sp = fb
 
 
-def F_143760AE0(a0=0, a1=0, a2=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = _s(a0, 32)
-        v_param_2 = ((a1) & 0xffffffffffffffff)
-        v_param_3 = ((a2) & 0xffffffffffffffff)
-        if (((1 if ((((1 if (_s(v_param_1, 32)) != (_s(1, 32)) else 0)) != 0) and (((1 if (((v_param_3) & 0xffffffffffffffff)) != (((0) & 0xffffffffffffffff)) else 0)) != 0)) else 0)) != 0):
-            if (((1 if (_s(_ld(0x1536071b8, 4, True), 32)) == (_s(4, 32)) else 0)) != 0):
-                _memset(v_param_2, 0, v_param_3)
-                _t3 = _s((((_ld(0x153607170, 8, True)) + (v_param_3)) & 0xffffffffffffffff), 64)
-                _st(0x153607170, 8, _t3)
-                return 0
-            H[0x143755ea0](R, [_s(v_param_2, 64), v_param_3])
-            _t4 = _s((((_ld(0x153607170, 8, True)) + (v_param_3)) & 0xffffffffffffffff), 64)
-            _st(0x153607170, 8, _t4)
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
 def F_142E29510(*_):
     fb = R.sp
     R.sp = fb - 64
@@ -68139,36 +68074,6 @@ def F_142E29510(*_):
         F_142DF1380(7)
         return ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
         return ((0) & 0xffffffffffffffff)
-    finally:
-        R.sp = fb
-
-
-def F_143760620(*_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_uVar1 = 0
-        _t12 = (((((_ld(0x1536075c0, 4, False)) - (1)) & 0xffffffff)) & 0xffffffff)
-        _st(0x1536075c0, 4, _t12)
-        if (((1 if (((_ld(0x1536071b8, 4, False)) & 0xffffffff)) == (((1) & 0xffffffff)) else 0)) != 0):
-            _t14 = ((((_t13 := ((((0x1536071c0 + (((((((_ld(0x1536075c0, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x10) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t13, 8, False))[1]) & 0xffffffffffffffff)
-            _st(0x153607170, 8, _t14)
-        else:
-            if (((1 if (((_ld(0x1536071b8, 4, False)) & 0xffffffff)) == (((2) & 0xffffffff)) else 0)) != 0):
-                _t15 = ((((((((_ld(0x153607170, 8, False)) + (0x1f)) & 0xffffffffffffffff)) & (0xffffffffffffffe0)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-                _st(0x153607170, 8, _t15)
-        _t17 = ((((_t16 := ((((0x1536071c8 + (((((((_ld(0x1536075c0, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x10) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t16, 4, False))[1]) & 0xffffffff)
-        v_uVar1 = _t17
-        if (((1 if (((v_uVar1) & 0xffffffff)) != (((_ld(0x1536071b8, 4, False)) & 0xffffffff)) else 0)) != 0):
-            _t18 = ((((0x153607178 + (((((((_ld(0x1536071b8, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            _t19 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-            _st(_t18, 8, _t19)
-            _t21 = ((((_t20 := ((((0x153607178 + (((((((v_uVar1) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t20, 8, False))[1]) & 0xffffffffffffffff)
-            _st(0x153607170, 8, _t21)
-            _t22 = ((v_uVar1) & 0xffffffff)
-            _st(0x1536071b8, 4, _t22)
-        return 0
-        return 0
     finally:
         R.sp = fb
 
@@ -68307,40 +68212,4 @@ def F_143760B30(a0=0, *_):
         R.sp = fb
 
 
-def F_1437606D0(a0=0, *_):
-    fb = R.sp
-    R.sp = fb - 64
-    try:
-        v_param_1 = ((a0) & 0xffffffff)
-        v_uVar1 = 0
-        _t15 = ((((0x1536071c8 + (((((((_ld(0x1536075c0, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x10) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t16 = ((_ld(0x1536071b8, 4, False)) & 0xffffffff)
-        _st(_t15, 4, _t16)
-        if (((1 if (((v_param_1) & 0xffffffff)) != (((_ld(0x1536071b8, 4, False)) & 0xffffffff)) else 0)) != 0):
-            _t17 = (((((_ld(0x1536075c0, 4, False)) + (1)) & 0xffffffff)) & 0xffffffff)
-            _st(0x1536075c0, 4, _t17)
-            _t18 = ((((0x153607178 + (((((((_ld(0x1536071b8, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            _t19 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-            _st(_t18, 8, _t19)
-            _t21 = ((((_t20 := ((((0x153607178 + (((((((v_param_1) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((2) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 4) & 0xffffffffffffffff)) & 0xffffffffffffffff)), _ld(_t20, 8, False))[1]) & 0xffffffffffffffff)
-            _st(0x153607170, 8, _t21)
-            _t22 = ((v_param_1) & 0xffffffff)
-            _st(0x1536071b8, 4, _t22)
-            _t23 = ((((0x1536071c0 + ((((((((((_ld(0x1536075c0, 4, False)) - (1)) & 0xffffffff)) & 0xffffffffffffffff)) & 0xffffffffffffffff) * ((0x10) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-            _t24 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-            _st(_t23, 8, _t24)
-            return 0
-        _t25 = ((((_ld(0x1536075c0, 4, False)) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        v_uVar1 = _t25
-        _t26 = (((((_ld(0x1536075c0, 4, False)) + (1)) & 0xffffffff)) & 0xffffffff)
-        _st(0x1536075c0, 4, _t26)
-        _t27 = ((((0x1536071c0 + (((((v_uVar1) & 0xffffffffffffffff) * ((0x10) & 0xffffffffffffffff)) & 0xffffffffffffffff)) * 1) & 0xffffffffffffffff)) & 0xffffffffffffffff)
-        _t28 = ((_ld(0x153607170, 8, False)) & 0xffffffffffffffff)
-        _st(_t27, 8, _t28)
-        return 0
-        return 0
-    finally:
-        R.sp = fb
-
-
-FUNCS = {0x142dedda0: F_142DEDDA0, 0x142dede00: F_142DEDE00, 0x142df0fe0: F_142DF0FE0, 0x142df10b0: F_142DF10B0, 0x142df1380: F_142DF1380, 0x142df1580: F_142DF1580, 0x142df1700: F_142DF1700, 0x142df1930: F_142DF1930, 0x142df1f60: F_142DF1F60, 0x142df2230: F_142DF2230, 0x142df3150: F_142DF3150, 0x142df3580: F_142DF3580, 0x142df4140: F_142DF4140, 0x142dfebb0: F_142DFEBB0, 0x142dfec80: F_142DFEC80, 0x142dfeda0: F_142DFEDA0, 0x142dfee70: F_142DFEE70, 0x142dfee90: F_142DFEE90, 0x142dfef30: F_142DFEF30, 0x142dfefa0: F_142DFEFA0, 0x142dff010: F_142DFF010, 0x142dff0d0: F_142DFF0D0, 0x142dff170: F_142DFF170, 0x142dff230: F_142DFF230, 0x142dff350: F_142DFF350, 0x142dff420: F_142DFF420, 0x142dff570: F_142DFF570, 0x142dff600: F_142DFF600, 0x142dff780: F_142DFF780, 0x142dff7a0: F_142DFF7A0, 0x142dff980: F_142DFF980, 0x142dffa90: F_142DFFA90, 0x142dfff30: F_142DFFF30, 0x142e00370: F_142E00370, 0x142e005b0: F_142E005B0, 0x142e00b10: F_142E00B10, 0x142e00c40: F_142E00C40, 0x142e00ef0: F_142E00EF0, 0x142e00fb0: F_142E00FB0, 0x142e011a0: F_142E011A0, 0x142e01230: F_142E01230, 0x142e01310: F_142E01310, 0x142e013e0: F_142E013E0, 0x142e01470: F_142E01470, 0x142e01540: F_142E01540, 0x142e015e0: F_142E015E0, 0x142e01690: F_142E01690, 0x142e018f0: F_142E018F0, 0x142e02580: F_142E02580, 0x142e03980: F_142E03980, 0x142e03a90: F_142E03A90, 0x142e050e0: F_142E050E0, 0x142e05580: F_142E05580, 0x142e05690: F_142E05690, 0x142e05770: F_142E05770, 0x142e05890: F_142E05890, 0x142e05ab0: F_142E05AB0, 0x142e05bd0: F_142E05BD0, 0x142e05ce0: F_142E05CE0, 0x142e05e20: F_142E05E20, 0x142e05f30: F_142E05F30, 0x142e06000: F_142E06000, 0x142e06080: F_142E06080, 0x142e06150: F_142E06150, 0x142e06230: F_142E06230, 0x142e06400: F_142E06400, 0x142e064c0: F_142E064C0, 0x142e06510: F_142E06510, 0x142e06560: F_142E06560, 0x142e065b0: F_142E065B0, 0x142e06600: F_142E06600, 0x142e06650: F_142E06650, 0x142e066a0: F_142E066A0, 0x142e066f0: F_142E066F0, 0x142e067f0: F_142E067F0, 0x142e06840: F_142E06840, 0x142e06890: F_142E06890, 0x142e068e0: F_142E068E0, 0x142e06930: F_142E06930, 0x142e06980: F_142E06980, 0x142e069d0: F_142E069D0, 0x142e06a20: F_142E06A20, 0x142e06a70: F_142E06A70, 0x142e06ac0: F_142E06AC0, 0x142e06b10: F_142E06B10, 0x142e06b60: F_142E06B60, 0x142e06bb0: F_142E06BB0, 0x142e06c00: F_142E06C00, 0x142e06c50: F_142E06C50, 0x142e06d30: F_142E06D30, 0x142e06d80: F_142E06D80, 0x142e06dd0: F_142E06DD0, 0x142e06e20: F_142E06E20, 0x142e06e70: F_142E06E70, 0x142e06ec0: F_142E06EC0, 0x142e06f10: F_142E06F10, 0x142e06f60: F_142E06F60, 0x142e06fb0: F_142E06FB0, 0x142e07000: F_142E07000, 0x142e07050: F_142E07050, 0x142e070a0: F_142E070A0, 0x142e070f0: F_142E070F0, 0x142e07170: F_142E07170, 0x142e071f0: F_142E071F0, 0x142e07270: F_142E07270, 0x142e072f0: F_142E072F0, 0x142e07370: F_142E07370, 0x142e073f0: F_142E073F0, 0x142e07470: F_142E07470, 0x142e08140: F_142E08140, 0x142e08190: F_142E08190, 0x142e081e0: F_142E081E0, 0x142e08250: F_142E08250, 0x142e08300: F_142E08300, 0x142e08450: F_142E08450, 0x142e08570: F_142E08570, 0x142e08660: F_142E08660, 0x142e08750: F_142E08750, 0x142e088c0: F_142E088C0, 0x142e089e0: F_142E089E0, 0x142e090b0: F_142E090B0, 0x142e091d0: F_142E091D0, 0x142e09350: F_142E09350, 0x142e0b0d0: F_142E0B0D0, 0x142e0b180: F_142E0B180, 0x142e0b260: F_142E0B260, 0x142e0b450: F_142E0B450, 0x142e0b570: F_142E0B570, 0x142e0c160: F_142E0C160, 0x142e0c220: F_142E0C220, 0x142e0c570: F_142E0C570, 0x142e29510: F_142E29510, 0x142e29570: F_142E29570, 0x142e29840: F_142E29840, 0x142e29960: F_142E29960, 0x142e29a40: F_142E29A40, 0x142e29b90: F_142E29B90, 0x142e29d10: F_142E29D10, 0x142e29df0: F_142E29DF0, 0x142e29ed0: F_142E29ED0, 0x142e29fb0: F_142E29FB0, 0x142e2a090: F_142E2A090, 0x142e2a170: F_142E2A170, 0x142e2a290: F_142E2A290, 0x142e2a460: F_142E2A460, 0x142e2a580: F_142E2A580, 0x142e2a7d0: F_142E2A7D0, 0x142e2a9e0: F_142E2A9E0, 0x142e2aae0: F_142E2AAE0, 0x142e2b390: F_142E2B390, 0x142e2b490: F_142E2B490, 0x142e2b570: F_142E2B570, 0x142e2b670: F_142E2B670, 0x142e2b7c0: F_142E2B7C0, 0x142e2b990: F_142E2B990, 0x142e2bb20: F_142E2BB20, 0x142e2bc80: F_142E2BC80, 0x142e2bda0: F_142E2BDA0, 0x142e2be80: F_142E2BE80, 0x142e2bf60: F_142E2BF60, 0x142e2c040: F_142E2C040, 0x142e2c160: F_142E2C160, 0x142e2c240: F_142E2C240, 0x142e2c3e0: F_142E2C3E0, 0x142e2c540: F_142E2C540, 0x142e2c730: F_142E2C730, 0x142e2c810: F_142E2C810, 0x142e2c8f0: F_142E2C8F0, 0x142e2cac0: F_142E2CAC0, 0x142e2cc40: F_142E2CC40, 0x142e2cd60: F_142E2CD60, 0x142e2ce80: F_142E2CE80, 0x142e2cfa0: F_142E2CFA0, 0x142e2d0a0: F_142E2D0A0, 0x142e2d210: F_142E2D210, 0x142e2d2f0: F_142E2D2F0, 0x142e2d490: F_142E2D490, 0x142e2d570: F_142E2D570, 0x142e2d650: F_142E2D650, 0x142e2d820: F_142E2D820, 0x142e2d900: F_142E2D900, 0x142e2d9e0: F_142E2D9E0, 0x142e2dac0: F_142E2DAC0, 0x142e2dba0: F_142E2DBA0, 0x142e2dc80: F_142E2DC80, 0x142e2dd80: F_142E2DD80, 0x142e2de60: F_142E2DE60, 0x142e2df60: F_142E2DF60, 0x142e2e0a0: F_142E2E0A0, 0x142e2e110: F_142E2E110, 0x142e2e220: F_142E2E220, 0x142e2e570: F_142E2E570, 0x142e2e5f0: F_142E2E5F0, 0x142e2e6d0: F_142E2E6D0, 0x142e2e790: F_142E2E790, 0x142e2e950: F_142E2E950, 0x142e2ea50: F_142E2EA50, 0x142e2eb00: F_142E2EB00, 0x142e2eca0: F_142E2ECA0, 0x142e2ecf0: F_142E2ECF0, 0x142e3fcf0: F_142E3FCF0, 0x142e3fd50: F_142E3FD50, 0x142e3fe70: F_142E3FE70, 0x142e3ff80: F_142E3FF80, 0x142e400a0: F_142E400A0, 0x142e40180: F_142E40180, 0x142e402a0: F_142E402A0, 0x142e40340: F_142E40340, 0x142e40460: F_142E40460, 0x142e40520: F_142E40520, 0x142e41ba0: F_142E41BA0, 0x142e41bc0: F_142E41BC0, 0x142e41be0: F_142E41BE0, 0x142e41bf0: F_142E41BF0, 0x142e41c10: F_142E41C10, 0x142e41c30: F_142E41C30, 0x142e41c50: F_142E41C50, 0x142e41c70: F_142E41C70, 0x142e41c90: F_142E41C90, 0x142e41cb0: F_142E41CB0, 0x142e41cd0: F_142E41CD0, 0x142e41cf0: F_142E41CF0, 0x142e41d10: F_142E41D10, 0x142e41d30: F_142E41D30, 0x142e41d50: F_142E41D50, 0x142e41d70: F_142E41D70, 0x142e41d90: F_142E41D90, 0x142e41db0: F_142E41DB0, 0x142e41dd0: F_142E41DD0, 0x142e41de0: F_142E41DE0, 0x142e41e00: F_142E41E00, 0x142e41e20: F_142E41E20, 0x142e41e40: F_142E41E40, 0x142e41e60: F_142E41E60, 0x142e41e80: F_142E41E80, 0x142e41ea0: F_142E41EA0, 0x142e41ec0: F_142E41EC0, 0x142e41ee0: F_142E41EE0, 0x142e41ef0: F_142E41EF0, 0x142e41f00: F_142E41F00, 0x142e41f20: F_142E41F20, 0x142e41f40: F_142E41F40, 0x142e41f60: F_142E41F60, 0x142e41f80: F_142E41F80, 0x142e41fa0: F_142E41FA0, 0x142e41fc0: F_142E41FC0, 0x142e41fe0: F_142E41FE0, 0x142e42000: F_142E42000, 0x142e42020: F_142E42020, 0x142e42040: F_142E42040, 0x142e42060: F_142E42060, 0x142e42080: F_142E42080, 0x142e420a0: F_142E420A0, 0x142e420c0: F_142E420C0, 0x142e420e0: F_142E420E0, 0x142e420f0: F_142E420F0, 0x142e42110: F_142E42110, 0x142e42130: F_142E42130, 0x142e42150: F_142E42150, 0x142e42170: F_142E42170, 0x142e42a70: F_142E42A70, 0x142e42b20: F_142E42B20, 0x142e42be0: F_142E42BE0, 0x142e42e60: F_142E42E60, 0x142e43160: F_142E43160, 0x142e43220: F_142E43220, 0x142e43300: F_142E43300, 0x142e43530: F_142E43530, 0x142e43650: F_142E43650, 0x142e43980: F_142E43980, 0x142e43a40: F_142E43A40, 0x142e43b10: F_142E43B10, 0x142e43b30: F_142E43B30, 0x142e43b50: F_142E43B50, 0x142e43b60: F_142E43B60, 0x142e43b70: F_142E43B70, 0x142e43b90: F_142E43B90, 0x142e43ba0: F_142E43BA0, 0x142e43c60: F_142E43C60, 0x142e43d80: F_142E43D80, 0x142e43da0: F_142E43DA0, 0x142e43dc0: F_142E43DC0, 0x142e43de0: F_142E43DE0, 0x142e43e00: F_142E43E00, 0x142e43e20: F_142E43E20, 0x142e43e40: F_142E43E40, 0x142e43e50: F_142E43E50, 0x142e43fc0: F_142E43FC0, 0x142e44070: F_142E44070, 0x142e44250: F_142E44250, 0x142e442d0: F_142E442D0, 0x142e44390: F_142E44390, 0x142e444c0: F_142E444C0, 0x142e445a0: F_142E445A0, 0x142e445c0: F_142E445C0, 0x142e447a0: F_142E447A0, 0x142e447c0: F_142E447C0, 0x142e447e0: F_142E447E0, 0x142e44ef0: F_142E44EF0, 0x142e44f10: F_142E44F10, 0x142e44fe0: F_142E44FE0, 0x142e450c0: F_142E450C0, 0x142e451e0: F_142E451E0, 0x142e451f0: F_142E451F0, 0x142e452d0: F_142E452D0, 0x142e45380: F_142E45380, 0x142e45450: F_142E45450, 0x142e45570: F_142E45570, 0x142e45840: F_142E45840, 0x142e45960: F_142E45960, 0x142e45ab0: F_142E45AB0, 0x142e45bd0: F_142E45BD0, 0x142e45c40: F_142E45C40, 0x142e45c60: F_142E45C60, 0x142e45c80: F_142E45C80, 0x142e45ca0: F_142E45CA0, 0x142e45cc0: F_142E45CC0, 0x142e45d90: F_142E45D90, 0x142e45ea0: F_142E45EA0, 0x142e46040: F_142E46040, 0x142e46050: F_142E46050, 0x142e46070: F_142E46070, 0x142e46090: F_142E46090, 0x142e460a0: F_142E460A0, 0x142e460b0: F_142E460B0, 0x142e460d0: F_142E460D0, 0x142e460e0: F_142E460E0, 0x142e460f0: F_142E460F0, 0x142e46100: F_142E46100, 0x142e46110: F_142E46110, 0x142e46130: F_142E46130, 0x142e46140: F_142E46140, 0x142e46160: F_142E46160, 0x142e46180: F_142E46180, 0x142e46190: F_142E46190, 0x142e461a0: F_142E461A0, 0x142e461c0: F_142E461C0, 0x142e461e0: F_142E461E0, 0x142e46200: F_142E46200, 0x142e46220: F_142E46220, 0x142e46230: F_142E46230, 0x142e46250: F_142E46250, 0x142e46280: F_142E46280, 0x142e462f0: F_142E462F0, 0x142e46300: F_142E46300, 0x142e46310: F_142E46310, 0x142e46330: F_142E46330, 0x142e46350: F_142E46350, 0x142e46360: F_142E46360, 0x142e46380: F_142E46380, 0x142e463a0: F_142E463A0, 0x142e463b0: F_142E463B0, 0x142e463d0: F_142E463D0, 0x142e463f0: F_142E463F0, 0x142e46410: F_142E46410, 0x142e4c180: F_142E4C180, 0x142e4c1a0: F_142E4C1A0, 0x142e4c1c0: F_142E4C1C0, 0x142e4c1e0: F_142E4C1E0, 0x142e4c200: F_142E4C200, 0x142e4c220: F_142E4C220, 0x142e4c240: F_142E4C240, 0x142e4c260: F_142E4C260, 0x142e4c480: F_142E4C480, 0x142e4c540: F_142E4C540, 0x142e4c640: F_142E4C640, 0x142e4c990: F_142E4C990, 0x142e4ca10: F_142E4CA10, 0x142e4cae0: F_142E4CAE0, 0x142e4cba0: F_142E4CBA0, 0x142e4d0c0: F_142E4D0C0, 0x142e4d180: F_142E4D180, 0x142e4d240: F_142E4D240, 0x142e4d360: F_142E4D360, 0x142e4d550: F_142E4D550, 0x142e4d670: F_142E4D670, 0x142e4d7f0: F_142E4D7F0, 0x142e4d8a0: F_142E4D8A0, 0x142e4d970: F_142E4D970, 0x142e4da50: F_142E4DA50, 0x142e4dac0: F_142E4DAC0, 0x142e4db70: F_142E4DB70, 0x142e4df10: F_142E4DF10, 0x142e4dfd0: F_142E4DFD0, 0x142e4e0f0: F_142E4E0F0, 0x142e4e2f0: F_142E4E2F0, 0x142e4e410: F_142E4E410, 0x142e4e540: F_142E4E540, 0x142e4e610: F_142E4E610, 0x142e4e690: F_142E4E690, 0x142e4e810: F_142E4E810, 0x142e4eea0: F_142E4EEA0, 0x142e4efc0: F_142E4EFC0, 0x142e4f0e0: F_142E4F0E0, 0x142e4f520: F_142E4F520, 0x142e4f7c0: F_142E4F7C0, 0x142e4f8d0: F_142E4F8D0, 0x142e4fa60: F_142E4FA60, 0x142e4fb30: F_142E4FB30, 0x142e4fc40: F_142E4FC40, 0x142e501d0: F_142E501D0, 0x142e502f0: F_142E502F0, 0x142e50390: F_142E50390, 0x142e50490: F_142E50490, 0x142e50590: F_142E50590, 0x142e50690: F_142E50690, 0x142e50790: F_142E50790, 0x142e50890: F_142E50890, 0x142e50990: F_142E50990, 0x142e50a90: F_142E50A90, 0x142e50bb0: F_142E50BB0, 0x142e50d30: F_142E50D30, 0x142e50ed0: F_142E50ED0, 0x142e50fd0: F_142E50FD0, 0x142e51030: F_142E51030, 0x142e51130: F_142E51130, 0x142e511d0: F_142E511D0, 0x142e512d0: F_142E512D0, 0x142e513d0: F_142E513D0, 0x142e514d0: F_142E514D0, 0x142e515d0: F_142E515D0, 0x142e516d0: F_142E516D0, 0x142e517d0: F_142E517D0, 0x142e518d0: F_142E518D0, 0x142e51930: F_142E51930, 0x142e51a50: F_142E51A50, 0x142e51bd0: F_142E51BD0, 0x142e51d70: F_142E51D70, 0x142e51e70: F_142E51E70, 0x142e51f70: F_142E51F70, 0x142e52600: F_142E52600, 0x142e52750: F_142E52750, 0x142e52890: F_142E52890, 0x142e529b0: F_142E529B0, 0x142e52a50: F_142E52A50, 0x142e52e00: F_142E52E00, 0x142e52f20: F_142E52F20, 0x142e52f40: F_142E52F40, 0x142e53000: F_142E53000, 0x142e53130: F_142E53130, 0x142e53220: F_142E53220, 0x142e532a0: F_142E532A0, 0x142e53390: F_142E53390, 0x142e534b0: F_142E534B0, 0x142e53650: F_142E53650, 0x142e53740: F_142E53740, 0x142e53840: F_142E53840, 0x142e538e0: F_142E538E0, 0x142e53980: F_142E53980, 0x142e53a20: F_142E53A20, 0x142e53ac0: F_142E53AC0, 0x142e53bc0: F_142E53BC0, 0x142e53c70: F_142E53C70, 0x142e53d20: F_142E53D20, 0x142e53dd0: F_142E53DD0, 0x142e53e70: F_142E53E70, 0x142e53f10: F_142E53F10, 0x142e53f80: F_142E53F80, 0x142e544f0: F_142E544F0, 0x142e54610: F_142E54610, 0x142e54790: F_142E54790, 0x142e54890: F_142E54890, 0x142e549c0: F_142E549C0, 0x142e65c30: F_142E65C30, 0x142e65c50: F_142E65C50, 0x142e65c70: F_142E65C70, 0x142e65c90: F_142E65C90, 0x142e65cb0: F_142E65CB0, 0x142e65cd0: F_142E65CD0, 0x142e65cf0: F_142E65CF0, 0x142e65d10: F_142E65D10, 0x142e65d30: F_142E65D30, 0x142e65d50: F_142E65D50, 0x142e65d70: F_142E65D70, 0x142e65fd0: F_142E65FD0, 0x142e66090: F_142E66090, 0x142e661b0: F_142E661B0, 0x142e66280: F_142E66280, 0x142e66610: F_142E66610, 0x142e666b0: F_142E666B0, 0x142e667b0: F_142E667B0, 0x142e668d0: F_142E668D0, 0x142e66a50: F_142E66A50, 0x142e66c70: F_142E66C70, 0x142e66d90: F_142E66D90, 0x142e66e30: F_142E66E30, 0x142e66fd0: F_142E66FD0, 0x142e671a0: F_142E671A0, 0x142e67280: F_142E67280, 0x142e67340: F_142E67340, 0x142e67460: F_142E67460, 0x142e67520: F_142E67520, 0x142e67590: F_142E67590, 0x142e67690: F_142E67690, 0x142e67870: F_142E67870, 0x142e67930: F_142E67930, 0x142e67a50: F_142E67A50, 0x142e67b80: F_142E67B80, 0x142e67ba0: F_142E67BA0, 0x142e67bc0: F_142E67BC0, 0x142e67be0: F_142E67BE0, 0x142e67c00: F_142E67C00, 0x142e67cb0: F_142E67CB0, 0x142e67dd0: F_142E67DD0, 0x142e67df0: F_142E67DF0, 0x142e67e10: F_142E67E10, 0x142e67e30: F_142E67E30, 0x142e681e0: F_142E681E0, 0x142e68300: F_142E68300, 0x142e684e0: F_142E684E0, 0x142e68600: F_142E68600, 0x142e68850: F_142E68850, 0x142e68970: F_142E68970, 0x142e68b10: F_142E68B10, 0x142e68c50: F_142E68C50, 0x142e68da0: F_142E68DA0, 0x142e68ec0: F_142E68EC0, 0x142e69030: F_142E69030, 0x142e69080: F_142E69080, 0x142e69120: F_142E69120, 0x142e691c0: F_142E691C0, 0x142e692e0: F_142E692E0, 0x142e693b0: F_142E693B0, 0x142e69630: F_142E69630, 0x142e69700: F_142E69700, 0x142e69820: F_142E69820, 0x142e69b60: F_142E69B60, 0x142e69c10: F_142E69C10, 0x142e69d30: F_142E69D30, 0x142e69de0: F_142E69DE0, 0x142e69e00: F_142E69E00, 0x142e69f90: F_142E69F90, 0x142e6a040: F_142E6A040, 0x142e6a0c0: F_142E6A0C0, 0x142e6a1a0: F_142E6A1A0, 0x142e6a240: F_142E6A240, 0x142e6a2f0: F_142E6A2F0, 0x142e72810: F_142E72810, 0x142e72830: F_142E72830, 0x142e72850: F_142E72850, 0x142e72930: F_142E72930, 0x142e72b20: F_142E72B20, 0x142e72c40: F_142E72C40, 0x142e72dc0: F_142E72DC0, 0x142e72e60: F_142E72E60, 0x142e72f80: F_142E72F80, 0x142e73020: F_142E73020, 0x142e73140: F_142E73140, 0x142e732a0: F_142E732A0, 0x142e73360: F_142E73360, 0x142e733d0: F_142E733D0, 0x142e734f0: F_142E734F0, 0x142e73650: F_142E73650, 0x142e73770: F_142E73770, 0x142e738f0: F_142E738F0, 0x142e73a10: F_142E73A10, 0x142e73b00: F_142E73B00, 0x142e73c20: F_142E73C20, 0x142e73c40: F_142E73C40, 0x142e73cb0: F_142E73CB0, 0x142e73dd0: F_142E73DD0, 0x142e73ec0: F_142E73EC0, 0x142e73fe0: F_142E73FE0, 0x142e74050: F_142E74050, 0x142e74170: F_142E74170, 0x142e74260: F_142E74260, 0x142e74380: F_142E74380, 0x142e74490: F_142E74490, 0x142e745b0: F_142E745B0, 0x142e746c0: F_142E746C0, 0x142e747e0: F_142E747E0, 0x142e748d0: F_142E748D0, 0x142e749f0: F_142E749F0, 0x142e74a90: F_142E74A90, 0x142e74bb0: F_142E74BB0, 0x142e74c50: F_142E74C50, 0x142e74d70: F_142E74D70, 0x142e74eb0: F_142E74EB0, 0x142e74fd0: F_142E74FD0, 0x142e75080: F_142E75080, 0x142e751e0: F_142E751E0, 0x142e75300: F_142E75300, 0x142e753d0: F_142E753D0, 0x142e7b090: F_142E7B090, 0x142e7b0b0: F_142E7B0B0, 0x142e7b0d0: F_142E7B0D0, 0x142e7b0f0: F_142E7B0F0, 0x142e7b110: F_142E7B110, 0x142e7b130: F_142E7B130, 0x142e7b150: F_142E7B150, 0x142e7b170: F_142E7B170, 0x142e7b390: F_142E7B390, 0x142e7b400: F_142E7B400, 0x142e7b520: F_142E7B520, 0x142e7b540: F_142E7B540, 0x142e7b560: F_142E7B560, 0x142e7b580: F_142E7B580, 0x142e7b610: F_142E7B610, 0x142e7b730: F_142E7B730, 0x142e7b880: F_142E7B880, 0x142e7b9a0: F_142E7B9A0, 0x142e7ba10: F_142E7BA10, 0x142e7bb30: F_142E7BB30, 0x142e7bbc0: F_142E7BBC0, 0x142e7bce0: F_142E7BCE0, 0x142e7bda0: F_142E7BDA0, 0x142e7bec0: F_142E7BEC0, 0x142e7bf90: F_142E7BF90, 0x142e7c0b0: F_142E7C0B0, 0x142e7c1a0: F_142E7C1A0, 0x142e7c2c0: F_142E7C2C0, 0x142e7c370: F_142E7C370, 0x142e7c490: F_142E7C490, 0x142e7c610: F_142E7C610, 0x142e7c790: F_142E7C790, 0x142e7c8b0: F_142E7C8B0, 0x142e7c9c0: F_142E7C9C0, 0x142e7ca60: F_142E7CA60, 0x142e7cc20: F_142E7CC20, 0x142e7cd40: F_142E7CD40, 0x142e7ce00: F_142E7CE00, 0x142e7cf20: F_142E7CF20, 0x142e7cf40: F_142E7CF40, 0x142e80490: F_142E80490, 0x142e804b0: F_142E804B0, 0x142e804d0: F_142E804D0, 0x142e805b0: F_142E805B0, 0x142e80780: F_142E80780, 0x142e808a0: F_142E808A0, 0x142e80910: F_142E80910, 0x142e80980: F_142E80980, 0x142e80b20: F_142E80B20, 0x142e80bd0: F_142E80BD0, 0x142e80c70: F_142E80C70, 0x142e80e70: F_142E80E70, 0x142e80ed0: F_142E80ED0, 0x142e81040: F_142E81040, 0x142e81100: F_142E81100, 0x142e811e0: F_142E811E0, 0x142e813a0: F_142E813A0, 0x142e81450: F_142E81450, 0x142e81c60: F_142E81C60, 0x142e82110: F_142E82110, 0x142e82250: F_142E82250, 0x142e82370: F_142E82370, 0x142e82480: F_142E82480, 0x142e825a0: F_142E825A0, 0x142e826c0: F_142E826C0, 0x142e827e0: F_142E827E0, 0x142e82900: F_142E82900, 0x142e829b0: F_142E829B0, 0x142e82a50: F_142E82A50, 0x142e82b70: F_142E82B70, 0x142e82c10: F_142E82C10, 0x142e82d30: F_142E82D30, 0x142e82de0: F_142E82DE0, 0x142e82e90: F_142E82E90, 0x142e82f30: F_142E82F30, 0x142e82fe0: F_142E82FE0, 0x142e83090: F_142E83090, 0x142e83180: F_142E83180, 0x142e832a0: F_142E832A0, 0x142e834e0: F_142E834E0, 0x142e83600: F_142E83600, 0x142e83ec0: F_142E83EC0, 0x142e83fe0: F_142E83FE0, 0x142e84320: F_142E84320, 0x142e84770: F_142E84770, 0x142e84880: F_142E84880, 0x142e84970: F_142E84970, 0x142e84a90: F_142E84A90, 0x142e84bb0: F_142E84BB0, 0x142e84d30: F_142E84D30, 0x142e84e20: F_142E84E20, 0x142e84f40: F_142E84F40, 0x142e85030: F_142E85030, 0x142e85150: F_142E85150, 0x142e85450: F_142E85450, 0x142e85510: F_142E85510, 0x142e85670: F_142E85670, 0x142e85790: F_142E85790, 0x142e85830: F_142E85830, 0x142e85920: F_142E85920, 0x142e85a40: F_142E85A40, 0x142e85b80: F_142E85B80, 0x142e85f30: F_142E85F30, 0x142e85fd0: F_142E85FD0, 0x142e860c0: F_142E860C0, 0x142e86200: F_142E86200, 0x142e86360: F_142E86360, 0x142e86420: F_142E86420, 0x142e864c0: F_142E864C0, 0x142e86580: F_142E86580, 0x142e86640: F_142E86640, 0x142e86740: F_142E86740, 0x142e86800: F_142E86800, 0x142e86900: F_142E86900, 0x142e869c0: F_142E869C0, 0x142e88390: F_142E88390, 0x142e884b0: F_142E884B0, 0x142e88630: F_142E88630, 0x142e88750: F_142E88750, 0x142e88a60: F_142E88A60, 0x142e97b10: F_142E97B10, 0x142e97b30: F_142E97B30, 0x142e97b50: F_142E97B50, 0x142e97b70: F_142E97B70, 0x142e97b90: F_142E97B90, 0x142e97bb0: F_142E97BB0, 0x142e97bd0: F_142E97BD0, 0x142e97bf0: F_142E97BF0, 0x142e97c10: F_142E97C10, 0x142e97e70: F_142E97E70, 0x142e97fb0: F_142E97FB0, 0x142e98020: F_142E98020, 0x142e98090: F_142E98090, 0x142e980b0: F_142E980B0, 0x142e980d0: F_142E980D0, 0x142e980f0: F_142E980F0, 0x142e98110: F_142E98110, 0x142e98130: F_142E98130, 0x142e98230: F_142E98230, 0x142e98490: F_142E98490, 0x142e98910: F_142E98910, 0x142e98a50: F_142E98A50, 0x142e98b70: F_142E98B70, 0x142e98e90: F_142E98E90, 0x142e98f80: F_142E98F80, 0x142e99080: F_142E99080, 0x142e99170: F_142E99170, 0x142e99290: F_142E99290, 0x142e99380: F_142E99380, 0x142e99d30: F_142E99D30, 0x142e99e50: F_142E99E50, 0x142e99ef0: F_142E99EF0, 0x142e9abb0: F_142E9ABB0, 0x142e9acd0: F_142E9ACD0, 0x142e9b4c0: F_142E9B4C0, 0x142e9b600: F_142E9B600, 0x142ea3510: F_142EA3510, 0x142ea3530: F_142EA3530, 0x142ea3550: F_142EA3550, 0x142ea35f0: F_142EA35F0, 0x142ea3700: F_142EA3700, 0x142ea37b0: F_142EA37B0, 0x142ea4600: F_142EA4600, 0x142ea46a0: F_142EA46A0, 0x142ea4830: F_142EA4830, 0x142ea5180: F_142EA5180, 0x142ea52b0: F_142EA52B0, 0x142ea53e0: F_142EA53E0, 0x142ea54f0: F_142EA54F0, 0x142ea5610: F_142EA5610, 0x142ea5730: F_142EA5730, 0x142ea58b0: F_142EA58B0, 0x142ea5a50: F_142EA5A50, 0x142ea5b70: F_142EA5B70, 0x142ea5cf0: F_142EA5CF0, 0x142ea60f0: F_142EA60F0, 0x142ea61d0: F_142EA61D0, 0x142ea6280: F_142EA6280, 0x142eaab30: F_142EAAB30, 0x142eaab50: F_142EAAB50, 0x142eaab70: F_142EAAB70, 0x142eaac50: F_142EAAC50, 0x142eaadd0: F_142EAADD0, 0x142eaaed0: F_142EAAED0, 0x142eaaf20: F_142EAAF20, 0x142eaafc0: F_142EAAFC0, 0x142eab0c0: F_142EAB0C0, 0x142eab170: F_142EAB170, 0x142eab1e0: F_142EAB1E0, 0x142eab290: F_142EAB290, 0x142eab350: F_142EAB350, 0x142eab360: F_142EAB360, 0x142eab480: F_142EAB480, 0x142eab600: F_142EAB600, 0x142eab6f0: F_142EAB6F0, 0x142eab8e0: F_142EAB8E0, 0x142eabca0: F_142EABCA0, 0x142eabe10: F_142EABE10, 0x142eabf10: F_142EABF10, 0x142eac030: F_142EAC030, 0x142eac160: F_142EAC160, 0x142eac620: F_142EAC620, 0x142eade80: F_142EADE80, 0x142eadea0: F_142EADEA0, 0x142eadf40: F_142EADF40, 0x142eadff0: F_142EADFF0, 0x142eae130: F_142EAE130, 0x142eae4c0: F_142EAE4C0, 0x142eae5e0: F_142EAE5E0, 0x142eae880: F_142EAE880, 0x142eaea20: F_142EAEA20, 0x142eaea90: F_142EAEA90, 0x142eaebb0: F_142EAEBB0, 0x142eaed20: F_142EAED20, 0x142eaee80: F_142EAEE80, 0x142eaf290: F_142EAF290, 0x142eaf320: F_142EAF320, 0x142eaf490: F_142EAF490, 0x142eaf8e0: F_142EAF8E0, 0x142eaf980: F_142EAF980, 0x142eafa80: F_142EAFA80, 0x142eafba0: F_142EAFBA0, 0x142eafd20: F_142EAFD20, 0x142eafdd0: F_142EAFDD0, 0x142eaff30: F_142EAFF30, 0x142eb00f0: F_142EB00F0, 0x142eb01a0: F_142EB01A0, 0x142eb0310: F_142EB0310, 0x142eb0430: F_142EB0430, 0x142eb51d0: F_142EB51D0, 0x142eb51f0: F_142EB51F0, 0x142eb5210: F_142EB5210, 0x142eb52f0: F_142EB52F0, 0x142eb5410: F_142EB5410, 0x142eb5420: F_142EB5420, 0x142eb54e0: F_142EB54E0, 0x142eb55b0: F_142EB55B0, 0x142eb5730: F_142EB5730, 0x142eb5850: F_142EB5850, 0x142eb5a90: F_142EB5A90, 0x142eb5bb0: F_142EB5BB0, 0x142eb5d10: F_142EB5D10, 0x142eb5e30: F_142EB5E30, 0x142eb6360: F_142EB6360, 0x142eb63d0: F_142EB63D0, 0x142eb64f0: F_142EB64F0, 0x142eb6560: F_142EB6560, 0x142eb6680: F_142EB6680, 0x142eb6850: F_142EB6850, 0x142eb6a00: F_142EB6A00, 0x142eb93f0: F_142EB93F0, 0x142eb9450: F_142EB9450, 0x142eb95c0: F_142EB95C0, 0x142eb96e0: F_142EB96E0, 0x142eb97e0: F_142EB97E0, 0x142eb9900: F_142EB9900, 0x142eb9a30: F_142EB9A30, 0x142eb9b50: F_142EB9B50, 0x142eb9bf0: F_142EB9BF0, 0x142eb9d10: F_142EB9D10, 0x142eb9fc0: F_142EB9FC0, 0x142eba0e0: F_142EBA0E0, 0x142eba230: F_142EBA230, 0x142eba330: F_142EBA330, 0x142eba450: F_142EBA450, 0x142eba6e0: F_142EBA6E0, 0x142eba850: F_142EBA850, 0x142eba970: F_142EBA970, 0x142ebaa10: F_142EBAA10, 0x142ebdf90: F_142EBDF90, 0x142ebe080: F_142EBE080, 0x142ebe1a0: F_142EBE1A0, 0x142ebe240: F_142EBE240, 0x142ebe360: F_142EBE360, 0x142ebe460: F_142EBE460, 0x142ebe540: F_142EBE540, 0x142ebe640: F_142EBE640, 0x142ebe760: F_142EBE760, 0x142fd53c0: F_142FD53C0, 0x14311ab80: F_14311AB80, 0x14311ae00: F_14311AE00, 0x14311aed0: F_14311AED0, 0x14311beb0: F_14311BEB0, 0x14311f170: F_14311F170, 0x143760420: F_143760420, 0x1437604f0: F_1437604F0, 0x143760620: F_143760620, 0x1437606d0: F_1437606D0, 0x1437607e0: F_1437607E0, 0x1437608f0: F_1437608F0, 0x143760a70: F_143760A70, 0x143760ae0: F_143760AE0, 0x143760b30: F_143760B30, 0x143760bc0: F_143760BC0, 0x143760d10: F_143760D10, 0x143795bd0: F_143795BD0, 0x1465f7110: F_1465F7110, 0x1465fba40: F_1465FBA40, 0x146627410: F_146627410, 0x1466a38d0: F_1466A38D0, 0x1466a4340: F_1466A4340, 0x1466a6210: F_1466A6210, 0x1466a66b0: F_1466A66B0, 0x1472161d0: F_1472161D0}
+FUNCS = {0x142dedda0: F_142DEDDA0, 0x142dede00: F_142DEDE00, 0x142df0fe0: F_142DF0FE0, 0x142df10b0: F_142DF10B0, 0x142df1380: F_142DF1380, 0x142df1580: F_142DF1580, 0x142df1700: F_142DF1700, 0x142df1930: F_142DF1930, 0x142df1f60: F_142DF1F60, 0x142df2230: F_142DF2230, 0x142df3150: F_142DF3150, 0x142df3580: F_142DF3580, 0x142df4140: F_142DF4140, 0x142dfebb0: F_142DFEBB0, 0x142dfec80: F_142DFEC80, 0x142dfeda0: F_142DFEDA0, 0x142dfee70: F_142DFEE70, 0x142dfee90: F_142DFEE90, 0x142dfef30: F_142DFEF30, 0x142dfefa0: F_142DFEFA0, 0x142dff010: F_142DFF010, 0x142dff0d0: F_142DFF0D0, 0x142dff170: F_142DFF170, 0x142dff230: F_142DFF230, 0x142dff350: F_142DFF350, 0x142dff420: F_142DFF420, 0x142dff570: F_142DFF570, 0x142dff600: F_142DFF600, 0x142dff780: F_142DFF780, 0x142dff7a0: F_142DFF7A0, 0x142dff980: F_142DFF980, 0x142dffa90: F_142DFFA90, 0x142dfff30: F_142DFFF30, 0x142e00370: F_142E00370, 0x142e005b0: F_142E005B0, 0x142e00b10: F_142E00B10, 0x142e00c40: F_142E00C40, 0x142e00ef0: F_142E00EF0, 0x142e00fb0: F_142E00FB0, 0x142e011a0: F_142E011A0, 0x142e01230: F_142E01230, 0x142e01310: F_142E01310, 0x142e013e0: F_142E013E0, 0x142e01470: F_142E01470, 0x142e01540: F_142E01540, 0x142e015e0: F_142E015E0, 0x142e01690: F_142E01690, 0x142e018f0: F_142E018F0, 0x142e02580: F_142E02580, 0x142e03980: F_142E03980, 0x142e03a90: F_142E03A90, 0x142e050e0: F_142E050E0, 0x142e05580: F_142E05580, 0x142e05690: F_142E05690, 0x142e05770: F_142E05770, 0x142e05890: F_142E05890, 0x142e05ab0: F_142E05AB0, 0x142e05bd0: F_142E05BD0, 0x142e05ce0: F_142E05CE0, 0x142e05e20: F_142E05E20, 0x142e05f30: F_142E05F30, 0x142e06000: F_142E06000, 0x142e06080: F_142E06080, 0x142e06150: F_142E06150, 0x142e06230: F_142E06230, 0x142e06400: F_142E06400, 0x142e064c0: F_142E064C0, 0x142e06510: F_142E06510, 0x142e06560: F_142E06560, 0x142e065b0: F_142E065B0, 0x142e06600: F_142E06600, 0x142e06650: F_142E06650, 0x142e066a0: F_142E066A0, 0x142e066f0: F_142E066F0, 0x142e067f0: F_142E067F0, 0x142e06840: F_142E06840, 0x142e06890: F_142E06890, 0x142e068e0: F_142E068E0, 0x142e06930: F_142E06930, 0x142e06980: F_142E06980, 0x142e069d0: F_142E069D0, 0x142e06a20: F_142E06A20, 0x142e06a70: F_142E06A70, 0x142e06ac0: F_142E06AC0, 0x142e06b10: F_142E06B10, 0x142e06b60: F_142E06B60, 0x142e06bb0: F_142E06BB0, 0x142e06c00: F_142E06C00, 0x142e06c50: F_142E06C50, 0x142e06d30: F_142E06D30, 0x142e06d80: F_142E06D80, 0x142e06dd0: F_142E06DD0, 0x142e06e20: F_142E06E20, 0x142e06e70: F_142E06E70, 0x142e06ec0: F_142E06EC0, 0x142e06f10: F_142E06F10, 0x142e06f60: F_142E06F60, 0x142e06fb0: F_142E06FB0, 0x142e07000: F_142E07000, 0x142e07050: F_142E07050, 0x142e070a0: F_142E070A0, 0x142e070f0: F_142E070F0, 0x142e07170: F_142E07170, 0x142e071f0: F_142E071F0, 0x142e07270: F_142E07270, 0x142e072f0: F_142E072F0, 0x142e07370: F_142E07370, 0x142e073f0: F_142E073F0, 0x142e07470: F_142E07470, 0x142e08140: F_142E08140, 0x142e08190: F_142E08190, 0x142e081e0: F_142E081E0, 0x142e08250: F_142E08250, 0x142e08300: F_142E08300, 0x142e08450: F_142E08450, 0x142e08570: F_142E08570, 0x142e08660: F_142E08660, 0x142e08750: F_142E08750, 0x142e088c0: F_142E088C0, 0x142e089e0: F_142E089E0, 0x142e090b0: F_142E090B0, 0x142e091d0: F_142E091D0, 0x142e09350: F_142E09350, 0x142e0b0d0: F_142E0B0D0, 0x142e0b180: F_142E0B180, 0x142e0b260: F_142E0B260, 0x142e0b450: F_142E0B450, 0x142e0b570: F_142E0B570, 0x142e0c160: F_142E0C160, 0x142e0c220: F_142E0C220, 0x142e0c570: F_142E0C570, 0x142e29510: F_142E29510, 0x142e29570: F_142E29570, 0x142e29840: F_142E29840, 0x142e29960: F_142E29960, 0x142e29a40: F_142E29A40, 0x142e29b90: F_142E29B90, 0x142e29d10: F_142E29D10, 0x142e29df0: F_142E29DF0, 0x142e29ed0: F_142E29ED0, 0x142e29fb0: F_142E29FB0, 0x142e2a090: F_142E2A090, 0x142e2a170: F_142E2A170, 0x142e2a290: F_142E2A290, 0x142e2a460: F_142E2A460, 0x142e2a580: F_142E2A580, 0x142e2a7d0: F_142E2A7D0, 0x142e2a9e0: F_142E2A9E0, 0x142e2aae0: F_142E2AAE0, 0x142e2b390: F_142E2B390, 0x142e2b490: F_142E2B490, 0x142e2b570: F_142E2B570, 0x142e2b670: F_142E2B670, 0x142e2b7c0: F_142E2B7C0, 0x142e2b990: F_142E2B990, 0x142e2bb20: F_142E2BB20, 0x142e2bc80: F_142E2BC80, 0x142e2bda0: F_142E2BDA0, 0x142e2be80: F_142E2BE80, 0x142e2bf60: F_142E2BF60, 0x142e2c040: F_142E2C040, 0x142e2c160: F_142E2C160, 0x142e2c240: F_142E2C240, 0x142e2c3e0: F_142E2C3E0, 0x142e2c540: F_142E2C540, 0x142e2c730: F_142E2C730, 0x142e2c810: F_142E2C810, 0x142e2c8f0: F_142E2C8F0, 0x142e2cac0: F_142E2CAC0, 0x142e2cc40: F_142E2CC40, 0x142e2cd60: F_142E2CD60, 0x142e2ce80: F_142E2CE80, 0x142e2cfa0: F_142E2CFA0, 0x142e2d0a0: F_142E2D0A0, 0x142e2d210: F_142E2D210, 0x142e2d2f0: F_142E2D2F0, 0x142e2d490: F_142E2D490, 0x142e2d570: F_142E2D570, 0x142e2d650: F_142E2D650, 0x142e2d820: F_142E2D820, 0x142e2d900: F_142E2D900, 0x142e2d9e0: F_142E2D9E0, 0x142e2dac0: F_142E2DAC0, 0x142e2dba0: F_142E2DBA0, 0x142e2dc80: F_142E2DC80, 0x142e2dd80: F_142E2DD80, 0x142e2de60: F_142E2DE60, 0x142e2df60: F_142E2DF60, 0x142e2e0a0: F_142E2E0A0, 0x142e2e110: F_142E2E110, 0x142e2e220: F_142E2E220, 0x142e2e570: F_142E2E570, 0x142e2e5f0: F_142E2E5F0, 0x142e2e6d0: F_142E2E6D0, 0x142e2e790: F_142E2E790, 0x142e2e950: F_142E2E950, 0x142e2ea50: F_142E2EA50, 0x142e2eb00: F_142E2EB00, 0x142e2eca0: F_142E2ECA0, 0x142e2ecf0: F_142E2ECF0, 0x142e3fcf0: F_142E3FCF0, 0x142e3fd50: F_142E3FD50, 0x142e3fe70: F_142E3FE70, 0x142e3ff80: F_142E3FF80, 0x142e400a0: F_142E400A0, 0x142e40180: F_142E40180, 0x142e402a0: F_142E402A0, 0x142e40340: F_142E40340, 0x142e40460: F_142E40460, 0x142e40520: F_142E40520, 0x142e41ba0: F_142E41BA0, 0x142e41bc0: F_142E41BC0, 0x142e41be0: F_142E41BE0, 0x142e41bf0: F_142E41BF0, 0x142e41c10: F_142E41C10, 0x142e41c30: F_142E41C30, 0x142e41c50: F_142E41C50, 0x142e41c70: F_142E41C70, 0x142e41c90: F_142E41C90, 0x142e41cb0: F_142E41CB0, 0x142e41cd0: F_142E41CD0, 0x142e41cf0: F_142E41CF0, 0x142e41d10: F_142E41D10, 0x142e41d30: F_142E41D30, 0x142e41d50: F_142E41D50, 0x142e41d70: F_142E41D70, 0x142e41d90: F_142E41D90, 0x142e41db0: F_142E41DB0, 0x142e41dd0: F_142E41DD0, 0x142e41de0: F_142E41DE0, 0x142e41e00: F_142E41E00, 0x142e41e20: F_142E41E20, 0x142e41e40: F_142E41E40, 0x142e41e60: F_142E41E60, 0x142e41e80: F_142E41E80, 0x142e41ea0: F_142E41EA0, 0x142e41ec0: F_142E41EC0, 0x142e41ee0: F_142E41EE0, 0x142e41ef0: F_142E41EF0, 0x142e41f00: F_142E41F00, 0x142e41f20: F_142E41F20, 0x142e41f40: F_142E41F40, 0x142e41f60: F_142E41F60, 0x142e41f80: F_142E41F80, 0x142e41fa0: F_142E41FA0, 0x142e41fc0: F_142E41FC0, 0x142e41fe0: F_142E41FE0, 0x142e42000: F_142E42000, 0x142e42020: F_142E42020, 0x142e42040: F_142E42040, 0x142e42060: F_142E42060, 0x142e42080: F_142E42080, 0x142e420a0: F_142E420A0, 0x142e420c0: F_142E420C0, 0x142e420e0: F_142E420E0, 0x142e420f0: F_142E420F0, 0x142e42110: F_142E42110, 0x142e42130: F_142E42130, 0x142e42150: F_142E42150, 0x142e42170: F_142E42170, 0x142e42a70: F_142E42A70, 0x142e42b20: F_142E42B20, 0x142e42be0: F_142E42BE0, 0x142e42e60: F_142E42E60, 0x142e43160: F_142E43160, 0x142e43220: F_142E43220, 0x142e43300: F_142E43300, 0x142e43530: F_142E43530, 0x142e43650: F_142E43650, 0x142e43980: F_142E43980, 0x142e43a40: F_142E43A40, 0x142e43b10: F_142E43B10, 0x142e43b30: F_142E43B30, 0x142e43b50: F_142E43B50, 0x142e43b60: F_142E43B60, 0x142e43b70: F_142E43B70, 0x142e43b90: F_142E43B90, 0x142e43ba0: F_142E43BA0, 0x142e43c60: F_142E43C60, 0x142e43d80: F_142E43D80, 0x142e43da0: F_142E43DA0, 0x142e43dc0: F_142E43DC0, 0x142e43de0: F_142E43DE0, 0x142e43e00: F_142E43E00, 0x142e43e20: F_142E43E20, 0x142e43e40: F_142E43E40, 0x142e43e50: F_142E43E50, 0x142e43fc0: F_142E43FC0, 0x142e44070: F_142E44070, 0x142e44250: F_142E44250, 0x142e442d0: F_142E442D0, 0x142e44390: F_142E44390, 0x142e444c0: F_142E444C0, 0x142e445a0: F_142E445A0, 0x142e445c0: F_142E445C0, 0x142e447a0: F_142E447A0, 0x142e447c0: F_142E447C0, 0x142e447e0: F_142E447E0, 0x142e44ef0: F_142E44EF0, 0x142e44f10: F_142E44F10, 0x142e44fe0: F_142E44FE0, 0x142e450c0: F_142E450C0, 0x142e451e0: F_142E451E0, 0x142e451f0: F_142E451F0, 0x142e452d0: F_142E452D0, 0x142e45380: F_142E45380, 0x142e45450: F_142E45450, 0x142e45570: F_142E45570, 0x142e45840: F_142E45840, 0x142e45960: F_142E45960, 0x142e45ab0: F_142E45AB0, 0x142e45bd0: F_142E45BD0, 0x142e45c40: F_142E45C40, 0x142e45c60: F_142E45C60, 0x142e45c80: F_142E45C80, 0x142e45ca0: F_142E45CA0, 0x142e45cc0: F_142E45CC0, 0x142e45d90: F_142E45D90, 0x142e45ea0: F_142E45EA0, 0x142e46040: F_142E46040, 0x142e46050: F_142E46050, 0x142e46070: F_142E46070, 0x142e46090: F_142E46090, 0x142e460a0: F_142E460A0, 0x142e460b0: F_142E460B0, 0x142e460d0: F_142E460D0, 0x142e460e0: F_142E460E0, 0x142e460f0: F_142E460F0, 0x142e46100: F_142E46100, 0x142e46110: F_142E46110, 0x142e46130: F_142E46130, 0x142e46140: F_142E46140, 0x142e46160: F_142E46160, 0x142e46180: F_142E46180, 0x142e46190: F_142E46190, 0x142e461a0: F_142E461A0, 0x142e461c0: F_142E461C0, 0x142e461e0: F_142E461E0, 0x142e46200: F_142E46200, 0x142e46220: F_142E46220, 0x142e46230: F_142E46230, 0x142e46250: F_142E46250, 0x142e46280: F_142E46280, 0x142e462f0: F_142E462F0, 0x142e46300: F_142E46300, 0x142e46310: F_142E46310, 0x142e46330: F_142E46330, 0x142e46350: F_142E46350, 0x142e46360: F_142E46360, 0x142e46380: F_142E46380, 0x142e463a0: F_142E463A0, 0x142e463b0: F_142E463B0, 0x142e463d0: F_142E463D0, 0x142e463f0: F_142E463F0, 0x142e46410: F_142E46410, 0x142e4c180: F_142E4C180, 0x142e4c1a0: F_142E4C1A0, 0x142e4c1c0: F_142E4C1C0, 0x142e4c1e0: F_142E4C1E0, 0x142e4c200: F_142E4C200, 0x142e4c220: F_142E4C220, 0x142e4c240: F_142E4C240, 0x142e4c260: F_142E4C260, 0x142e4c480: F_142E4C480, 0x142e4c540: F_142E4C540, 0x142e4c640: F_142E4C640, 0x142e4c990: F_142E4C990, 0x142e4ca10: F_142E4CA10, 0x142e4cae0: F_142E4CAE0, 0x142e4cba0: F_142E4CBA0, 0x142e4d0c0: F_142E4D0C0, 0x142e4d180: F_142E4D180, 0x142e4d240: F_142E4D240, 0x142e4d360: F_142E4D360, 0x142e4d550: F_142E4D550, 0x142e4d670: F_142E4D670, 0x142e4d7f0: F_142E4D7F0, 0x142e4d8a0: F_142E4D8A0, 0x142e4d970: F_142E4D970, 0x142e4da50: F_142E4DA50, 0x142e4dac0: F_142E4DAC0, 0x142e4db70: F_142E4DB70, 0x142e4df10: F_142E4DF10, 0x142e4dfd0: F_142E4DFD0, 0x142e4e0f0: F_142E4E0F0, 0x142e4e2f0: F_142E4E2F0, 0x142e4e410: F_142E4E410, 0x142e4e540: F_142E4E540, 0x142e4e610: F_142E4E610, 0x142e4e690: F_142E4E690, 0x142e4e810: F_142E4E810, 0x142e4eea0: F_142E4EEA0, 0x142e4efc0: F_142E4EFC0, 0x142e4f0e0: F_142E4F0E0, 0x142e4f520: F_142E4F520, 0x142e4f7c0: F_142E4F7C0, 0x142e4f8d0: F_142E4F8D0, 0x142e4fa60: F_142E4FA60, 0x142e4fb30: F_142E4FB30, 0x142e4fc40: F_142E4FC40, 0x142e501d0: F_142E501D0, 0x142e502f0: F_142E502F0, 0x142e50390: F_142E50390, 0x142e50490: F_142E50490, 0x142e50590: F_142E50590, 0x142e50690: F_142E50690, 0x142e50790: F_142E50790, 0x142e50890: F_142E50890, 0x142e50990: F_142E50990, 0x142e50a90: F_142E50A90, 0x142e50bb0: F_142E50BB0, 0x142e50d30: F_142E50D30, 0x142e50ed0: F_142E50ED0, 0x142e50fd0: F_142E50FD0, 0x142e51030: F_142E51030, 0x142e51130: F_142E51130, 0x142e511d0: F_142E511D0, 0x142e512d0: F_142E512D0, 0x142e513d0: F_142E513D0, 0x142e514d0: F_142E514D0, 0x142e515d0: F_142E515D0, 0x142e516d0: F_142E516D0, 0x142e517d0: F_142E517D0, 0x142e518d0: F_142E518D0, 0x142e51930: F_142E51930, 0x142e51a50: F_142E51A50, 0x142e51bd0: F_142E51BD0, 0x142e51d70: F_142E51D70, 0x142e51e70: F_142E51E70, 0x142e51f70: F_142E51F70, 0x142e52600: F_142E52600, 0x142e52750: F_142E52750, 0x142e52890: F_142E52890, 0x142e529b0: F_142E529B0, 0x142e52a50: F_142E52A50, 0x142e52e00: F_142E52E00, 0x142e52f20: F_142E52F20, 0x142e52f40: F_142E52F40, 0x142e53000: F_142E53000, 0x142e53130: F_142E53130, 0x142e53220: F_142E53220, 0x142e532a0: F_142E532A0, 0x142e53390: F_142E53390, 0x142e534b0: F_142E534B0, 0x142e53650: F_142E53650, 0x142e53740: F_142E53740, 0x142e53840: F_142E53840, 0x142e538e0: F_142E538E0, 0x142e53980: F_142E53980, 0x142e53a20: F_142E53A20, 0x142e53ac0: F_142E53AC0, 0x142e53bc0: F_142E53BC0, 0x142e53c70: F_142E53C70, 0x142e53d20: F_142E53D20, 0x142e53dd0: F_142E53DD0, 0x142e53e70: F_142E53E70, 0x142e53f10: F_142E53F10, 0x142e53f80: F_142E53F80, 0x142e544f0: F_142E544F0, 0x142e54610: F_142E54610, 0x142e54790: F_142E54790, 0x142e54890: F_142E54890, 0x142e549c0: F_142E549C0, 0x142e65c30: F_142E65C30, 0x142e65c50: F_142E65C50, 0x142e65c70: F_142E65C70, 0x142e65c90: F_142E65C90, 0x142e65cb0: F_142E65CB0, 0x142e65cd0: F_142E65CD0, 0x142e65cf0: F_142E65CF0, 0x142e65d10: F_142E65D10, 0x142e65d30: F_142E65D30, 0x142e65d50: F_142E65D50, 0x142e65d70: F_142E65D70, 0x142e65fd0: F_142E65FD0, 0x142e66090: F_142E66090, 0x142e661b0: F_142E661B0, 0x142e66280: F_142E66280, 0x142e66610: F_142E66610, 0x142e666b0: F_142E666B0, 0x142e667b0: F_142E667B0, 0x142e668d0: F_142E668D0, 0x142e66a50: F_142E66A50, 0x142e66c70: F_142E66C70, 0x142e66d90: F_142E66D90, 0x142e66e30: F_142E66E30, 0x142e66fd0: F_142E66FD0, 0x142e671a0: F_142E671A0, 0x142e67280: F_142E67280, 0x142e67340: F_142E67340, 0x142e67460: F_142E67460, 0x142e67520: F_142E67520, 0x142e67590: F_142E67590, 0x142e67690: F_142E67690, 0x142e67870: F_142E67870, 0x142e67930: F_142E67930, 0x142e67a50: F_142E67A50, 0x142e67b80: F_142E67B80, 0x142e67ba0: F_142E67BA0, 0x142e67bc0: F_142E67BC0, 0x142e67be0: F_142E67BE0, 0x142e67c00: F_142E67C00, 0x142e67cb0: F_142E67CB0, 0x142e67dd0: F_142E67DD0, 0x142e67df0: F_142E67DF0, 0x142e67e10: F_142E67E10, 0x142e67e30: F_142E67E30, 0x142e681e0: F_142E681E0, 0x142e68300: F_142E68300, 0x142e684e0: F_142E684E0, 0x142e68600: F_142E68600, 0x142e68850: F_142E68850, 0x142e68970: F_142E68970, 0x142e68b10: F_142E68B10, 0x142e68c50: F_142E68C50, 0x142e68da0: F_142E68DA0, 0x142e68ec0: F_142E68EC0, 0x142e69030: F_142E69030, 0x142e69080: F_142E69080, 0x142e69120: F_142E69120, 0x142e691c0: F_142E691C0, 0x142e692e0: F_142E692E0, 0x142e693b0: F_142E693B0, 0x142e69630: F_142E69630, 0x142e69700: F_142E69700, 0x142e69820: F_142E69820, 0x142e69b60: F_142E69B60, 0x142e69c10: F_142E69C10, 0x142e69d30: F_142E69D30, 0x142e69de0: F_142E69DE0, 0x142e69e00: F_142E69E00, 0x142e69f90: F_142E69F90, 0x142e6a040: F_142E6A040, 0x142e6a0c0: F_142E6A0C0, 0x142e6a1a0: F_142E6A1A0, 0x142e6a240: F_142E6A240, 0x142e6a2f0: F_142E6A2F0, 0x142e72810: F_142E72810, 0x142e72830: F_142E72830, 0x142e72850: F_142E72850, 0x142e72930: F_142E72930, 0x142e72b20: F_142E72B20, 0x142e72c40: F_142E72C40, 0x142e72dc0: F_142E72DC0, 0x142e72e60: F_142E72E60, 0x142e72f80: F_142E72F80, 0x142e73020: F_142E73020, 0x142e73140: F_142E73140, 0x142e732a0: F_142E732A0, 0x142e73360: F_142E73360, 0x142e733d0: F_142E733D0, 0x142e734f0: F_142E734F0, 0x142e73650: F_142E73650, 0x142e73770: F_142E73770, 0x142e738f0: F_142E738F0, 0x142e73a10: F_142E73A10, 0x142e73b00: F_142E73B00, 0x142e73c20: F_142E73C20, 0x142e73c40: F_142E73C40, 0x142e73cb0: F_142E73CB0, 0x142e73dd0: F_142E73DD0, 0x142e73ec0: F_142E73EC0, 0x142e73fe0: F_142E73FE0, 0x142e74050: F_142E74050, 0x142e74170: F_142E74170, 0x142e74260: F_142E74260, 0x142e74380: F_142E74380, 0x142e74490: F_142E74490, 0x142e745b0: F_142E745B0, 0x142e746c0: F_142E746C0, 0x142e747e0: F_142E747E0, 0x142e748d0: F_142E748D0, 0x142e749f0: F_142E749F0, 0x142e74a90: F_142E74A90, 0x142e74bb0: F_142E74BB0, 0x142e74c50: F_142E74C50, 0x142e74d70: F_142E74D70, 0x142e74eb0: F_142E74EB0, 0x142e74fd0: F_142E74FD0, 0x142e75080: F_142E75080, 0x142e751e0: F_142E751E0, 0x142e75300: F_142E75300, 0x142e753d0: F_142E753D0, 0x142e7b090: F_142E7B090, 0x142e7b0b0: F_142E7B0B0, 0x142e7b0d0: F_142E7B0D0, 0x142e7b0f0: F_142E7B0F0, 0x142e7b110: F_142E7B110, 0x142e7b130: F_142E7B130, 0x142e7b150: F_142E7B150, 0x142e7b170: F_142E7B170, 0x142e7b390: F_142E7B390, 0x142e7b400: F_142E7B400, 0x142e7b520: F_142E7B520, 0x142e7b540: F_142E7B540, 0x142e7b560: F_142E7B560, 0x142e7b580: F_142E7B580, 0x142e7b610: F_142E7B610, 0x142e7b730: F_142E7B730, 0x142e7b880: F_142E7B880, 0x142e7b9a0: F_142E7B9A0, 0x142e7ba10: F_142E7BA10, 0x142e7bb30: F_142E7BB30, 0x142e7bbc0: F_142E7BBC0, 0x142e7bce0: F_142E7BCE0, 0x142e7bda0: F_142E7BDA0, 0x142e7bec0: F_142E7BEC0, 0x142e7bf90: F_142E7BF90, 0x142e7c0b0: F_142E7C0B0, 0x142e7c1a0: F_142E7C1A0, 0x142e7c2c0: F_142E7C2C0, 0x142e7c370: F_142E7C370, 0x142e7c490: F_142E7C490, 0x142e7c610: F_142E7C610, 0x142e7c790: F_142E7C790, 0x142e7c8b0: F_142E7C8B0, 0x142e7c9c0: F_142E7C9C0, 0x142e7ca60: F_142E7CA60, 0x142e7cc20: F_142E7CC20, 0x142e7cd40: F_142E7CD40, 0x142e7ce00: F_142E7CE00, 0x142e7cf20: F_142E7CF20, 0x142e7cf40: F_142E7CF40, 0x142e80490: F_142E80490, 0x142e804b0: F_142E804B0, 0x142e804d0: F_142E804D0, 0x142e805b0: F_142E805B0, 0x142e80780: F_142E80780, 0x142e808a0: F_142E808A0, 0x142e80910: F_142E80910, 0x142e80980: F_142E80980, 0x142e80b20: F_142E80B20, 0x142e80bd0: F_142E80BD0, 0x142e80c70: F_142E80C70, 0x142e80e70: F_142E80E70, 0x142e80ed0: F_142E80ED0, 0x142e81040: F_142E81040, 0x142e81100: F_142E81100, 0x142e811e0: F_142E811E0, 0x142e813a0: F_142E813A0, 0x142e81450: F_142E81450, 0x142e81c60: F_142E81C60, 0x142e82110: F_142E82110, 0x142e82250: F_142E82250, 0x142e82370: F_142E82370, 0x142e82480: F_142E82480, 0x142e825a0: F_142E825A0, 0x142e826c0: F_142E826C0, 0x142e827e0: F_142E827E0, 0x142e82900: F_142E82900, 0x142e829b0: F_142E829B0, 0x142e82a50: F_142E82A50, 0x142e82b70: F_142E82B70, 0x142e82c10: F_142E82C10, 0x142e82d30: F_142E82D30, 0x142e82de0: F_142E82DE0, 0x142e82e90: F_142E82E90, 0x142e82f30: F_142E82F30, 0x142e82fe0: F_142E82FE0, 0x142e83090: F_142E83090, 0x142e83180: F_142E83180, 0x142e832a0: F_142E832A0, 0x142e834e0: F_142E834E0, 0x142e83600: F_142E83600, 0x142e83ec0: F_142E83EC0, 0x142e83fe0: F_142E83FE0, 0x142e84320: F_142E84320, 0x142e84770: F_142E84770, 0x142e84880: F_142E84880, 0x142e84970: F_142E84970, 0x142e84a90: F_142E84A90, 0x142e84bb0: F_142E84BB0, 0x142e84d30: F_142E84D30, 0x142e84e20: F_142E84E20, 0x142e84f40: F_142E84F40, 0x142e85030: F_142E85030, 0x142e85150: F_142E85150, 0x142e85450: F_142E85450, 0x142e85510: F_142E85510, 0x142e85670: F_142E85670, 0x142e85790: F_142E85790, 0x142e85830: F_142E85830, 0x142e85920: F_142E85920, 0x142e85a40: F_142E85A40, 0x142e85b80: F_142E85B80, 0x142e85f30: F_142E85F30, 0x142e85fd0: F_142E85FD0, 0x142e860c0: F_142E860C0, 0x142e86200: F_142E86200, 0x142e86360: F_142E86360, 0x142e86420: F_142E86420, 0x142e864c0: F_142E864C0, 0x142e86580: F_142E86580, 0x142e86640: F_142E86640, 0x142e86740: F_142E86740, 0x142e86800: F_142E86800, 0x142e86900: F_142E86900, 0x142e869c0: F_142E869C0, 0x142e88390: F_142E88390, 0x142e884b0: F_142E884B0, 0x142e88630: F_142E88630, 0x142e88750: F_142E88750, 0x142e88a60: F_142E88A60, 0x142e97b10: F_142E97B10, 0x142e97b30: F_142E97B30, 0x142e97b50: F_142E97B50, 0x142e97b70: F_142E97B70, 0x142e97b90: F_142E97B90, 0x142e97bb0: F_142E97BB0, 0x142e97bd0: F_142E97BD0, 0x142e97bf0: F_142E97BF0, 0x142e97c10: F_142E97C10, 0x142e97e70: F_142E97E70, 0x142e97fb0: F_142E97FB0, 0x142e98020: F_142E98020, 0x142e98090: F_142E98090, 0x142e980b0: F_142E980B0, 0x142e980d0: F_142E980D0, 0x142e980f0: F_142E980F0, 0x142e98110: F_142E98110, 0x142e98130: F_142E98130, 0x142e98230: F_142E98230, 0x142e98490: F_142E98490, 0x142e98910: F_142E98910, 0x142e98a50: F_142E98A50, 0x142e98b70: F_142E98B70, 0x142e98e90: F_142E98E90, 0x142e98f80: F_142E98F80, 0x142e99080: F_142E99080, 0x142e99170: F_142E99170, 0x142e99290: F_142E99290, 0x142e99380: F_142E99380, 0x142e99d30: F_142E99D30, 0x142e99e50: F_142E99E50, 0x142e99ef0: F_142E99EF0, 0x142e9abb0: F_142E9ABB0, 0x142e9acd0: F_142E9ACD0, 0x142e9b4c0: F_142E9B4C0, 0x142e9b600: F_142E9B600, 0x142ea3510: F_142EA3510, 0x142ea3530: F_142EA3530, 0x142ea3550: F_142EA3550, 0x142ea35f0: F_142EA35F0, 0x142ea3700: F_142EA3700, 0x142ea37b0: F_142EA37B0, 0x142ea4600: F_142EA4600, 0x142ea46a0: F_142EA46A0, 0x142ea4830: F_142EA4830, 0x142ea5180: F_142EA5180, 0x142ea52b0: F_142EA52B0, 0x142ea53e0: F_142EA53E0, 0x142ea54f0: F_142EA54F0, 0x142ea5610: F_142EA5610, 0x142ea5730: F_142EA5730, 0x142ea5a50: F_142EA5A50, 0x142ea5b70: F_142EA5B70, 0x142ea5cf0: F_142EA5CF0, 0x142ea60f0: F_142EA60F0, 0x142ea61d0: F_142EA61D0, 0x142ea6280: F_142EA6280, 0x142eaab30: F_142EAAB30, 0x142eaab50: F_142EAAB50, 0x142eaab70: F_142EAAB70, 0x142eaac50: F_142EAAC50, 0x142eaadd0: F_142EAADD0, 0x142eaaed0: F_142EAAED0, 0x142eaaf20: F_142EAAF20, 0x142eaafc0: F_142EAAFC0, 0x142eab0c0: F_142EAB0C0, 0x142eab170: F_142EAB170, 0x142eab1e0: F_142EAB1E0, 0x142eab290: F_142EAB290, 0x142eab350: F_142EAB350, 0x142eab360: F_142EAB360, 0x142eab480: F_142EAB480, 0x142eab600: F_142EAB600, 0x142eab6f0: F_142EAB6F0, 0x142eab8e0: F_142EAB8E0, 0x142eabca0: F_142EABCA0, 0x142eabe10: F_142EABE10, 0x142eabf10: F_142EABF10, 0x142eac030: F_142EAC030, 0x142eac160: F_142EAC160, 0x142eac620: F_142EAC620, 0x142eade80: F_142EADE80, 0x142eadea0: F_142EADEA0, 0x142eadf40: F_142EADF40, 0x142eadff0: F_142EADFF0, 0x142eae130: F_142EAE130, 0x142eae4c0: F_142EAE4C0, 0x142eae5e0: F_142EAE5E0, 0x142eae880: F_142EAE880, 0x142eaea20: F_142EAEA20, 0x142eaea90: F_142EAEA90, 0x142eaebb0: F_142EAEBB0, 0x142eaed20: F_142EAED20, 0x142eaee80: F_142EAEE80, 0x142eaf290: F_142EAF290, 0x142eaf320: F_142EAF320, 0x142eaf490: F_142EAF490, 0x142eaf8e0: F_142EAF8E0, 0x142eaf980: F_142EAF980, 0x142eafa80: F_142EAFA80, 0x142eafba0: F_142EAFBA0, 0x142eafd20: F_142EAFD20, 0x142eafdd0: F_142EAFDD0, 0x142eaff30: F_142EAFF30, 0x142eb00f0: F_142EB00F0, 0x142eb01a0: F_142EB01A0, 0x142eb0310: F_142EB0310, 0x142eb0430: F_142EB0430, 0x142eb51d0: F_142EB51D0, 0x142eb51f0: F_142EB51F0, 0x142eb5210: F_142EB5210, 0x142eb52f0: F_142EB52F0, 0x142eb5410: F_142EB5410, 0x142eb5420: F_142EB5420, 0x142eb54e0: F_142EB54E0, 0x142eb55b0: F_142EB55B0, 0x142eb5730: F_142EB5730, 0x142eb5850: F_142EB5850, 0x142eb5a90: F_142EB5A90, 0x142eb5bb0: F_142EB5BB0, 0x142eb5d10: F_142EB5D10, 0x142eb5e30: F_142EB5E30, 0x142eb6360: F_142EB6360, 0x142eb63d0: F_142EB63D0, 0x142eb64f0: F_142EB64F0, 0x142eb6560: F_142EB6560, 0x142eb6680: F_142EB6680, 0x142eb6850: F_142EB6850, 0x142eb6a00: F_142EB6A00, 0x142eb93f0: F_142EB93F0, 0x142eb9450: F_142EB9450, 0x142eb95c0: F_142EB95C0, 0x142eb96e0: F_142EB96E0, 0x142eb97e0: F_142EB97E0, 0x142eb9900: F_142EB9900, 0x142eb9a30: F_142EB9A30, 0x142eb9b50: F_142EB9B50, 0x142eb9bf0: F_142EB9BF0, 0x142eb9d10: F_142EB9D10, 0x142eb9fc0: F_142EB9FC0, 0x142eba0e0: F_142EBA0E0, 0x142eba230: F_142EBA230, 0x142eba330: F_142EBA330, 0x142eba450: F_142EBA450, 0x142eba6e0: F_142EBA6E0, 0x142eba850: F_142EBA850, 0x142eba970: F_142EBA970, 0x142ebaa10: F_142EBAA10, 0x142ebdf90: F_142EBDF90, 0x142ebe080: F_142EBE080, 0x142ebe1a0: F_142EBE1A0, 0x142ebe240: F_142EBE240, 0x142ebe360: F_142EBE360, 0x142ebe460: F_142EBE460, 0x142ebe540: F_142EBE540, 0x142ebe640: F_142EBE640, 0x142ebe760: F_142EBE760, 0x142fd53c0: F_142FD53C0, 0x14311ab80: F_14311AB80, 0x14311ae00: F_14311AE00, 0x14311aed0: F_14311AED0, 0x14311beb0: F_14311BEB0, 0x14311f170: F_14311F170, 0x143760420: F_143760420, 0x1437604f0: F_1437604F0, 0x143760620: F_143760620, 0x1437606d0: F_1437606D0, 0x1437607e0: F_1437607E0, 0x1437608f0: F_1437608F0, 0x143760a70: F_143760A70, 0x143760ae0: F_143760AE0, 0x143760b30: F_143760B30, 0x143760bc0: F_143760BC0, 0x143760d10: F_143760D10, 0x143795bd0: F_143795BD0, 0x1465f7110: F_1465F7110, 0x1465fba40: F_1465FBA40, 0x146627410: F_146627410, 0x1466a38d0: F_1466A38D0, 0x1466a4340: F_1466A4340, 0x1466a6210: F_1466A6210, 0x1466a66b0: F_1466A66B0, 0x1472161d0: F_1472161D0}

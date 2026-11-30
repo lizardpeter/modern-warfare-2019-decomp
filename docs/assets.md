@@ -61,6 +61,8 @@ streamed data is in `.xpak` packages. Containers are documented in docs/assets/z
 - **Models** (docs/assets/models.md): positions, triangles, UVs, colours, the tangent frame (quaternion per
   vertex), blended and rigid skin weights (up to 8 bones), the skeleton (names, hierarchy, local and bind pose) and
   LOD distances are decoded; `tools/assets/xmodel.py` reads them from the original zones (2,512 surfaces checked).
+  Also the older 0xC0 "compact" surfaces left in 1,148 transient zones (character bodies, weapon attachments), which no
+  exe loads: loaded through an authored transcription of the surfaces loader and decoded (16,251 surfaces).
   Open: the second direction at +0x2C (likely baked occlusion), +0x3C, streamed surfaces.
 - **Encrypted strings**: 18,464 string literals the exe keeps XOR-encrypted, decrypted
   (analysis/ModernWarfare_TU67/strings_encrypted.tsv, tools/strings_encrypted.py); they name what code is for.

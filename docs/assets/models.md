@@ -124,6 +124,27 @@ the lists' vertices follow each other with weight 1. Measured on head surfaces: 
 has lists `(29, 145, 0, 276)`, `(28, 145, 276, 276)`, covering its 290 vertices and 552 triangles. Surfaces with both
 kinds were not found in the zones sampled, so their order (blended before rigid) is *unverified*.
 
+## Compact surfaces (0xC0 records)
+
+Zones left from an older build store surfaces as 0xC0 records in two layouts (docs/assets/layouts.md, with how they
+are told apart and loaded). Their vertex data differs from the 0xD0 form, measured on all 16,251 compact surfaces of
+the 1,148 zones (`xmodel.compact_surface_mesh`):
+
+- Each record's data follows it in its own buffer (pointer at 0xD0-form +0x58, `{pointer, u32 size}`), not the
+  xmodelsurfs's shared one; offsets are into that buffer.
+- **Vertices** (first offset, +0x24 or +0x28 by layout): **20 bytes per vertex, interleaving the 0xD0 form's streams
+  in their order**: position (u64, same packing, scale +0x9C / offset +0x90 of the record = the 0xD0 form's +0xAC /
+  +0xA0), second direction (u32), UV (2 × f16), tangent frame (u32, same packing). Region length = 20 × vertex count
+  in every surface; the decoded normals face the same way as the triangles (mean normal · face normal −0.87 with the
+  game's clockwise winding; 96 % of surfaces below −0.5, 0.1 % above 0); UVs lie in 0..1 on the surfaces checked by
+  hand.
+- **Triangles** (next offset): u16 × 3, in a region of 12 bytes per triangle whose second half was zero in every
+  surface checked by hand (*unverified* what it is for). Every index is below the vertex count in all surfaces.
+- **Third offset**: about 0.38 bytes per triangle, not decoded (*unknown*). **Fourth**: colours, 4 bytes per vertex,
+  present on some surfaces (absent = 0xFFFFFFFF), *unverified* as colour beyond its size.
+- Skinning: the four influence counts are the 0xD0 form's first four groups, with the same weight layout (bones and
+  weights sum to 1 on every vertex).
+
 ## xmodel (0x2B0 bytes; loader 142EA4830)
 
 | Off | Size | Field | Source |

@@ -57,6 +57,14 @@ WRAPPERS = {
     0x14311AE20: 0x43, 0x14311AE60: 0x07, 0x14311AE90: 0x09,
 }
 
+# Loaders replaced by an authored transcription (load.py), with the reason. Each transcription does exactly what the
+# game's function does on the zones the game loads (tests/assets/loaders_check.py compares them with the emulator),
+# and adds what the game cannot do. Their callees are translated as roots so the transcription can call them.
+# 142EA58B0 (Load_Xmodelsurfs) reads the surface array as count x 0xD0; 1,1xx transient zones in the install hold
+# surfaces in two older 0xC0 layouts no exe reads (docs/assets/layouts.md), which the transcription expands to 0xD0.
+REPLACED = {0x142EA58B0: (0x142DF1930, 0x143760AE0, 0x1437606D0, 0x142E45CC0, 0x142DF1380, 0x142EA5CF0, 0x142DF2230,
+                          0x142DFEFA0, 0x142EA60F0, 0x142DF1F60, 0x143760620, 0x142DF1700)}
+
 BLOCK_COUNT = 8
 COMMAND_BUFFER_VARS, COMMAND_BUFFER_SIZE = 0x14BCC42F0, 0x8000000
 

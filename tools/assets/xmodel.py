@@ -129,6 +129,40 @@ def surface_mesh(name, blob, s, influences, rigid_lists=b""):
     return Mesh(name, positions(blob, s, nv), normal, tangent, sign, uv, colours, bones, weights, tris)
 
 
+# Compact surfaces (0xC0 records, two layouts; tools/assets/loaders/load.py ZoneLoad.surface_layout) keep their
+# stream offsets in the record: vertices, triangles, an unknown stream (~0.38 bytes per triangle), colours. Measured
+# (docs/assets/models.md).
+COMPACT_STREAMS = {"C0-hash12": 0x24, "C0-hash16": 0x28}
+
+
+def compact_surface_mesh(name, blob, s, c, layout, influences, rigid_lists=b""):
+    """A compact surface: 20 bytes per vertex, interleaving the 0xD0 form's streams in their order: position (u64),
+    second direction (u32), UV (2 x f16), tangent frame (u32). Triangles are u16 x 3 at 12 bytes per triangle (the
+    second 6 bytes zero in every surface measured). `s` is the record's 0xD0 form (counts, pointers, bounds)."""
+    nv, nt = struct.unpack_from("<HH", c, 2)
+    o = COMPACT_STREAMS[layout]
+    vertex, index, _, colour = struct.unpack_from("<4I", c, o)
+    v = np.frombuffer(blob, np.uint8, 20 * nv, vertex).reshape(nv, 20)
+    p = v[:, 0:8].copy().view(np.uint64).ravel()
+    q = np.stack([((p >> np.uint64(k)) & np.uint64(0x1FFFFF)).astype(np.float64) for k in (0, 21, 42)], 1)
+    pos = (q - 2**20) / 2**20 * np.array(struct.unpack_from("<3f", s, 0xAC)) + np.array(struct.unpack_from("<3f", s, 0xA0))
+    uv = v[:, 12:16].copy().view(np.float16).reshape(-1, 2).astype(np.float32)
+    normal, tangent, sign = unpack_tangent_frame(v[:, 16:20].copy().view(np.uint32).ravel())
+    colours = None
+    if colour != ABSENT:
+        colours = np.frombuffer(blob, dtype=np.uint8, count=4 * nv, offset=colour).reshape(-1, 4)
+    tris = np.frombuffer(blob, dtype=np.uint16, count=3 * nt, offset=index).reshape(-1, 3)
+    bones = np.zeros((nv, 8), np.int64)
+    weights = np.zeros((nv, 8))
+    if influences:
+        sb, sw = skin(s, influences)
+        bones[:len(sb)], weights[:len(sw)] = sb, sw
+        rigid(rigid_lists, bones, weights, len(sb))
+    else:
+        rigid(rigid_lists, bones, weights, 0)
+    return Mesh(name, pos, normal, tangent, sign, uv, colours, bones, weights, tris)
+
+
 @dataclass
 class Skeleton:
     names: list[str]
@@ -174,12 +208,23 @@ def meshes(zone_load):
         blob = z.mem.read(q(shared), _u32(z.mem.read(shared + 8, 4), 0))
         count = struct.unpack("<H", z.mem.read(h + 0x38, 2))[0]
         base, out = q(h + 8), []
+        compact = getattr(z, "compact_surfaces", {})
+        stride = 0xC0 if base in compact else 0xD0
         for i in range(count):
-            a = base + i * 0xD0
+            rec = base + i * stride
+            layout, a = compact.get(rec, (None, rec))
             s = z.mem.read(a, 0xD0)
             influences = z.mem.read(q(a + 0x70), _u32(s, 0x24)) if q(a + 0x70) else b""
             lists = z.mem.read(q(a + 0x68), 8 * struct.unpack_from("<H", s, 8)[0]) if q(a + 0x68) else b""
-            out.append(surface_mesh(f"{z.name(h)}#{i}", blob, s, influences, lists))
+            if layout is None:
+                out.append(surface_mesh(f"{z.name(h)}#{i}", blob, s, influences, lists))
+                continue
+            own = q(a + 0x58)       # a compact surface's data follows it in the zone, in its own buffer
+            data = z.mem.read(q(own), _u32(z.mem.read(own + 8, 4), 0)) if own else blob
+            if not any(data[:256]):
+                continue            # streamed (xpak), not in the zone
+            out.append(compact_surface_mesh(f"{z.name(h)}#{i}", data, s, z.mem.read(rec, 0xC0), layout,
+                                            influences, lists))
         yield z.name(h), out
 
 

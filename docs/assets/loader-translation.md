@@ -120,6 +120,15 @@ regenerates it and fails if the committed file differs. It covers 887 functions:
 It passes tests/assets/loaders_check.py on all four zones (the default engine of load.py), and loads the 296 MB
 `mp_t_gun_course` in **9.8 s** against 169 s for the closures.
 
+## Replaced loaders
+
+One loader is replaced by an authored transcription (`stand_ins.REPLACED`): Load_Xmodelsurfs 142EA58B0, so that
+zones whose surfaces are in an older 0xC0 layout no exe reads can still be loaded (docs/assets/layouts.md). The
+transcription follows the pseudocode statement for statement and calls the same translated functions; the generator
+translates those callees as roots and emits calls to 142EA58B0 as hooks. On zones the game loads it must stay
+identical to the game: `tests/assets/loaders_check.py` passes on `mp_t_gun_course` (12,235 assets) and on a transient
+zone with it in place.
+
 ## Next
 
 1. A Rust backend for the generator, for Forge, checked the same way (its memory against the emulator's).
