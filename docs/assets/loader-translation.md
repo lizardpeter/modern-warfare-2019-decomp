@@ -144,6 +144,14 @@ Errors found in these tools after they were in use, so a result produced before 
   (`ZoneLoad(..., generated=False)`, the reference the 169 s timing above was measured with) was, on functions whose switch has `default:` before another case; the
   four zones in loaders_check.py were checked with the generated engine. `tests/assets/compiler_switch.py` (CI)
   now checks default-first, default-in-the-middle, no default, shared labels and fall-through.
+- **Stack locals laid out by declaration, not by their offsets (compiler.py and generate.py; open here).** Both
+  engines keep a local in a Python variable unless its address is taken, and pack the ones in memory in declaration
+  order. Ghidra names a stack local by its offset (`local_28` at -0x28), and the C can depend on that: BO2's Store
+  type loaders pass `&local_28` for an XAsset whose header Ghidra split off into `local_20`, which they set by name,
+  so the callee read a zero header. Fixed in `lizardpeter/black-ops-2-decomp` (compiler.py `frame_layout`: every
+  Ghidra stack local lives in memory at its own offset). Here it has not shown: loaders_check.py passes byte for
+  byte on the four zones, so no loader they exercise relies on it. Fixing it here means regenerating
+  `loaders_gen.py` and re-running loaders_check.py, which needs the zones and the emulator.
 
 ## Next
 
