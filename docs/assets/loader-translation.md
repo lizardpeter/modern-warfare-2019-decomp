@@ -129,6 +129,22 @@ translates those callees as roots and emits calls to 142EA58B0 as hooks. On zone
 identical to the game: `tests/assets/loaders_check.py` passes on `mp_t_gun_course` (12,235 assets) and on a transient
 zone with it in place.
 
+## Fixed in the toolkit
+
+Errors found in these tools after they were in use, so a result produced before the fix can be judged.
+
+- **`switch` with `default:` not last (compiler.py; fixed).** The closure compiler entered a switch at the first
+  case that matched *or at `default:`*, in source order, so a `default:` written first ran whatever the value, and
+  one written in the middle captured every value that matched a later case. C enters at the matching case and
+  takes `default` only when none matches. Ghidra often writes `default:` first. Found while porting the toolkit to
+  `lizardpeter/black-ops-2-decomp`: the BO2 Store's Load_Stream is `switch (block) { default: read; case 1: case 2:
+  zero-fill; case 3: case 4: defer; ... }`, so every runtime block read from the file instead and a map zone went out
+  of step. **The generated loaders (generate.py, `loaders_gen.py`) were never affected**: they lower a switch to a
+  jump to the matching case's label, else to `default`'s, which is correct. Only the closure engine
+  (`ZoneLoad(..., generated=False)`, the reference the 169 s timing above was measured with) was, on functions whose switch has `default:` before another case; the
+  four zones in loaders_check.py were checked with the generated engine. `tests/assets/compiler_switch.py` (CI)
+  now checks default-first, default-in-the-middle, no default, shared labels and fall-through.
+
 ## Next
 
 1. A Rust backend for the generator, for Forge, checked the same way (its memory against the emulator's).

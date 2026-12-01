@@ -374,15 +374,20 @@ class Compiled:
                 elif isinstance(it, c_ast.Default):
                     cases.append((None, [self.stmt(s) for s in it.stmts or []]))
 
+            # C: control goes to the case equal to the value, else to `default` wherever it is written (Ghidra
+            # often writes it first), then falls through the cases after it (docs/assets/loader-translation.md,
+            # "Fixed in the toolkit")
+            dflt = next((i for i, (ce, _) in enumerate(cases) if ce is None), None)
+
             def sw(env):
                 x = v(env)
-                go = False
+                start = next((i for i, (ce, _) in enumerate(cases) if ce is not None and ce(env) == x), dflt)
+                if start is None:
+                    return
                 try:
-                    for ce, ss in cases:
-                        go = go or ce is None or ce(env) == x
-                        if go:
-                            for s in ss:
-                                s(env)
+                    for _, ss in cases[start:]:
+                        for s in ss:
+                            s(env)
                 except Brk:
                     pass
             return sw
