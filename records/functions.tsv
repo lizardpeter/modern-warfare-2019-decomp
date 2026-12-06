@@ -1,1 +1,5 @@
 build	va	status	src	note
+oo2core_7_win64	180093D60	compiles	src/oodle/oodlelzcompressors.c	identical to the original on 20 real calls each (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	180093C30	compiles	src/oodle/oodlelzcompressors.c	identical to the original on 20 real calls each (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	1800934C0	compiles	src/oodle/oodlelzcompressors.c	identical to the original on 20 real calls each (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	180093E60	compiles	src/oodle/oodlelzcompressors.c	identical to the original on 20 real calls each (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
