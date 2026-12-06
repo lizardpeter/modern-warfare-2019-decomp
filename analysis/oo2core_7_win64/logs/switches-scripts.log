@@ -1,0 +1,4 @@
+2026-12-06 21:27:58 INFO  RunSwitchAnalysis.java> RunSwitchAnalysis: Decompiler Switch Analysis with 3 threads took 0.3 min; functions 1494 -> 1494  
+2026-12-06 21:27:58 INFO  CreateTableFunctions.java> data pointers into code with no function: 0 targets (0 more point inside a function)  
+2026-12-06 21:27:58 INFO  CreateTableFunctions.java> created 0 functions; 0 targets not code, 0 could not be made functions  
+2026-12-06 21:28:01 INFO  ExportAll.java> functions: 1435  

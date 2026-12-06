@@ -1,0 +1,869 @@
+va	type	value
+1800CD350	string	ctmf_preload
+1800CD360	string	preload_len > 0
+1800CD370	string	oo2::CTMF<unsigned int,4,8,4>::set_base_and_preload
+1800CD3A8	string	v:\\devel\\projects\\oodle2\\core\\ctmf.h
+1800CD3D0	string	step >= 1
+1800CD440	string	pNew != NULL
+1800CD450	string	v:\\devel\\projects\\oodle2\\core\\templates/rrvector.h
+1800CD48C	string	lamsub
+1800CD498	string	suband3
+1800CD4A8	string	subandf
+1800CD668	string	m_ptr != NULL
+1800CD678	string	oo2::rrScopeArenaAlloc::rrScopeArenaAlloc
+1800CD6A8	string	v:\\devel\\projects\\oodle2\\core\\rrarenaallocator.h
+1800CD6E0	string	size <= m_size
+1800CD6F0	string	oo2::newlz_scratchblock::extend
+1800CD710	string	v:\\devel\\projects\\oodle2\\core\\newlz_vtable.h
+1800CD740	string	OODLE ERROR : corruption : from_ptr+2 <= from_end 
+1800CD778	string	v:\\devel\\projects\\oodle2\\core\\newlz_arrays.inl
+1800CD7A8	string	OODLE ERROR : corruption : header == 0 
+1800CD7E8	string	OODLE ERROR : newLZ chunk needs too much scratch for decoder! 
+1800CD828	string	v:\\devel\\projects\\oodle2\\core\\newlz.cpp
+1800CD850	string	newlz chunk type %d = %s [%d->%d] 
+1800CD878	string	OODLE ERROR : corruption : excess reserved flag bit nonzero 
+1800CD8B8	string	OODLE ERROR : corruption : truncated excess byte count 
+1800CD8F0	string	OODLE ERROR : corruption : offsets_count == offsets_count_2 
+1800CD930	string	OODLE ERROR : newlz scratch overflow 
+1800CD958	string	bad chunk_type
+1800CD968	string	oo2::newLZ_decode_chunk_phase2
+1800CD988	string	OODLE ERROR : corruption : chunk_len >= 128 
+1800CD9C0	string	OODLE ERROR : Kraken_Decode_Headerless: decomp_size too large, must be <=128KiB. 
+1800CDA20	string	OODLE ERROR : Kraken_Decode_Headerless: memcpy set but decomp_size != comp_size. 
+1800CDA80	string	OODLE ERROR : Kraken_Decoder_Headerless: !lzEnable literal stream decode failed. 
+1800CDAE0	string	OODLE ERROR : Kraken_Decode_Headerless: !lz internal error - chunk_comp_len > comp_size. 
+1800CDB40	string	OODLE ERROR : Kraken_Decode_Headerless: !lz WARNING - given comp_size=%lld but literal stream only consumed %lld bytes. 
+1800CDBC0	string	OODLE ERROR : Kraken_Decode_Headerless: !lz error - specified decomp_size was %lld but literal stream len was %lld. 
+1800CDC40	string	OODLE ERROR : Kraken_Decode_Headerless: lz internal error - scratch?!? 
+1800CDC90	string	OODLE ERROR : Kraken_Decode_Headerless: phase1 (FE) decode failed! 
+1800CDCE0	string	OODLE ERROR : Kraken_Decode_Headerless: phase2 (BE) decode failed! 
+1800CDD28	string	kraken_chunk_optimal
+1800CDD40	string	newsize <= m_capacity
+1800CDD60	string	oo2::vector_storage_a<struct oo2::newlz_encoder_parse>::needmakefit
+1800CDDA8	string	v:\\devel\\projects\\oodle2\\core\\templates/rrvector_a.h
+1800CDDE0	string	fastctmf_preload
+1800CDDF8	string	oo2::FastCTMF<unsigned int>::set_base_and_preload
+1800CDE30	string	oo2::FastCTMF<unsigned short>::set_base_and_preload
+1800CDE68	string	oo2::CTMF<unsigned int,1,0,4>::set_base_and_preload
+1800CDEA0	string	oo2::CTMF<unsigned int,2,0,4>::set_base_and_preload
+1800CDED8	string	oo2::CTMF<unsigned int,2,8,4>::set_base_and_preload
+1800CDF10	string	oo2::vector_storage<int>::makefit1
+1800CE18F	string	@v:\\devel\\projects\\oodle2\\core\\newlzhc.cpp
+1800CE200	string	OODLE ERROR : corruption : (match_zone_end - to_ptr) >= (lrl) 
+1800CE240	string	v:\\devel\\projects\\oodle2\\core\\newlzhc_decode_parse_inner.inl
+1800CE280	string	OODLE ERROR : corruption : (UINTa)neg_offset >= (UINTa) (window_base - to_ptr) 
+1800CE2D0	string	OODLE ERROR : corruption : excesses_end_ptr > excesses_ptr 
+1800CE310	string	OODLE ERROR : corruption : (UINTa)(match_end - to_ptr) >= ml 
+1800CE350	string	OODLE ERROR : corruption : (match_zone_end - to_ptr) >= lrl 
+1800CE390	string	OODLE ERROR : corruption : to_ptr == chunk_end 
+1800CE3C0	string	v:\\devel\\projects\\oodle2\\core\\newlzhc_decode_parse_outer.inl
+1800CE400	string	OODLE ERROR : corruption : offsets_ptr == offsets_end 
+1800CE438	string	OODLE ERROR : corruption : excesses_ptr == excesses_end_ptr 
+1800CE478	string	OODLE ERROR : corruption : lrl >= 0 
+1800CE4A0	string	OODLE ERROR : corruption : (match_zone_end - to_ptr) >= 0 
+1800CE4E0	string	OODLE ERROR : corruption : lrl > 0 
+1800CE508	string	newlzhc chunk type %d = %s [%d->%d] 
+1800CE530	string	OODLE ERROR : corruption : comp_ptr < chunk_comp_end 
+1800CE568	string	OODLE ERROR : corruption : num_packets_arrays == (1<<3) 
+1800CE5B0	string	OODLE ERROR : corruption : rrPtrDiff( scratch_end - scratch_ptr ) >= chunk_len 
+1800CE600	string	OODLE ERROR : newLZ_get_offsets_excesses failed 
+1800CE638	string	oo2::newLZHC_decode_chunk_phase2
+1800CE660	string	ml == 1
+1800CE668	string	oo2::optimal_update_passinfo
+1800CE690	string	oo2::vector_storage_a<struct oo2::newlzhc_encoder_parse>::needmakefit
+1800CE6D8	string	oo2::CTMF<unsigned int,0,0,4>::set_base_and_preload
+1800CE928	string	oo2::rrScopeArenaAlloc::Alloc
+1800CE948	string	OODLE ERROR : newLZF chunk needs too much scratch! 
+1800CE980	string	v:\\devel\\projects\\oodle2\\core\\newlzf.cpp
+1800CE9B0	string	OODLE ERROR : corruption : (SINTa)off24 <= max_offset 
+1800CE9E8	string	OODLE ERROR : corruption : (comp_ptr+3 <= comp_end) 
+1800CEA20	string	OODLE ERROR : corruption : comp_ptr < comp_end 
+1800CEA50	string	OODLE ERROR : corruption : ( literals_ptr <= literals_end ) 
+1800CEA90	string	v:\\devel\\projects\\oodle2\\core\\newlzf_decode_parse_outer.inl
+1800CEAD0	string	OODLE ERROR : corruption : ( off16_ptr <= off16_end ) 
+1800CEB10	string	OODLE ERROR : corruption : (lrl <= rrPtrDiff(parse_chunk_end-to_ptr)) 
+1800CEB58	string	v:\\devel\\projects\\oodle2\\core\\newlzf_escape_packet.inl
+1800CEB90	string	OODLE ERROR : corruption : (lrl <= rrPtrDiff(literals_end-literals_ptr)) 
+1800CEBE0	string	OODLE ERROR : corruption : ( ml <= rrPtrDiff(parse_chunk_end-to_ptr) ) 
+1800CEC30	string	OODLE ERROR : corruption : ( ml+8 <= rrPtrDiff(overrun_chunk_end-to_ptr) ) 
+1800CEC80	string	OODLE ERROR : corruption : (escape_offset_ptr < escape_offset_end) 
+1800CECD0	string	OODLE ERROR : corruption : ( ml+16 <= rrPtrDiff(overrun_chunk_end-to_ptr) ) 
+1800CED20	string	OODLE ERROR : corruption : (to_ptr <= parse_chunk_end) 
+1800CED58	string	OODLE ERROR : corruption : (to_ptr+8 <= overrun_chunk_end) 
+1800CED98	string	OODLE ERROR : corruption : (to_ptr+16 <= overrun_chunk_end) 
+1800CEDE0	string	OODLE ERROR : corruption : ml <= rrPtrDiff(parse_chunk_end - to_ptr) 
+1800CEE30	string	OODLE ERROR : corruption : ml+16 <= rrPtrDiff(overrun_chunk_end - to_ptr) 
+1800CEE80	string	OODLE ERROR : corruption : (literals_ptr+lrl <= literals_end) 
+1800CEEC0	string	OODLE ERROR : corruption : mp >= window_base 
+1800CEEF0	string	newlzf chunk type %d = %s [%d->%d] 
+1800CEF18	string	OODLE ERROR : corruption : comp_ptr+10 <= comp_end 
+1800CEF50	string	OODLE ERROR : corruption : comp_ptr+2 <= comp_end 
+1800CEF88	string	OODLE ERROR : corruption : off16s_hi_count == off16s_lo_count 
+1800CEFD0	string	OODLE ERROR : corruption : scratch_ptr+2*num_off16s <= scratch_end 
+1800CF018	string	OODLE ERROR : corruption : comp_ptr+2*num_off16s <= comp_end 
+1800CF058	string	OODLE ERROR : corruption : comp_ptr+3 <= comp_end 
+1800CF090	string	OODLE ERROR : corruption : (scratch_ptr + scratch_bytes_needed) <= scratch_end 
+1800CF0E0	string	OODLE ERROR : corruption : comp_ptr == comp_end 
+1800CF120	string	OODLE ERROR : corruption : arrays->off16_ptr == arrays->off16_end 
+1800CF170	string	OODLE ERROR : corruption : arrays->literals_ptr == arrays->literals_end 
+1800CF1C0	string	OODLE ERROR : corruption : arrays->excesses_ptr == comp_end 
+1800CF200	string	newlzf_chunk_optimal
+1800CF220	string	oo2::vector_storage_a<struct oo2::newlzf_encoder_parse>::needmakefit
+1800CF268	string	oo2::CTMF<unsigned short,0,0,4>::set_base_and_preload
+1800CF2A0	string	oo2::CTMF<unsigned short,1,0,4>::set_base_and_preload
+1800CF2D8	string	oo2::CTMF2<unsigned short,4,0,4>::set_base_and_preload
+1800CF310	string	oo2::CTMF2<unsigned int,4,8,8>::set_base_and_preload
+1800CF490	string	OODLE ERROR : corruption : ((SINTa)off24 <= max_offset) 
+1800CF4D0	string	v:\\devel\\projects\\oodle2\\core\\newlzf_sse4.cpp
+1800CF6A8	string	v:\\devel\\projects\\oodle2\\core\\newlz_arrays.cpp
+1800CF6D8	string	OODLE ERROR : corruption : from_ptr+4 <= from_end 
+1800CF710	string	OODLE ERROR : corruption : from_ptr+5 <= from_end 
+1800D07D0	string	OODLE ERROR : corruption : (comp_end-comp_start) >= comp_len1 + 2 
+1800D0818	string	v:\\devel\\projects\\oodle2\\core\\newlz_arrays_huff.cpp
+1800D0928	string	OODLE ERROR : corruption : in1 >= in0 
+1800D0950	string	v:\\devel\\projects\\oodle2\\core\\newlz_arrays_tans.cpp
+1800D0988	string	OODLE ERROR : corruption : final_nbytes == 0 
+1800D09B8	string	OODLE ERROR : corruption : in_left >= 0 
+1800D09F0	string	OODLE ERROR : corruption : rrPtrDiff(in1 - in0) == (SINTa)final_nbytes 
+1800D0A38	string	OODLE ERROR : corruption : tans_states_or <= 255 
+1800D0A70	string	OODLE ERROR : corruption : comp_len >= 8 
+1800D0AA0	string	OODLE ERROR : corruption : flag == 0 
+1800D0AC8	string	OODLE ERROR : corruption : tans_compLen > 0 
+1800D1268	string	 identity
+1800D1278	string	multiarray%s %d->%d : { 
+1800D12A0	string	OODLE ERROR : corruption : rrPtrDiff(comp_end - comp_ptr) >= 3 
+1800D12E0	string	v:\\devel\\projects\\oodle2\\core\\newlz_multiarrays.cpp
+1800D1318	string	OODLE ERROR : corruption : interval_lenlog2 > 16 
+1800D1350	string	OODLE ERROR : corruption : rrPtrDiff(comp_end - comp_ptr) >= varbits_complen 
+1800D13A0	string	OODLE ERROR : corruption : b >= f 
+1800D13C8	string	OODLE ERROR : corruption : b >= f-16 
+1800D13F0	string	OODLE ERROR : corruption : b >= safe_space+(8) 
+1800D1420	string	OODLE ERROR : corruption : f <= safe_space + sizeof(safe_space) -(8) 
+1800D1470	string	OODLE ERROR : corruption : interval_indexes[num_indexes-1] == 0 
+1800D14B8	string	OODLE ERROR : corruption : indi < num_indexes 
+1800D14F0	string	OODLE ERROR : corruption : interval source > num_entropy_arrays 
+1800D1538	string	OODLE ERROR : corruption : leni < num_lens 
+1800D1568	string	OODLE ERROR : corruption : interval cur_len too large 
+1800D15A0	string	OODLE ERROR : corruption : indi == num_indexes 
+1800D15D0	string	OODLE ERROR : corruption : leni == num_lens 
+1800D1600	string	OODLE ERROR : corruption : entropy_array_lens[i] == 0 
+1800D1638	string	OODLE ERROR : Too many indexes for decoder scratch! 
+1800D1670	string	OODLE ERROR : not enough comp space
+1800D1698	string	oo2::vector_storage<struct oo2::entropyset>::makefit1
+1800D16D0	string	oo2::vector_storage<struct oo2::entropyset_codelens_U16_256>::makefit1
+1800D1718	string	oo2::vector_storage<unsigned __int64>::makefit1
+1800D1748	string	oo2::vector_storage<unsigned char>::makefit1
+1800D1778	string	oo2::vector_storage<struct oo2::indexed_interval>::makefit1
+1800D17B8	string	oo2::vector_storage<unsigned short>::makefit1
+1800D17F0	string	oo2::vector_storage<class oo2::vector<struct oo2::indexed_interval> >::makefit1
+1800D18A0	string	OODLE ERROR : max_delta_bits == 0 
+1800D18C8	string	v:\\devel\\projects\\oodle2\\core\\newlz_tans.cpp
+1800D18F8	string	OODLE ERROR : max_delta_bits > L_bits 
+1800D1920	string	OODLE ERROR : corruption : ! seen[sym] 
+1800D1948	string	OODLE ERROR : corruption : cur > 0 
+1800D1970	string	OODLE ERROR : corruption : sum < L 
+1800D1998	string	OODLE ERROR : corruption : ! seen[mps] 
+1800D19C0	string	OODLE ERROR : last too small 
+1800D19E0	string	OODLE ERROR : corruption : nextra <= 15 
+1800D1A10	string	OODLE ERROR : corruption : count_sum == L 
+1800D1B08	string	newlz_compress_vts
+1800D1B20	string	vtable->fp_reset_matcher != NULL
+1800D1B48	string	oo2::newlz_compress_vtable_sub
+1800D1B68	string	v:\\devel\\projects\\oodle2\\core\\newlz_vtable.cpp
+1800D1B98	string	after_blockHeaderPtr + packedQHLen == compPtr
+1800D1BC8	string	wholeRawLen > 0 && dictionary_inset >= 0
+1800D1BF8	string	oo2::newlz_compress_vtable
+1800D1C18	string	FindAllMatches
+1800D25E8	string	OODLE ERROR : corruption : vb1_init <= vb2_init 
+1800D2620	string	v:\\devel\\projects\\oodle2\\core\\newlz_offsets.cpp
+1800D2650	string	OODLE ERROR : corruption : excess_stream_bytes > comp_bytes 
+1800D2690	string	OODLE ERROR : corruption : b >= safe_space+(32) 
+1800D26D0	string	OODLE ERROR : corruption : f <= safe_space + sizeof(safe_space) -(32) 
+1800D2718	string	OODLE ERROR : corruption : ptr_delta == 0 
+1800D2748	string	OODLE ERROR : corruption : invalid excess stream 
+1800D2780	string	OODLE ERROR : corruption : excess_u32_count > excesses_count 
+1800D27C0	string	OODLE ERROR : corruption : excesses_u32_ptr <= excesses_u32_end 
+1800D2810	string	OODLE ERROR : corruption : excesses_u32_ptr < excesses_u32_end 
+1800D2850	string	OODLE ERROR : corruption : excesses_u32_ptr == excesses_u32_end 
+1800D2898	string	OODLE ERROR : offsets_alt_comp_len1 failed!
+1800D28C8	string	OODLE ERROR : offsets_alt_comp_len2 failed!
+1800D3018	string	_kmgt
+1800DB1F0	string	oo2::LRM_Fill
+1800DB200	string	bufSize >= hash_length
+1800DB218	string	v:\\devel\\projects\\oodle2\\core\\longrangematcher.cpp
+1800DB250	string	hash_length >= LRM_MIN_MATCH_LEN
+1800DB278	string	bufSize <= (1<<30)
+1800DB290	string	oo2::LRM_FillMerge
+1800DB2A8	string	oo2::LRM_FillCascade
+1800DB2C0	string	! casc->lrms[0].empty()
+1800DB2D8	string	oo2::LRM_CascadeGetSet
+1800DB2F0	string	lrmfirst != NULL
+1800DB308	string	oo2::LRMScanner_Init
+1800DB320	string	curPtr >= lrmset_end
+1800DB338	string	oo2::LRMSet_CheckWholeMatchQuantum
+1800DB360	string	oo2::vector_storage<struct oo2::LRM *>::makefit1
+1800DB398	string	oo2::vector_storage<struct oo2::LRMEntry>::makefit1
+1800DB478	string	m_ptr == NULL
+1800DB488	string	oo2::rrScopedMalloc::Alloc
+1800DB4A8	string	v:\\devel\\projects\\oodle2\\core\\templates/rrnew.h
+1800DB4D8	string	m_tablePos != NULL
+1800DB4F0	string	oo2::OodleLZA_CompressFast_Context::OodleLZA_CompressFast_Context
+1800DB538	string	v:\\devel\\projects\\oodle2\\core\\lzacompressfast.h
+1800DB568	string	slidingWindowBits >= OODLELZ_SLIDING_WINDOW_MIN_BITS
+1800DB5A0	string	tiny file, not compressing. 
+1800DB5C0	string	v:\\devel\\projects\\oodle2\\core\\lza.cpp
+1800DB5F0	string	WARNING : Ignoring request to set maxLocalDictionarySize less than 65536 
+1800DB640	string	WARNING : Ignoring request to set maxLocalDictionarySize more than OODLELZ_MAX_OFFSET 
+1800DB698	string	oo2::LZA_CompressNormal_New_Preload
+1800DB6C0	string	v:\\devel\\projects\\oodle2\\core\\lzacompressfast.inl
+1800DB6F8	string	ptr == ptrEnd
+1800DB708	string	oo2::LZA_CompressFast_Preload
+1800DB728	string	oo2::LZA_CompressVeryFast_Preload
+1800DB750	string	Fast Chunk expanded (%d -> %d) ; will use MemCpy 
+1800DB788	string	%-20s : 
+1800DB798	string	window != NULL
+1800DB7A8	string	oo2::OodleLZA_CompressFast_ResetContext
+1800DB7D0	string	fh->m_windowAlloc == NULL
+1800DB7F0	string	rrIsPow2(slidingWindowSize)
+1800DB810	string	bad level_fast_or_veryfast
+1800DB830	string	oo2::OodleLZA_CompressFast_WithContext
+1800DB860	string	fh->m_posThisReset == 0 || rawBuf == (fh->m_zeroPosPtr + fh->m_posThisReset)
+1800DB8B0	string	! seekChunkReset
+1800DB8C8	string	fh->m_posThisReset == pOptions->seekChunkLen
+1800DB928	string	OODLE ERROR : LZ corruption : decPtr != decPtrEnd  
+1800DB960	string	v:\\devel\\projects\\oodle2\\core\\lzadecompresssub.inl
+1800DBA88	string	v:\\devel\\projects\\oodle2\\core\\lzb.cpp
+1800DBAB0	string	cur_lrl > 0
+1800DBAC0	string	oo2::OodleLZB_CompressFast_Context::OodleLZB_CompressFast_Context
+1800DBB08	string	LZB Overlap Preload
+1800DBB20	string	ptr == rawBufStart
+1800DBB38	string	v:\\devel\\projects\\oodle2\\core\\lzb_fast_generic.inl
+1800DBB70	string	oo2::Encode_LZB_OneChunk_Fast_Slide_Sub
+1800DBB98	string	oo2::Encode_LZB_OneChunk_Fast_NoSlide_Preload
+1800DBBC8	string	v:\\devel\\projects\\oodle2\\core\\lzb_fast.inl
+1800DBBF8	string	oo2::Encode_LZB_OneChunk_Fast_NoSlide_Sub
+1800DBC28	string	oo2::Encode_LZB_OneChunk_VeryFast_Slide_Sub
+1800DBC58	string	oo2::Encode_LZB_OneChunk_VeryFast_NoSlide_Preload
+1800DBC90	string	v:\\devel\\projects\\oodle2\\core\\lzb_vfast.inl
+1800DBCC0	string	oo2::Encode_LZB_OneChunk_VeryFast_NoSlide_Sub
+1800DBCF0	string	oo2::Encode_LZB_OneChunk_Normal_New_Preload
+1800DBD20	string	v:\\devel\\projects\\oodle2\\core\\lzb_fast_normal.inl
+1800DBD58	string	oo2::Encode_LZB_OneChunk_Normal_New_Sub
+1800DBD80	string	oo2::OodleLZB_CompressFast_ResetContext
+1800DBDA8	string	oo2::OodleLZB_CompressFast_WithContext
+1800DBDD0	string	OODLE ERROR : LZ corruption : LZB comp over-read 
+1800DBE08	string	OODLE ERROR : LZ corruption : LZB comp safe twice 
+1800DBE40	string	v:\\devel\\projects\\oodle2\\core\\lzb_decode_inner.inl
+1800DBE78	string	OODLE ERROR : LZ corruption : LZB offset out of bounds 
+1800DBEB0	string	v:\\devel\\projects\\oodle2\\core\\lzb_decode_inner2.inl
+1800DBEE8	string	OODLE ERROR : LZ corruption : LZB match past end 
+1800DBF20	string	OODLE ERROR : LZ corruption : LZB decomp past end 
+1800DBF58	string	OODLE ERROR : LZ corruption : LZB raw went too far 
+1800DBF90	string	OODLE ERROR : LZ corruption : LZB didn't stop at end 
+1800DBFC8	string	oo2::Encode_LZB_Chunker
+1800DC0F0	string	oo2::LZBLW_Fast_ThresholdMatchFinder::LZBLW_Fast_ThresholdMatchFinder
+1800DC138	string	v:\\devel\\projects\\oodle2\\core\\lzblw.cpp
+1800DC160	string	LZBLW Overlap Preload
+1800DC178	string	oo2::Encode_LZBLW_OneChunk_Normal_NoSlide_Preload
+1800DC1B0	string	v:\\devel\\projects\\oodle2\\core\\lzblw_fast.inl
+1800DC1E0	string	oo2::Encode_LZBLW_OneChunk_Normal_NoSlide_Sub
+1800DC210	string	windowMask == -1
+1800DC228	string	oo2::Encode_LZBLW_OneChunk_Fast_NoSlide_Preload
+1800DC258	string	oo2::Encode_LZBLW_OneChunk_Fast_NoSlide_Sub
+1800DC288	string	oo2::Encode_LZBLW_OneChunk_VeryFast_NoSlide_Preload
+1800DC2C0	string	oo2::Encode_LZBLW_OneChunk_VeryFast_NoSlide_Sub
+1800DC2F0	string	! fh->IsSlidingWindow()
+1800DC308	string	oo2::Encode_LZBLW_Chunker
+1800DC328	string	oo2::Encode_LZBLW_Normal
+1800DC348	string	oo2::Decode_LZBLW_OneChunk
+1800DC368	string	! isSlidingWindow
+1800DC380	string	oo2::LZBLW_DecodeOneQuantum
+1800DC520	string	oo2::OodleLZNA_CompressFast_Context::OodleLZNA_CompressFast_Context
+1800DC568	string	v:\\devel\\projects\\oodle2\\core\\lznacompressfast.h
+1800DC5A0	string	oo2::LZNA_CompressNormal_New_Preload
+1800DC5C8	string	v:\\devel\\projects\\oodle2\\core\\lznacompressfast.inl
+1800DC600	string	oo2::LZNA_CompressFast_Preload
+1800DC620	string	oo2::LZNA_CompressVeryFast_Preload
+1800DC648	string	v:\\devel\\projects\\oodle2\\core\\lznacompressvfast.inl
+1800DC680	string	v:\\devel\\projects\\oodle2\\core\\lzna.cpp
+1800DC6A8	string	lrmend <= rawBufStart
+1800DC6C0	string	oo2::LZNA_CompressFast_Caller
+1800DC6E0	string	invalid selection! 
+1800DC6F8	string	oo2::OodleLZNA_CompressFast_ResetContext
+1800DC728	string	oo2::OodleLZNA_CompressFast_WithContext
+1800DC750	string	oo2::vector_storage<struct oo2::rrRANS64DualOp>::makefit1
+1800DC870	string	v:\\devel\\projects\\oodle2\\core\\lznadecompress.inl
+1800DCA90	string	oo2::LZNib_Fast_ThresholdMatchFinder::LZNib_Fast_ThresholdMatchFinder
+1800DCAD8	string	v:\\devel\\projects\\oodle2\\core\\lznib.cpp
+1800DCB00	string	LZNib Overlap Preload
+1800DCB18	string	oo2::Encode_LZNib_OneChunk_Normal_Preload
+1800DCB48	string	v:\\devel\\projects\\oodle2\\core\\lznib_fast.inl
+1800DCB78	string	oo2::Encode_LZNib_OneChunk_Normal_Sub
+1800DCBA0	string	rp <= rpEnd
+1800DCBB0	string	oo2::Encode_LZNib_OneChunk_Fast_Slide_Sub
+1800DCBE0	string	oo2::Encode_LZNib_OneChunk_Fast_NoSlide_Preload
+1800DCC10	string	oo2::Encode_LZNib_OneChunk_Fast_NoSlide_Sub
+1800DCC40	string	oo2::Encode_LZNib_OneChunk_VeryFast_Slide_Sub
+1800DCC70	string	oo2::Encode_LZNib_OneChunk_VeryFast_NoSlide_Preload
+1800DCCA8	string	v:\\devel\\projects\\oodle2\\core\\lznib_vfast.inl
+1800DCCD8	string	oo2::Encode_LZNib_OneChunk_VeryFast_NoSlide_Sub
+1800DCD08	string	oo2::OodleLZNib_CompressFast_ResetContext
+1800DCD38	string	oo2::OodleLZNib_CompressFast_WithContext
+1800DCD68	string	lrmend <= curRawPtr
+1800DCD80	string	oo2::LZNib_Compress
+1800DCD98	string	No SW GetDev
+1800DCDA8	string	oo2::LZNib_DecodeOneQuantum
+1800DCDC8	string	oo2::Encode_LZNib_Chunker
+1800DCE50	string	oo2::vector_storage<struct oo2::lazy_merge_candidate>::makefit1
+1800DCFA0	string	%s (%d) : %s 
+1800DCFB0	string	HyperFast4
+1800DCFC0	string	HyperFast3
+1800DCFD0	string	HyperFast2
+1800DCFE0	string	HyperFast1
+1800DCFF8	string	SuperFast
+1800DD008	string	VeryFast
+1800DD01C	string	Normal
+1800DD028	string	Optimal1
+1800DD038	string	Optimal2
+1800DD048	string	Optimal3
+1800DD058	string	Optimal4
+1800DD068	string	Optimal5
+1800DD078	string	Too High
+1800DD088	string	LZHLW
+1800DD090	string	LZNIB
+1800DD098	string	LZB16
+1800DD0A0	string	LZBLW
+1800DD0B4	string	Kraken
+1800DD0C0	string	Mermaid
+1800DD0C8	string	BitKnit
+1800DD0D0	string	Selkie
+1800DD0D8	string	Hydra
+1800DD0E0	string	Leviathan
+1800DD190	string	OODLE ERROR : Can't reset off block boundary : %I64d 
+1800DD1C8	string	v:\\devel\\projects\\oodle2\\core\\oodlelzcompressors.cpp
+1800DD200	string	OODLE ERROR : Can't reset out of bounds : %I64d in [ %I64d , %I64d ]  
+1800DD248	string	OODLE ERROR : LZ corruption : invalid huffmans.. 
+1800DD280	string	OODLE ERROR : LZ corruption : build huffman decode failed.. 
+1800DD2C0	string	OODLE ERROR : 1000 calls without progress! 
+1800DD2F0	string	OODLE ERROR : LZ corruption : invalid header.. 
+1800DD320	string	OODLE ERROR : Requested Fuzz Safety, saw a compressor that can't decode Safe 
+1800DD370	string	OODLE ERROR : Heterogenous compressor file with insufficient decoder memory size! 
+1800DD3C4	string	memcpy
+1800DD3CC	string	reset
+1800DD3D8	string	CHUNK header @ %I64d  , compressor %d=%s %s %s 
+1800DD408	string	OODLE ERROR : sliding window must be pow2! 
+1800DD438	string	OODLE ERROR : invalid decodeType! 
+1800DD460	string	OODLE ERROR : you didn't give me enough window! 
+1800DD498	string	OODLE ERROR : compressor not compatible with sliding window! 
+1800DD4D8	string	 decoder memcpy %d 
+1800DD4F0	string	QH : %d , %d , %08X 
+1800DD508	string	OODLE ERROR : LZ corruption : qh.compLen > qh_rawLen! 
+1800DD540	string	OODLE ERROR : LZ corruption : crc check fail. 
+1800DD570	string	OODLE ERROR : LZ corruption : memcpy invalid size! 
+1800DD5A8	string	OODLE ERROR : LZ corruption : overrun! 
+1800DD5D0	string	OODLE ERROR : corruption : matchOff > 1 
+1800DD600	string	OODLE ERROR : LZ corruption : wholematch offset too large! 
+1800DD640	string	OODLE ERROR : LZ corruption : huffman->gotNumSymbols != 1! 
+1800DD680	string	OODLE ERROR : LZ corruption : LZHLW no Huff before data 
+1800DD6C0	string	OODLE ERROR : LZ corruption : LZH no Huff before data 
+1800DD6F8	string	OODLE ERROR : LZ corruption : no LZA reset before data 
+1800DD730	string	OODLE ERROR : LZ corruption : no LZNA reset before data 
+1800DD770	string	OODLE ERROR : LZ corruption : no BitKnit reset before data 
+1800DD7B0	string	OODLE ERROR : LZ corruption : DecodeOneQ invalid decodeType! 
+1800DD7F0	string	OODLE ERROR : LZ corruption : DecodeOneQuantum fail! 
+1800DD828	string	OODLE ERROR : LZ corruption : not complen! 
+1800DD858	string	oo2::OodleLZ_Decompress
+1800DD870	string	OODLE ERROR : bad parameter : decodeTo != 0 
+1800DD8A0	string	OODLE ERROR : bad parameter : compBuf != 0 
+1800DD8D0	string	OODLE ERROR : dictionary backup distance must be a multiple of OODLELZ_BLOCK_LEN 
+1800DD930	string	threadPhase == OodleLZ_Decode_ThreadPhase1 || threadPhase == OodleLZ_Decode_ThreadPhase2
+1800DD990	string	OODLE ERROR : asked for threaded decode but !OodleLZ_Compressor_CanDecodeThreadPhased 
+1800DD9F0	string	OODLE ERROR : asked for threaded decode but decoderMemory < OodleLZ_ThreadPhased_BlockDecoderMemorySizeNeeded 
+1800DDA60	string	OODLE ERROR : decoder memory given, but too small! 
+1800DDA98	string	OODLE ERROR : LZ corruption : not enough comp buf 
+1800DDAD0	string	Decompress (%d -> %d) 
+1800DDAE8	string	OODLE ERROR : LZ corruption : DecodeSome wanted more 
+1800DDB20	string	OODLE ERROR : LZ corruption : bad decode len 
+1800DDB50	string	invalid compressor
+1800DDB68	string	oo2::OodleLZ_Compressor_to_DecodeType
+1800DDB90	string	OODLE ERROR : GetCompressedStepForRawStep : start pos not a quantum! 
+1800DDBD8	string	OODLE ERROR : corruption : compPtr != 0 
+1800DDC08	string	OODLE ERROR : corruption : lzqhlen > 0 
+1800DDC30	string	OODLE ERROR : corruption : qh.compLen >= 0 
+1800DDC60	string	OODLE ERROR : corruption : qh.compLen <= (1<<18) 
+1800DDC98	string	OODLE ERROR : corruption : unknown LZ code type
+1800DDCC8	string	OODLE ERROR : corruption : qh.compLen <= (1<<14) 
+1800DDD00	string	OODLE ERROR : corruption : compPtr <= compEnd 
+1800DDD30	string	OODLE ERROR : corruption : chunkGot == chunkLen 
+1800DDD68	string	OODLE ERROR : bad parameter : compLen > 0 
+1800DDD98	string	OODLE ERROR : bad parameter : pTable != 0 
+1800DDDC8	string	OODLE ERROR : bad parameter : seekChunkLen >= (1<<18) 
+1800DDE00	string	OODLE ERROR : bad parameter : (seekChunkLen % (1<<18) ) == 0 
+1800DDE40	string	invalid
+1800DDE48	string	OODLE ERROR : invalid compressor : %d 
+1800DDE70	string	oo2::OodleLZ_Compress
+1800DDE90	string	OODLE USAGE WARNING : Encoding with archaic compressor (%s) is deprecated and will be removed in a future version.   Use one of the modern Oodle codecs (Kraken, Mermaid, Leviathan, Selkie, Hydra).   Check OodleLZ_Compressor_IsNewLZFamily.   This message is only shown once per run. (Usage warnings can be disabled via Oodle_SetUsageWarnings.) 
+1800DDFF0	string	OODLE USAGE WARNING : Reduced profile only supports Kraken, failing compress. (Usage warnings can be disabled via Oodle_SetUsageWarnings.) 
+1800DE080	string	OODLE ERROR : not a valid compressor for circular window 
+1800DE0C0	string	OODLE ERROR : bad parameter : OodleLZ_Compressor_CanEncodeWithContext(compressor) 
+1800DE118	string	v:\\devel\\projects\\oodle2\\core\\oodlelzpub.cpp
+1800DE150	string	OODLE ERROR : bad parameter : level_fast_or_veryfast == OodleLZ_CompressionLevel_Fast || level_fast_or_veryfast == OodleLZ_CompressionLevel_VeryFast 
+1800DE1F0	string	OODLE ERROR : bad parameter : vwindow != 0 || slidingWindowBits != (0) 
+1800DE238	string	! ret->m_isSlidingWindow
+1800DE258	string	oo2::OodleLZ_CompressContext_Alloc
+1800DE280	string	oo2::OodleLZ_CompressContext_Free
+1800DE2A8	string	oo2::OodleLZ_CompressContext_Reset
+1800DE2D0	string	oo2::OodleLZ_CompressWithContext
+1800DE300	string	OODLE ERROR : bad parameter : level0to9 >= 0 && level0to9 <= 9 
+1800DE340	string	OODLE ERROR : bad parameter : pCompressor != 0 
+1800DE370	string	OODLE ERROR : bad parameter : pLevel != 0 
+1800DE3A0	string	OODLE ERROR : bad parameter : pOptions != 0 
+1800DE3D0	string	OODLE ERROR : Oodle_Core_Malloc_Failed ; %I64d bytes 
+1800DE408	string	v:\\devel\\projects\\oodle2\\core\\oodlemalloc.cpp
+1800DE438	string	false
+1800DE440	string	oo2::Oodle_Core_Malloc_Failed
+1800DE468	string	OODLE ERROR : Bad version defines
+1800DE490	string	v:\\devel\\projects\\oodle2\\core\\oodleversion.cpp
+1800DE4C0	string	Copyright (C) 1994-2018, RAD Game Tools, Inc.
+1800DE4F0	string	Oodle %s %s 
+1800DE550	string	(SINTa)location == dataSize
+1800DE570	string	oo2::PackedMatchParse_Put
+1800DE590	string	v:\\devel\\projects\\oodle2\\core\\packedmatchparse.cpp
+1800DE5C8	string	oo2::vector_storage<unsigned int>::makefit1
+1800DE740	string	%10I64d -> %10I64d (abnormal)
+1800DE760	string	v:\\devel\\projects\\oodle2\\core\\rrcompressutil.cpp
+1800DE798	string	%10s ->%10s = %2u.%03u bpb = %2u.%03u to 1 
+1800DE7C8	string	from_sum > 0
+1800DE7D8	string	oo2::normalize_counts
+1800DE7F0	string	heap_size > 0
+1800DE870	string	destCounts[maxi] > 0
+1800DE888	string	oo2::rrHuffman_ScaleCounts
+1800DE8A8	string	v:\\devel\\projects\\oodle2\\core\\rrhuffman.cpp
+1800DE8D8	string	Impossible short code limit requested! 
+1800DE900	string	oo2::rrHuffman_BuildCodeLens_Limited_PackageMerge
+1800DE938	string	dest != NULL
+1800DE948	string	oo2::rrHuffman_BuildCodeLens
+1800DE968	string	HI->maxCodeLen <= limitCodeLen
+1800DE988	string	True entropy : %6.3f , Huffman : %6.3f 
+1800DE9B0	string	OODLE ERROR : corruption : ReadUnary past end 
+1800DE9E0	string	v:\\devel\\projects\\oodle2\\core\\rrvarbitcodes.cpp
+1800DEA10	string	OODLE ERROR : LZ corruption : Invalid Min/Max CodeLen! 
+1800DEA48	string	v:\\devel\\projects\\oodle2\\core\\rrhuffmandecode.cpp
+1800DEA80	string	OODLE ERROR : LZ corruption : Code Lens not Kraft! 
+1800DEAC0	string	OODLE ERROR : LZ corruption : HI->gotNumSymbols > HI->numSymbols 
+1800DEB08	string	OODLE ERROR : LZ corruption : HI->oneChar >= HI->numSymbols 
+1800DEB48	string	OODLE ERROR : LZ corruption : log2CodeLen > 5 
+1800DEB80	string	OODLE ERROR : LZ corruption : sym >= HI->numSymbols || len > RR_HUFFMAN_MAX_CODELEN_LIMIT  
+1800DEBE0	string	OODLE ERROR : LZ corruption : sym <= HI->topSym 
+1800DEC18	string	OODLE ERROR : LZ corruption : i + RunLen > packNumSymbols  
+1800DEC60	string	OODLE ERROR : LZ corruption : curCodeLen < 1 || curCodeLen > RR_HUFFMAN_MAX_CODELEN_LIMIT )  
+1800DECC0	string	U64_overflow
+1800DEF98	string	pack code lens : %d  
+1800DEFB0	string	v:\\devel\\projects\\oodle2\\core\\rrlzh.cpp
+1800DEFD8	string	combinedHuff: 
+1800DEFE8	string	HuffmanSplit : [%d,%d] [%d,%d] : cost = %f (unsplit = %f) 
+1800DF028	string	chose %d huffs, reducing to %d 
+1800DF048	string	removing huff at %d , cost = %f 
+1800DF070	string	nearly uncompressed turned into memcpy : %d -> %d 
+1800DF0A8	string	WriteLZ expanded (%d -> %d) ; will use MemCpy 
+1800DF0D8	string	WriteLZ : %9d -> %9d  (%d huffs, %d bytes) 
+1800DF108	string	WriteLZ : %9d -> %9d  (prev huff) 
+1800DF130	string	numLiterals : %6d = %5.2f%% 
+1800DF150	string	numMatches  : %6d , avg = %5.2f 
+1800DF180	string	offset bottom bits : 0: %5.2f%% 1: %5.2f%% 2:%5.2f%% 3:%5.2f%% 
+1800DF1C0	string	v:\\devel\\projects\\oodle2\\core\\rrlzhcompressfast.inl
+1800DF1F8	string	OODLE ERROR : bad context!
+1800DF218	string	Compress (%d -> %d) 
+1800DF2A8	string	OODLE ERROR : invalid V3 decodetype 
+1800DF2D0	string	v:\\devel\\projects\\oodle2\\core\\rrlzh_lzhlw_shared.cpp
+1800DF308	string	OODLE ERROR : invalid QH ; unused special value 
+1800E14C8	string	OODLE ERROR : LZ corruption : bad long len, overrun 
+1800E1500	string	v:\\devel\\projects\\oodle2\\core\\rrlzhdecompresssub.inl
+1800E1770	string	v:\\devel\\projects\\oodle2\\core\\rrlzhlw.cpp
+1800E17A0	string	QH : %d -> %d , %08X 
+1800E17B8	string	WriLZLW : %9d -> %9d  (%d huffs, %d bytes) 
+1800E17E8	string	v:\\devel\\projects\\oodle2\\core\\rrlzhlwcompressfast.inl
+1800E1820	string	oo2::rrLZHLW_CompressFast
+1800E1840	string	oo2::rrLZHLW_CompressNormal_New
+1800E1860	string	oo2::rrLZHLW_CompressVeryFast
+1800E3930	string	v:\\devel\\projects\\oodle2\\core\\rrlzhlwdecompresssub.inl
+1800E3968	string	x > 0
+1800E3970	string	nb >= 0 && nb <= 8
+1800E3988	string	oo2::rrRANS64DualEncodeFlush
+1800E39A8	string	v:\\devel\\projects\\oodle2\\core\\rrrans64dual.cpp
+1800E39D8	string	oo2::rrRANS64DualDecodeInit
+1800E3D98	string	size <= SuffixTrie1_MaxSize
+1800E3DB8	string	oo2::SuffixTrie1::FindAllMatches
+1800E3DE0	string	v:\\devel\\projects\\oodle2\\core\\suffixtrie.inl
+1800E3E10	string	sizeA > 0 && sizeA < RR_S32_MAX
+1800E3E30	string	oo2::SuffixTrie_FindAllMatches
+1800E3E50	string	v:\\devel\\projects\\oodle2\\core\\suffixtrie.cpp
+1800E3E80	string	oo2::vector_storage<struct oo2::UnpackedMatchPair>::makefit1
+1800E3EC0	string	oo2::vector_storage<struct oo2::SuffixTrie1::Suffix1Node *>::makefit1
+1800E3F10	string	oo2::vector_storage<struct oo2::SuffixTrie2::Suffix2Node *>::makefit1
+1800E40C0	string	v:\\devel\\projects\\oodle2\\core\\lznacompressoptimal.cpp
+1800E40F8	string	oo2::LZNA_CompressOptimal_Sub
+1800E4118	string	Parse
+1800E4120	string	Optimal : chunkStartPos = %I64d|%I64d 
+1800E4150	string	casc == NULL || LRM_GetCascadeChunkSize(casc) == (maxLocalDictionarySize/2)
+1800E41A0	string	oo2::LZNA_CompressOptimal
+1800E41C0	string	oo2::LZNA_CompressOptimalVeryFast_Preload
+1800E41F0	string	oo2::LZNA_CompressOptimal_VeryFast
+1800E4218	string	oo2::vector_storage<char>::makefit1
+1800E4240	string	oo2::vector_storage<struct oo2::MatchParseRecord>::makefit1
+1800E4280	string	oo2::vector_storage<struct oo2::LZNAParseRecord>::makefit1
+1800E4450	string	v:\\devel\\projects\\oodle2\\core\\rrlzhlwcompressoptimal.cpp
+1800E4490	string	oo2::rrLZHLW_CompressOptimal_Sub
+1800E44B8	string	Optimal : chunkStartPos = %9d|%9d 
+1800E44E0	string	GreedyMatchParse: 
+1800E44F8	string	oo2::rrLZHLW_CompressOptimal
+1800E4518	string	forward_link == 1
+1800E4530	string	oo2::LZHLW_CompressOptimal3_Quantum
+1800E4558	string	cur_offset == 0
+1800E4568	string	numRetries > 0
+1800E4578	string	oo2::rrLZHLW_CompressOptimal_Chunk_MultiParse
+1800E45A8	string	Optimal %d  Parse: 
+1800E45C0	string	oo2::vector_storage<struct oo2::LZHLWCode>::makefit1
+1800E45F8	string	oo2::vector_storage<struct oo2::LZHLWMParseRecord>::makefit1
+1800E4718	string	e+000
+1800E4748	string	bad exception
+1800E4768	unicode	mscoree.dll
+1800E4780	string	CorExitProcess
+1800E47B0	unicode	ja-JP
+1800E47C0	unicode	zh-CN
+1800E47D0	unicode	ko-KR
+1800E47E0	unicode	zh-TW
+1800E4808	string	Sunday
+1800E4810	string	Monday
+1800E4818	string	Tuesday
+1800E4820	string	Wednesday
+1800E4830	string	Thursday
+1800E483C	string	Friday
+1800E4848	string	Saturday
+1800E4888	string	January
+1800E4890	string	February
+1800E489C	string	March
+1800E48A4	string	April
+1800E48BC	string	August
+1800E48C8	string	September
+1800E48D8	string	October
+1800E48E0	string	November
+1800E48F0	string	December
+1800E4908	string	MM/dd/yy
+1800E4918	string	dddd, MMMM dd, yyyy
+1800E4930	string	HH:mm:ss
+1800E4978	unicode	Sunday
+1800E4988	unicode	Monday
+1800E4998	unicode	Tuesday
+1800E49A8	unicode	Wednesday
+1800E49C0	unicode	Thursday
+1800E49D8	unicode	Friday
+1800E49E8	unicode	Saturday
+1800E4A60	unicode	January
+1800E4A70	unicode	February
+1800E4A88	unicode	March
+1800E4A98	unicode	April
+1800E4AA8	unicode	June
+1800E4AB8	unicode	July
+1800E4AC8	unicode	August
+1800E4AD8	unicode	September
+1800E4AF0	unicode	October
+1800E4B00	unicode	November
+1800E4B18	unicode	December
+1800E4B40	unicode	MM/dd/yy
+1800E4B58	unicode	dddd, MMMM dd, yyyy
+1800E4B80	unicode	HH:mm:ss
+1800E4B98	unicode	en-US
+1800E4D00	unicode	kernel32.dll
+1800E4D20	string	FlsAlloc
+1800E4D30	string	FlsFree
+1800E4D38	string	FlsGetValue
+1800E4D48	string	FlsSetValue
+1800E4D58	string	InitializeCriticalSectionEx
+1800E4D78	string	CreateEventExW
+1800E4D88	string	CreateSemaphoreExW
+1800E4DA0	string	SetThreadStackGuarantee
+1800E4DB8	string	CreateThreadpoolTimer
+1800E4DD0	string	SetThreadpoolTimer
+1800E4DE8	string	WaitForThreadpoolTimerCallbacks
+1800E4E08	string	CloseThreadpoolTimer
+1800E4E20	string	CreateThreadpoolWait
+1800E4E38	string	SetThreadpoolWait
+1800E4E50	string	CloseThreadpoolWait
+1800E4E68	string	FlushProcessWriteBuffers
+1800E4E88	string	FreeLibraryWhenCallbackReturns
+1800E4EA8	string	GetCurrentProcessorNumber
+1800E4EC8	string	GetLogicalProcessorInformation
+1800E4EE8	string	CreateSymbolicLinkW
+1800E4F00	string	SetDefaultDllDirectories
+1800E4F20	string	EnumSystemLocalesEx
+1800E4F38	string	CompareStringEx
+1800E4F48	string	GetDateFormatEx
+1800E4F58	string	GetLocaleInfoEx
+1800E4F68	string	GetTimeFormatEx
+1800E4F78	string	GetUserDefaultLocaleName
+1800E4F98	string	IsValidLocaleName
+1800E4FB0	string	LCMapStringEx
+1800E4FC0	string	GetCurrentPackageId
+1800E4FD8	string	GetTickCount64
+1800E4FE8	string	GetFileInformationByHandleExW
+1800E5008	string	SetFileInformationByHandleW
+1800E5050	string	Unknown exception
+1800E5220	unicode	R6002  - floating point support not loaded  
+1800E5280	unicode	R6008  - not enough space for arguments  
+1800E52E0	unicode	R6009  - not enough space for environment  
+1800E5340	unicode	R6010  - abort() has been called  
+1800E5390	unicode	R6016  - not enough space for thread data  
+1800E53F0	unicode	R6017  - unexpected multithread lock error  
+1800E5450	unicode	R6018  - unexpected heap error  
+1800E54A0	unicode	R6019  - unable to open console device  
+1800E5500	unicode	R6024  - not enough space for _onexit/atexit table  
+1800E5570	unicode	R6025  - pure virtual function call  
+1800E55C0	unicode	R6026  - not enough space for stdio initialization  
+1800E5630	unicode	R6027  - not enough space for lowio initialization  
+1800E56A0	unicode	R6028  - unable to initialize heap  
+1800E56F0	unicode	R6030  - CRT not initialized  
+1800E5730	unicode	R6031  - Attempt to initialize the CRT more than once. This indicates a bug in your application.  
+1800E5800	unicode	R6032  - not enough space for locale information  
+1800E5870	unicode	R6033  - Attempt to use MSIL code from this assembly during native code initialization This indicates a bug in your application. It is most likely the result of calling an MSIL-compiled (/clr) function from a native constructor or from DllMain.  
+1800E5A60	unicode	R6034  - inconsistent onexit begin-end variables  
+1800E5AC8	unicode	DOMAIN error  
+1800E5AE8	unicode	SING error  
+1800E5B08	unicode	TLOSS error  
+1800E5B30	unicode	runtime error 
+1800E5B50	unicode	Runtime Error!  Program: 
+1800E5B88	unicode	<program name unknown>
+1800E5BD0	unicode	Microsoft Visual C++ Runtime Library
+1800E8328	unicode	de-DE
+1800E84A8	unicode	sl-SI
+1800E85B0	unicode	hi-IN
+1800E8648	unicode	bn-IN
+1800E8658	unicode	pa-IN
+1800E8678	unicode	ta-IN
+1800E8688	unicode	te-IN
+1800E8698	unicode	kn-IN
+1800E86C8	unicode	sa-IN
+1800E8778	unicode	de-CH
+1800E87F8	unicode	sr-SP-Latn
+1800E8838	unicode	se-SE
+1800E88A0	unicode	de-AT
+1800E88E0	unicode	sr-SP-Cyrl
+1800E8968	unicode	fr-CH
+1800E89B8	unicode	de-LI
+1800E89F8	unicode	bs-BA-Latn
+1800E8A60	unicode	sr-BA-Latn
+1800E8E38	unicode	bn-in
+1800E8E48	unicode	bs-ba-latn
+1800E8EA0	unicode	de-at
+1800E8EB0	unicode	de-ch
+1800E8EC0	unicode	de-de
+1800E8ED0	unicode	de-li
+1800E9180	unicode	fr-ch
+1800E91F0	unicode	hi-in
+1800E92B0	unicode	kn-in
+1800E93E0	unicode	pa-in
+1800E9470	unicode	sa-in
+1800E94A0	unicode	se-se
+1800E94C0	unicode	sl-si
+1800E9558	unicode	sr-ba-latn
+1800E9570	unicode	sr-sp-cyrl
+1800E9588	unicode	sr-sp-latn
+1800E95E0	unicode	ta-in
+1800E95F0	unicode	te-in
+1800E978C	string	floor
+1800E97E0	string	_nextafter
+1800E97EC	string	1#SNAN
+1800E97F4	string	1#IND
+1800E97FC	string	1#INF
+1800E9804	string	1#QNAN
+1800E9810	unicode	USER32.DLL
+1800E9828	string	MessageBoxW
+1800E9838	string	GetActiveWindow
+1800E9848	string	GetLastActivePopup
+1800E9860	string	GetUserObjectInformationW
+1800E9880	string	GetProcessWindowStation
+1800E9BC8	string	__based(
+1800E9BD8	string	__cdecl
+1800E9BE0	string	__pascal
+1800E9BF0	string	__stdcall
+1800E9C00	string	__thiscall
+1800E9C10	string	__fastcall
+1800E9C20	string	__vectorcall
+1800E9C30	string	__clrcall
+1800E9C3C	string	__eabi
+1800E9C48	string	__ptr64
+1800E9C50	string	__restrict
+1800E9C60	string	__unaligned
+1800E9C70	string	restrict(
+1800E9C88	string	 delete
+1800E9CB0	string	operator
+1800E9D38	string	`vftable'
+1800E9D48	string	`vbtable'
+1800E9D58	string	`vcall'
+1800E9D60	string	`typeof'
+1800E9D70	string	`local static guard'
+1800E9D88	string	`string'
+1800E9D98	string	`vbase destructor'
+1800E9DB0	string	`vector deleting destructor'
+1800E9DD0	string	`default constructor closure'
+1800E9DF0	string	`scalar deleting destructor'
+1800E9E10	string	`vector constructor iterator'
+1800E9E30	string	`vector destructor iterator'
+1800E9E50	string	`vector vbase constructor iterator'
+1800E9E78	string	`virtual displacement map'
+1800E9E98	string	`eh vector constructor iterator'
+1800E9EC0	string	`eh vector destructor iterator'
+1800E9EE0	string	`eh vector vbase constructor iterator'
+1800E9F08	string	`copy constructor closure'
+1800E9F28	string	`udt returning'
+1800E9F3C	string	`RTTI
+1800E9F48	string	`local vftable'
+1800E9F58	string	`local vftable constructor closure'
+1800E9F7C	string	 new[]
+1800E9F88	string	 delete[]
+1800E9F98	string	`omni callsig'
+1800E9FA8	string	`placement delete closure'
+1800E9FC8	string	`placement delete[] closure'
+1800E9FE8	string	`managed vector constructor iterator'
+1800EA010	string	`managed vector destructor iterator'
+1800EA038	string	`eh vector copy constructor iterator'
+1800EA060	string	`eh vector vbase copy constructor iterator'
+1800EA090	string	`dynamic initializer for '
+1800EA0B0	string	`dynamic atexit destructor for '
+1800EA0D8	string	`vector copy constructor iterator'
+1800EA100	string	`vector vbase copy constructor iterator'
+1800EA130	string	`managed vector copy constructor iterator'
+1800EA160	string	`local static thread guard'
+1800EA180	string	 Type Descriptor'
+1800EA198	string	 Base Class Descriptor at (
+1800EA1B8	string	 Base Class Array'
+1800EA1D0	string	 Class Hierarchy Descriptor'
+1800EA1F0	string	 Complete Object Locator'
+1800EA210	unicode	CONOUT$
+1800F29F4	TerminatedCString	oo2core_7_win64.dll
+1800F2A08	TerminatedCString	OodleCore_Plugin_DisplayAssertion_Default
+1800F2A32	TerminatedCString	OodleCore_Plugin_Free_Default
+1800F2A50	TerminatedCString	OodleCore_Plugin_MallocAligned_Default
+1800F2A77	TerminatedCString	OodleCore_Plugin_Printf_Default
+1800F2A97	TerminatedCString	OodleCore_Plugin_Printf_Verbose
+1800F2AB7	TerminatedCString	OodleCore_Plugins_SetAllocators
+1800F2AD7	TerminatedCString	OodleCore_Plugins_SetAssertion
+1800F2AF6	TerminatedCString	OodleCore_Plugins_SetPrintf
+1800F2B12	TerminatedCString	OodleKraken_Decode_Headerless
+1800F2B30	TerminatedCString	OodleLZDecoder_Create
+1800F2B46	TerminatedCString	OodleLZDecoder_DecodeSome
+1800F2B60	TerminatedCString	OodleLZDecoder_Destroy
+1800F2B77	TerminatedCString	OodleLZDecoder_MakeValidCircularWindowSize
+1800F2BA2	TerminatedCString	OodleLZDecoder_MemorySizeNeeded
+1800F2BC2	TerminatedCString	OodleLZDecoder_Reset
+1800F2BD7	TerminatedCString	OodleLZ_CheckSeekTableCRCs
+1800F2BF2	TerminatedCString	OodleLZ_Compress
+1800F2C03	TerminatedCString	OodleLZ_CompressContext_Alloc
+1800F2C21	TerminatedCString	OodleLZ_CompressContext_Free
+1800F2C3E	TerminatedCString	OodleLZ_CompressContext_Reset
+1800F2C5C	TerminatedCString	OodleLZ_CompressOptions_GetDefault
+1800F2C7F	TerminatedCString	OodleLZ_CompressOptions_Validate
+1800F2CA0	TerminatedCString	OodleLZ_CompressWithContext
+1800F2CBC	TerminatedCString	OodleLZ_CompressionLevel_GetName
+1800F2CDD	TerminatedCString	OodleLZ_Compressor_GetName
+1800F2CF8	TerminatedCString	OodleLZ_CreateSeekTable
+1800F2D10	TerminatedCString	OodleLZ_Decompress
+1800F2D23	TerminatedCString	OodleLZ_FillSeekTable
+1800F2D39	TerminatedCString	OodleLZ_FindSeekEntry
+1800F2D4F	TerminatedCString	OodleLZ_FreeSeekTable
+1800F2D65	TerminatedCString	OodleLZ_GetChunkCompressor
+1800F2D80	TerminatedCString	OodleLZ_GetCompressedBufferSizeNeeded
+1800F2DA6	TerminatedCString	OodleLZ_GetCompressedStepForRawStep
+1800F2DCA	TerminatedCString	OodleLZ_GetDecodeBufferSize
+1800F2DE6	TerminatedCString	OodleLZ_GetInPlaceDecodeBufferSize
+1800F2E09	TerminatedCString	OodleLZ_GetNumSeekChunks
+1800F2E22	TerminatedCString	OodleLZ_GetSeekEntryPackedPos
+1800F2E40	TerminatedCString	OodleLZ_GetSeekTableMemorySizeNeeded
+1800F2E65	TerminatedCString	OodleLZ_GetZipLikeCompressionSettings
+1800F2E8B	TerminatedCString	OodleLZ_MakeSeekChunkLen
+1800F2EA4	TerminatedCString	OodleLZ_ThreadPhased_BlockDecoderMemorySizeNeeded
+1800F2ED6	TerminatedCString	Oodle_CheckVersion
+1800F2EE9	TerminatedCString	Oodle_GetConfigValues
+1800F2EFF	TerminatedCString	Oodle_LogHeader
+1800F2F0F	TerminatedCString	Oodle_SetConfigValues
+1800F2F25	TerminatedCString	Oodle_SetUsageWarnings
+1800F3182	TerminatedCString	OutputDebugStringA
+1800F3198	TerminatedCString	HeapAlloc
+1800F31A4	TerminatedCString	HeapFree
+1800F31B0	TerminatedCString	GetProcessHeap
+1800F31C0	TerminatedCString	KERNEL32.dll
+1800F31D0	TerminatedCString	RtlLookupFunctionEntry
+1800F31EA	TerminatedCString	RtlUnwindEx
+1800F31F8	TerminatedCString	EncodePointer
+1800F3208	TerminatedCString	DecodePointer
+1800F3218	TerminatedCString	GetCommandLineA
+1800F322A	TerminatedCString	GetCurrentThreadId
+1800F3240	TerminatedCString	GetLastError
+1800F3250	TerminatedCString	SetLastError
+1800F3260	TerminatedCString	RtlPcToFileHeader
+1800F3274	TerminatedCString	RaiseException
+1800F3286	TerminatedCString	IsDebuggerPresent
+1800F329A	TerminatedCString	IsProcessorFeaturePresent
+1800F32B6	TerminatedCString	ExitProcess
+1800F32C4	TerminatedCString	GetModuleHandleExW
+1800F32DA	TerminatedCString	GetProcAddress
+1800F32EC	TerminatedCString	MultiByteToWideChar
+1800F3302	TerminatedCString	WideCharToMultiByte
+1800F3318	TerminatedCString	HeapSize
+1800F3324	TerminatedCString	IsValidCodePage
+1800F3336	TerminatedCString	GetACP
+1800F3340	TerminatedCString	GetOEMCP
+1800F334C	TerminatedCString	GetCPInfo
+1800F3358	TerminatedCString	GetStdHandle
+1800F3368	TerminatedCString	GetFileType
+1800F3376	TerminatedCString	DeleteCriticalSection
+1800F338E	TerminatedCString	GetStartupInfoW
+1800F33A0	TerminatedCString	GetModuleFileNameA
+1800F33B6	TerminatedCString	QueryPerformanceCounter
+1800F33D0	TerminatedCString	GetCurrentProcessId
+1800F33E6	TerminatedCString	GetSystemTimeAsFileTime
+1800F3400	TerminatedCString	GetEnvironmentStringsW
+1800F341A	TerminatedCString	FreeEnvironmentStringsW
+1800F3434	TerminatedCString	RtlCaptureContext
+1800F3448	TerminatedCString	RtlVirtualUnwind
+1800F345C	TerminatedCString	UnhandledExceptionFilter
+1800F3478	TerminatedCString	SetUnhandledExceptionFilter
+1800F3496	TerminatedCString	InitializeCriticalSectionAndSpinCount
+1800F34BE	TerminatedCString	Sleep
+1800F34C6	TerminatedCString	GetCurrentProcess
+1800F34DA	TerminatedCString	TerminateProcess
+1800F34EE	TerminatedCString	TlsAlloc
+1800F34FA	TerminatedCString	TlsGetValue
+1800F3508	TerminatedCString	TlsSetValue
+1800F3516	TerminatedCString	TlsFree
+1800F3520	TerminatedCString	GetModuleHandleW
+1800F3534	TerminatedCString	EnterCriticalSection
+1800F354C	TerminatedCString	LeaveCriticalSection
+1800F3564	TerminatedCString	WriteFile
+1800F3570	TerminatedCString	GetModuleFileNameW
+1800F3586	TerminatedCString	LoadLibraryExW
+1800F3598	TerminatedCString	HeapReAlloc
+1800F35A6	TerminatedCString	GetStringTypeW
+1800F35B8	TerminatedCString	LCMapStringW
+1800F35C8	TerminatedCString	OutputDebugStringW
+1800F35DE	TerminatedCString	FlushFileBuffers
+1800F35F2	TerminatedCString	GetConsoleCP
+1800F3602	TerminatedCString	GetConsoleMode
+1800F3614	TerminatedCString	SetStdHandle
+1800F3624	TerminatedCString	SetFilePointerEx
+1800F3638	TerminatedCString	WriteConsoleW
+1800F3648	TerminatedCString	CloseHandle
+1800F3656	TerminatedCString	CreateFileW
+1800F4060	string	00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899
+1800F4130	string	0123456789abcdefxp
+1800F4148	string	0123456789ABCDEFXP
+1800F4761	string	abcdefghijklmnopqrstuvwxyz
+1800F4781	string	ABCDEFGHIJKLMNOPQRSTUVWXYZ
+1800F497A	string	abcdefghijklmnopqrstuvwxyz
+1800F499A	string	ABCDEFGHIJKLMNOPQRSTUVWXYZ
+1800F5D58	char[24]	.?AVbad_exception@std@@
+1800F5D80	char[24]	.?AVexception@std@@
+1800F5DA8	char[16]	.?AVtype_info@@
+FF000002D0	uchar[24]	
+FF000002EE	uchar[2]	
+FF00001268	wchar16[261]	
