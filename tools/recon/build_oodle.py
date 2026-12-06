@@ -11,7 +11,7 @@ Every function in src/oodle/ is preceded by a tag naming the original it reconst
 The DLL is built with clang for the MSVC x64 ABI and linked with lld-link at 0x190000000 (clear of the original DLL
 at 0x180000000). Hybrid link: whatever it calls or reads that src/oodle/ does not define resolves to the original:
 a function named FUN_<va> (or by the export name Ghidra gave it) becomes a thunk jumping to that address, a global DAT_<va> an absolute symbol at it.
-build/oodle_recon.tsv maps each reconstructed function to its original address and says whether it returns a value
+build/oodle_recon.tsv maps each reconstructed function to its original address and gives how many bytes of rax its return type defines (0 for void)
 (rax is compared only then) and how many parameters it takes (their stack slots are the callee's), for
 tests/differential/oodle/.
 A function defined here but named for a different address than its tag fails the build.
@@ -33,8 +33,19 @@ CFLAGS = ['clang', '--target=x86_64-pc-windows-msvc', '-O0', '-ffp-contract=off'
           f'-I{SRC}', '-c']
 
 
+WIDTHS = {'void': 0, 'U8': 1, 'S8': 1, 'char': 1, 'bool': 1, '_Bool': 1, 'U16': 2, 'S16': 2,
+          'U32': 4, 'S32': 4, 'int': 4}
+
+
+def return_width(definition):
+    """Bytes of rax the function's return type defines: 8 for pointers and 64-bit types."""
+    m = re.match(r'(?:static\s+)?(\w+)\s*(\*?)', definition)
+    return 8 if m.group(2) else WIDTHS.get(m.group(1), 8)
+
+
 def tagged():
-    """(symbol, va, file, 'void' or 'value', parameter count) for every reconstructed function."""
+    """(symbol, va, file, return width in bytes (0 for void), parameter count) for every reconstructed function.
+    Only the return type's own bytes of rax are defined by the x64 calling convention, so the test compares only those."""
     out = []
     for f in sorted(SRC.glob('*.c')):
         lines = f.read_text().splitlines()
@@ -45,7 +56,7 @@ def tagged():
             for k, nxt in enumerate(lines[i + 1:i + 4]):
                 d = DEF.match(nxt)
                 if d:
-                    ret = 'void' if re.match(r'(static\s+)?void\s+\w', nxt) else 'value'
+                    ret = return_width(nxt)
                     sig = ' '.join(lines[i + 1 + k:i + 1 + k + 6])
                     params = sig[sig.index('(') + 1:sig.index(')')].strip()
                     n = 0 if params in ('', 'void') else params.count(',') + 1

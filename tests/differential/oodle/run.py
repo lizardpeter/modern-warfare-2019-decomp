@@ -9,7 +9,7 @@ decompressed by the original's OodleLZ_Decompress, and on entry to each original
 reconstructs the machine state is saved (up to N times per function). Each saved state is then run twice from that
 entry, once through the original function and once through the reconstruction (its callees that are not
 reconstructed yet still run the original code, through the hybrid link), each until it returns to the saved return
-address, and the two results are compared: rax (when the function returns a value), the decoder memory, the output and input buffers, the caller's
+address, and the two results are compared: rax (its low bytes, as wide as the return type), the decoder memory, the output and input buffers, the caller's
 stack above the shadow space, and the original DLL's writable data (its globals). Any difference fails.
 """
 import argparse
@@ -59,7 +59,7 @@ class Harness:
         exports = {e.name.decode(): base + e.address for e in pe.DIRECTORY_ENTRY_EXPORT.symbols}
         for ln in (ROOT / 'build' / 'oodle_recon.tsv').read_text().splitlines():
             sym, va, _, ret, nparams = ln.split('\t')
-            self.recon[int(va, 16)] = (sym, exports[sym], ret == 'value', int(nparams))
+            self.recon[int(va, 16)] = (sym, exports[sym], int(ret), int(nparams))
         orig = pefile.PE(dll)
         ob = orig.OPTIONAL_HEADER.ImageBase
         # the original's writable sections: its globals
@@ -83,7 +83,7 @@ class Harness:
         for a, b in mem:
             self.mu.mem_write(a, b)
 
-    def run_from(self, st, target, ret, rsp, returns_value=True, nparams=4):
+    def run_from(self, st, target, ret, rsp, returns_value=8, nparams=4):
         """Run from a saved entry state at `target` until it returns; the result to compare."""
         self.restore(st)
         # return to a stop address of our own: Unicorn's `until` does not stop inside code it translated earlier
@@ -96,7 +96,8 @@ class Harness:
         if self.mu.reg_read(UC_X86_REG_RIP) != self.o.RET:
             return ('no return', hex(self.mu.reg_read(UC_X86_REG_RIP)))
         # the caller's stack from above the return address and shadow space
-        out = [self.mu.reg_read(UC_X86_REG_RAX) if returns_value else None]
+        # only the return type's bytes of rax are defined
+        out = [self.mu.reg_read(UC_X86_REG_RAX) & ((1 << 8 * returns_value) - 1) if returns_value else None]
         for a, n in self.regions(rsp, st[2]):
             if a == rsp:
                 # the return address, then the parameters' slots (home space and stack arguments): the callee's to use

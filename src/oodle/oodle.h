@@ -68,7 +68,7 @@ const char *OodleLZ_Compressor_GetName(U32 compressor);
 U64 FUN_180092f80(U64 *dec, U8 *p, U8 *end, S32 *used);
 U64 FUN_180093240(U64 *dec, U8 *p, U8 *end, S32 *used);
 S32 FUN_18002f460(U8 *dst, U8 *dst_end, U8 *comp, U32 comp_len, U8 *comp_end, S64 window, U8 *scratch, U64 scratch_size, U32 phase);
-S32 FUN_1800094f0(U8 *dst, U8 *dst_end, U8 *comp, U32 comp_len, U8 *comp_end, S64 window, U8 *scratch, U64 scratch_size, U32 phase);
+S32 FUN_1800094f0(U8 *dst, U8 *dst_end, U8 *comp, S32 comp_len, U8 *comp_end, S64 window, U8 *scratch, U64 scratch_size, U32 phase);
 S32 FUN_180016fc0(U8 *dst, U8 *dst_end, U8 *comp, U32 comp_len, U8 *comp_end, S64 window, U8 *scratch, U64 scratch_size, U32 phase);
 S32 FUN_180074ff0(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U32 *q, U8 *dec_base, S64 dec_size, U32 sliding, U8 *window_start);
 S64 FUN_18008c8b0(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U32 *q, U8 *dec_base, S64 dec_size, U32 sliding);
@@ -84,5 +84,17 @@ S32 FUN_180080b50(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U8 *dec_base, S6
 void FUN_1800917a0(U64 state);
 U64 FUN_180091660(U64 state, U8 *dst, U8 *dst_end, U8 *comp, U32 comp_len, U8 *comp_end, S64 window);
 S32 FUN_180077c60(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end);
+
+/* newlz.cpp (Kraken) */
+S64 FUN_180093c30(S32 compressor, S64 raw_len);
+U8 *FUN_180043f40(U8 *comp, U8 *comp_end, U64 *raw_len, S64 max_len);
+S64 FUN_180048e10(U8 **out, U8 *comp, U8 *comp_end, U64 *raw_len, S64 max_len, char force_copy, U8 *scratch,
+                  U8 *scratch_end);
+S64 FUN_18000a840(S32 mode, U8 *comp, U8 *comp_end, U8 *dst, S64 len, S64 window, U8 *scratch, U8 *scratch_end,
+                  U8 *parsed);
+S64 FUN_18000ad50(S32 mode, U8 *dst, S64 len, S64 window, U8 *parsed);
+S32 FUN_180002cc0(void);                                     /* assertion report: nonzero means break */
+U8 FUN_18000ae00(U8 *parsed, U8 *dst, U8 *dst_start, U8 *dst_end, U8 *window_start);
+U8 FUN_18000b500(U8 *parsed, U8 *dst, U8 *dst_start, U8 *dst_end, U8 *window_start);
 
 #endif

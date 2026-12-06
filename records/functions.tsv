@@ -15,3 +15,7 @@ oo2core_7_win64	1800A3010	compiles	src/oodle/rrlzh_lzhlw_shared.c	identical to t
 oo2core_7_win64	1800A33B0	compiles	src/oodle/rrlzh_lzhlw_shared.c	identical to the original on 30-50 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	180095A90	compiles	src/oodle/oodlelzcompressors.c	identical to the original on 30-50 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it; with the game arguments: caller-supplied decoder memory, no callback
 oo2core_7_win64	180094010	compiles	src/oodle/oodlelzdecoder.c	identical to the original on 400 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it; the game data reaches only the Kraken branches
+oo2core_7_win64	1800094F0	compiles	src/oodle/newlz.c	identical to the original on 400 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	18000AD50	compiles	src/oodle/newlz.c	identical to the original on 400 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	18000AE00	compiles	src/oodle/newlz.c	identical to the original on 400 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	18000B500	compiles	src/oodle/newlz.c	identical to the original on 400 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
