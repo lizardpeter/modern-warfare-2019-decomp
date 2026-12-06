@@ -404,3 +404,110 @@ U8 FUN_180048870(TansState *s)
     end[4] = (U8)st4;
     return 1;
 }
+
+/* Builds the decode table from the counts (FUN_180052550's layout: [0] how many symbols have count 1, [1] how many
+ * more, bytes from +8 the count-1 symbols, u32s from +0x108 count | symbol << 16). Entries are spread over four
+ * lanes (the table split in quarters) in turn; count-1 symbols take the last entries. Entry: u32 mask, u8 bits,
+ * u8 symbol, u16 next-state base. */
+static U64 tans_template(U32 mask, U32 nb, U32 sym, U32 base)
+{
+    return (U64)mask | (U64)(U8)nb << 0x20 | (U64)(U8)sym << 0x28 | (U64)(U16)base << 0x30;
+}
+
+// 1800517A0  newlz_tans.cpp
+void FUN_1800517a0(TansTable *t, S32 *counts)
+{
+    U32 L = t->size, bits = t->bits, rem, q, r, a, pos = 0;
+    S64 n1 = counts[0], i;
+    U8 *E = t->entries, *p, *ptr[4];
+    U32 *m, *mend;
+    U64 tmpl;
+    rem = L - (U32)n1;
+    q = rem >> 2;
+    r = rem & 3;
+    ptr[0] = E;
+    a = q;
+    if (r != 0) {
+        a = q + 1;
+    }
+    ptr[1] = E + (U64)a * 8;
+    a += q;
+    if (1 < r) {
+        a++;
+    }
+    ptr[2] = E + (U64)a * 8;
+    a += q;
+    if (2 < r) {
+        a++;
+    }
+    ptr[3] = E + (U64)a * 8;
+    tmpl = tans_template((U16)((1u << (bits & 0xf)) - 1), bits, 0, 0);
+    p = E + (U64)rem * 8;
+    for (i = 0; i < n1; i++) {
+        *(U64 *)p = tmpl;
+        p[5] = ((U8 *)counts)[8 + i];
+        p += 8;
+    }
+    m = (U32 *)(counts + 0x42);
+    mend = (U32 *)(counts + 0x42 + counts[1]);
+    for (; m != mend; m++) {
+        U32 cnt = *m & 0xffff, sym = *m >> 0x10;
+        if (cnt < 5) {
+            U32 msk = ((1u << cnt) - 1) << (pos & 3), k = cnt, j;
+            msk |= msk >> 4;
+            for (j = 0; j < cnt; j++) {
+                U32 lane = (U32)__builtin_ctz(msk), nb;
+                U8 *e;
+                msk &= msk - 1;
+                e = ptr[lane];
+                ptr[lane] = e + 8;
+                e[5] = (U8)sym;
+                nb = bits - (U32)(31 - __builtin_clz(k));
+                e[4] = (U8)nb;
+                *(U32 *)e = (U16)((1u << (nb & 0xf)) - 1);
+                *(U16 *)(e + 6) = (U16)((U16)k << (nb & 0xf)) & (U16)(L - 1);
+                k++;
+            }
+        }
+        else {
+            U32 hb = (U32)(31 - __builtin_clz(cnt)), nb = bits - hb, lane, left, m4, mask;
+            U64 inc = (U64)(U16)(1u << (nb & 0x1f)) << 0x30;
+            mask = (1u << (nb & 0x1f)) - 1;
+            left = (1u << ((hb + 1) & 0x1f)) - cnt;
+            tmpl = tans_template((U16)mask, nb, sym, (U16)((U16)cnt << (nb & 0xf)) & (U16)(L - 1));
+            for (lane = 0; lane < 4; lane++) {
+                p = ptr[lane];
+                m4 = (((pos - lane - 1) & 3) + cnt) >> 2;
+                if ((S32)left < (S32)m4) {
+                    U32 k;
+                    for (k = 0; (S32)k < (S32)left; k++) {
+                        *(U64 *)p = tmpl;
+                        p += 8;
+                        tmpl += inc;
+                    }
+                    nb--;
+                    m4 -= left;
+                    inc >>= 1;
+                    tmpl = tans_template((U16)(mask >> 1), nb, sym, 0);
+                    for (k = 0; (S32)k < (S32)m4; k++) {
+                        *(U64 *)p = tmpl;
+                        p += 8;
+                        tmpl += inc;
+                    }
+                    left = cnt;
+                }
+                else {
+                    U32 k;
+                    for (k = 0; (S32)k < (S32)m4; k++) {
+                        *(U64 *)p = tmpl;
+                        p += 8;
+                        tmpl += inc;
+                    }
+                    left -= m4;
+                }
+                ptr[lane] = p;
+            }
+        }
+        pos += cnt;
+    }
+}
