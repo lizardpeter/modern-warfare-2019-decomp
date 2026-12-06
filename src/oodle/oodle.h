@@ -143,7 +143,8 @@ typedef struct {
 } ByteReader;
 S64 FUN_18004a6a0(U8 *out, S64 n, ByteReader *r);
 S64 FUN_18004a380(U8 *out, S64 n, U32 mode, ByteReader *r);
-S32 FUN_18004a040(U16 *runs, S32 n, S32 extra, U8 *lens_end, U64 *rd);
+S32 FUN_18004a040(U16 *runs, S32 n, S32 extra, U8 *lens, U64 *rd);
+U8 FUN_18004ac90(U16 *out, ByteReader *r, U8 *lens, U32 pairs);
 S32 FUN_180045930(U64 *rd, U8 *syms, U32 *counts);
 S32 FUN_180045d20(U64 *rd, U8 *syms, U32 *counts);
 U8 FUN_180045780(U32 *first, U32 *next, U8 *tab, U8 *syms);

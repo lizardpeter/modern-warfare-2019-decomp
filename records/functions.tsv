@@ -36,3 +36,7 @@ oo2core_7_win64	180001000	compiles	src/oodle/newlz_arrays_huff.c	identical to th
 oo2core_7_win64	1800469B0	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	180046DA0	compiles	src/oodle/newlz_arrays_huff.c	not reached by the game's data (Huffman arrays shorter than 9 bytes); untestable until such input is found
 oo2core_7_win64	180045930	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	18004A6A0	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	18004A380	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	18004A040	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	18004AC90	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it

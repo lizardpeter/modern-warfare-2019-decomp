@@ -552,3 +552,368 @@ S32 FUN_180045930(U64 *rd, U8 *syms, U32 *next)
     }
     return (S32)n;
 }
+
+extern U32 DAT_1800d0b50[256]; /* per byte: the gaps between its set bits, as nibbles */
+extern U8 DAT_1800d0f50[256];  /* per byte: how many set bits */
+extern U8 DAT_1800f4048;       /* allows the SSSE3 run reader */
+
+/* Zero runs, unary coded: each 1 bit ends a run of 0 bits, whose length is written as one byte. Reads whole bytes
+ * through tables (8 output bytes written per input byte, then advanced by its bit count). Returns n, or -1. */
+// 18004A6A0  newlz_arrays_huff.cpp
+S64 FUN_18004a6a0(U8 *out, S64 n, ByteReader *r)
+{
+    U8 *p, *end, *oend;
+    U32 acc, e, rest = 0;
+    U8 b;
+    if (n < 1) {
+        return n;
+    }
+    p = r->p;
+    end = r->end;
+    oend = out + n;
+    if (end <= p) {
+        return -1;
+    }
+    b = (U8)(0xff >> (r->bit & 0x1f)) & *p;
+    p++;
+    acc = (U32)(-(S32)r->bit);
+    for (;;) {
+        if (b != 0) {
+            e = DAT_1800d0b50[b];
+            *(U32 *)out = (e & 0xf0f0f0f) + acc;
+            *(U32 *)(out + 4) = e >> 4 & 0xf0f0f0f;
+            out += DAT_1800d0f50[b];
+            if (oend <= out) {
+                break;
+            }
+            acc = e >> 0x1c;
+        }
+        else {
+            acc += 8;
+        }
+        if (end <= p) {
+            return -1;
+        }
+        b = *p++;
+    }
+    if (oend < out) {
+        S64 k = out - oend;
+        do {
+            b = (U8)(b & (U8)(b - 1));
+        } while (--k != 0);
+    }
+    if ((b & 1) == 0) {
+        p--;
+        rest = 8 - (U32)(b != 0 ? __builtin_ctz(b) : 0);
+    }
+    r->p = p;
+    r->bit = rest;
+    return n;
+}
+
+/* Adds 1, 2 or 3 low bits (mode) to each of n values: out = out << mode | bits, eight at a time from 8, 16 or 24
+ * bits spread one per byte. The last bytes are read from a zero-padded copy. Returns n, or -1. */
+// 18004A380  newlz_arrays_huff.cpp
+S64 FUN_18004a380(U8 *out, S64 n, U32 mode, ByteReader *r)
+{
+    S64 m = (S64)(S32)mode, total, bytes, k;
+    U8 *p, *q, *tail, *end;
+    U64 save, tmp;
+    U32 bit, w;
+    if (3 < (U32)m) {
+        return -1;
+    }
+    if (mode == 0) {
+        return n;
+    }
+    p = r->p;
+    bit = r->bit;
+    total = m * n + (S64)bit;
+    bytes = (total + 7) >> 3;
+    if (r->end - p < bytes) {
+        return -1;
+    }
+    end = out + n;
+    save = *(U64u *)end;
+    k = 4;
+    if (bytes < 4) {
+        k = bytes;
+    }
+    tmp = 0;
+    tail = p + (bytes - k);
+    q = p;
+    if (0 < k) {
+        FUN_1800bf540(&tmp, tail, (U64)k);
+    }
+    do {
+        U64 a, b, c, x;
+        if (tail <= q) {
+            q += (U8 *)&tmp - tail;
+            tail = (U8 *)&tmp + 4;
+        }
+        w = __builtin_bswap32(*(U32 *)q);
+        if (m == 3) {
+            x = ((U64)w >> ((8 - bit) & 0x3f)) & 0xffffff;
+            q += 3;
+            a = ((x << 0x14) ^ x) & 0xfff00000fffull;
+            b = ((a << 10) ^ a) & 0x3f003f003f003full;
+            c = ((b << 5) ^ b) & 0x707070707070707ull;
+            *(U64u *)out = __builtin_bswap64(c) + *(U64u *)out * 8;
+        }
+        else if (m == 2) {
+            x = (U16)((U64)w >> ((0x10 - bit) & 0x3f));
+            q += 2;
+            a = ((x << 0x18) ^ x) & 0xff000000ffull;
+            b = ((a << 0xc) ^ a) & 0xf000f000f000full;
+            c = ((b << 6) ^ b) & 0x303030303030303ull;
+            *(U64u *)out = __builtin_bswap64(c) + *(U64u *)out * 4;
+        }
+        else {
+            x = (U8)((U64)w >> ((0x18 - bit) & 0x3f));
+            q += 1;
+            a = ((x << 0x1c) ^ x) & 0xf0000000full;
+            b = ((a << 0xe) ^ a) & 0x3000300030003ull;
+            c = ((b << 7) ^ b) & 0x101010101010101ull;
+            *(U64u *)out = __builtin_bswap64(c) + *(U64u *)out * 2;
+        }
+        out += 8;
+    } while (out < end);
+    *(U64u *)end = save;
+    r->p = p + (total >> 3);
+    r->bit = (U32)total & 7;
+    return n;
+}
+
+/* The symbol runs: (start gap, count) pairs, each a value with a length from lens (counts: k + 1 bits plus
+ * 2^(k+1) - 1; gaps: k bits plus 2^k), an odd `extra` first giving the first symbol. The last run covers the
+ * symbols left. Fills runs as (first symbol, count) and returns how many, or -1. */
+// 18004A040  newlz_arrays_huff.cpp
+S32 FUN_18004a040(U16 *runs, S32 n, S32 extra, U8 *lens, U64 *rd)
+{
+    U64 v = rd[2], w, t;
+    S64 pos = (S64)rd[3], adv, cnt;
+    U8 *p = (U8 *)rd[0], *end = (U8 *)rd[1];
+    U32 pairs = (U32)extra >> 1, first = 0, total = 0, k, a;
+    U16 *q;
+    if ((extra & 1) != 0) {
+        adv = pos >> 3;
+        if (end - p < 8) {
+            w = FUN_180046da0(p, end);
+        }
+        else {
+            w = __builtin_bswap64(*(U64u *)p);
+        }
+        p += adv;
+        v |= w >> ((U8)(0x3f - (U8)pos) & 0x3f);
+        pos -= adv * 8;
+        k = *lens;
+        if (k > 7) {
+            a = 0x1ff;
+        }
+        else {
+            k++;
+            a = (U32)(v >> ((0x40 - k) & 0x3f));
+            v <<= k;
+            pos += k;
+            a = ((1u << k) - 1) + a;
+        }
+        first = (U16)a;
+        lens++;
+    }
+    if (DAT_1800f4048 != 0 && (DAT_1800f5f50 & 4) != 0) {
+        ByteReader br;
+        S64 c = 0x3f - pos;
+        br.bit = (U32)(-(S32)c) & 7;
+        br.end = end;
+        br.p = p - ((U64)(c + 7) >> 3);
+        if (FUN_18004ac90(runs + 1, &br, lens, pairs) == 0) {
+            return -1;
+        }
+        end = br.end;
+        p = br.p;
+        t = (U64)(S64)(S32)(0 < end - p ? *p : 0) << 0x38;
+        p++;
+        if (end - p < 8) {
+            w = FUN_180046da0(p, end);
+        }
+        else {
+            w = __builtin_bswap64(*(U64u *)p);
+        }
+        p += 6;
+        v = ((w >> 8) | t) << (br.bit & 0x3f);
+        pos = (S64)br.bit + 7;
+    }
+    else {
+        cnt = (S64)(S32)pairs;
+        if (0 < (S32)pairs) {
+            q = runs + 2;
+            do {
+                U32 k2;
+                adv = pos >> 3;
+                if (end - p < 8) {
+                    w = FUN_180046da0(p, end);
+                }
+                else {
+                    w = __builtin_bswap64(*(U64u *)p);
+                }
+                k = lens[0];
+                p += adv;
+                v |= w >> ((U8)(0x3f - (U8)pos) & 0x3f);
+                pos -= adv * 8;
+                if (k > 8) {
+                    a = 0x1ff;
+                }
+                else {
+                    U32 hi = (U32)((v >> 1) >> ((0x3f - k) & 0x3f));
+                    pos += k;
+                    a = (1u << (k & 0x1f)) + hi;
+                    v <<= k & 0x3f;
+                }
+                q[-1] = (U16)a;
+                k2 = lens[1];
+                if (k2 > 7) {
+                    a = 0x1ff;
+                }
+                else {
+                    k2++;
+                    a = (U32)(v >> ((0x40 - k2) & 0x3f));
+                    v <<= k2;
+                    pos += k2;
+                    a = ((1u << k2) - 1) + a;
+                }
+                q[0] = (U16)a;
+                q += 2;
+                lens += 2;
+            } while (--cnt != 0);
+        }
+    }
+    if (0 < (S32)pairs) {
+        U32 i;
+        q = runs + 2;
+        for (i = 0; i < pairs; i++) {
+            U32 gap = q[-1], len = q[0];
+            q[-2] = (U16)first;
+            total += gap;
+            first += gap + len;
+            q += 2;
+        }
+    }
+    if (0xff < first || (U32)n <= total) {
+        return -1;
+    }
+    k = (U32)n - total;
+    if (0x100 < k + first) {
+        return -1;
+    }
+    runs[(S64)(S32)pairs * 2] = (U16)first;
+    runs[(S64)(S32)pairs * 2 + 1] = (U16)k;
+    rd[2] = v;
+    rd[3] = (U64)pos;
+    rd[0] = (U64)p;
+    rd[1] = (U64)end;
+    return (S32)pairs + 1;
+}
+
+extern const __m128i DAT_1800cd3e0, DAT_1800cf640, DAT_1800d1050, DAT_1800d1060, DAT_1800d1070, DAT_1800d1080,
+    DAT_1800d1090, DAT_1800d10a0;
+
+__attribute__((target("ssse3"))) U8 FUN_18004ac90(U16 *out, ByteReader *r, U8 *lens, U32 pairs);
+
+/* The SSSE3 form of the pairs loop: eight pairs (16 values) per round, the bit positions by prefix sums and the
+ * bits by byte shuffles and 16-bit multiplies. Values with a length above 15 fail (max check), and the final bit
+ * position is wound back by the values of the padding pairs. */
+// 18004AC90  newlz_arrays_huff.cpp
+U8 FUN_18004ac90(U16 *out, ByteReader *r, U8 *lens, U32 pairs)
+{
+    U8 *p = r->p, *src;
+    U8 tmp[0x20];
+    U64 avail, safe, i = 0, byte;
+    U32 bit;
+    __m128i x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12;
+    if (r->end <= p) {
+        return 0;
+    }
+    bit = r->bit;
+    avail = (U64)(r->end - p);
+    safe = avail;
+    if (avail < 0x10f) {
+        U64 k;
+        safe = 0;
+        if (0xf < avail) {
+            safe = avail - 0x10;
+        }
+        k = avail - safe;
+        if (k != 0) {
+            FUN_1800bf540(tmp, p + safe, k);
+        }
+        *(U64u *)(tmp + k) = 0;
+        *(U64u *)(tmp + k + 8) = 0;
+    }
+    x11 = _mm_load_si128(&DAT_1800d1070);
+    x10 = x11;
+    if (pairs != 0) {
+        x12 = _mm_load_si128(&DAT_1800cf640);
+        do {
+            x2 = _mm_loadu_si128((const __m128i *)lens);
+            byte = bit >> 3;
+            src = p + byte;
+            x2 = _mm_adds_epu8(x2, x12);
+            x10 = _mm_max_epu8(x10, x2);
+            x2 = _mm_min_epu8(x2, x11);
+            if (safe <= byte) {
+                if (avail <= byte) {
+                    return 0;
+                }
+                src = tmp + (byte - safe);
+            }
+            x8 = _mm_loadu_si128((const __m128i *)src);
+            x7 = _mm_loadu_si128((const __m128i *)(src + 1));
+            x6 = _mm_load_si128(&DAT_1800d1050);
+            x3 = _mm_setzero_si128();
+            i += 8;
+            out += 0x10;
+            lens += 0x10;
+            x4 = _mm_load_si128(&DAT_1800d1090);
+            x5 = _mm_shuffle_epi8(_mm_load_si128(&DAT_1800d10a0), x2);
+            x0 = _mm_add_epi8(_mm_slli_si128(x2, 1), x2);
+            x1 = _mm_add_epi8(_mm_slli_si128(x0, 2), x0);
+            x0 = _mm_add_epi8(_mm_slli_si128(x1, 4), x1);
+            x1 = _mm_cvtsi32_si128((S32)(bit & 7));
+            x9 = x0;
+            x1 = _mm_shuffle_epi8(x1, x3);
+            x9 = _mm_add_epi8(_mm_slli_si128(x9, 8), x0);
+            bit += (U32)_mm_extract_epi16(x9, 7) >> 8;
+            x1 = _mm_add_epi8(x1, _mm_slli_si128(x9, 1));
+            x0 = _mm_and_si128(_mm_srli_epi16(x1, 3), _mm_load_si128(&DAT_1800d1080));
+            x8 = _mm_shuffle_epi8(x8, x0);
+            x7 = _mm_shuffle_epi8(x7, x0);
+            x0 = _mm_add_epi8(_mm_and_si128(_mm_load_si128(&DAT_1800d1060), x1), x2);
+            x6 = _mm_shuffle_epi8(x6, x0);
+            x4 = _mm_shuffle_epi8(x4, x0);
+            x2 = x5;
+            x0 = x7;
+            x1 = _mm_unpacklo_epi8(x6, x4);
+            x6 = _mm_unpackhi_epi8(x6, x4);
+            x2 = _mm_unpacklo_epi8(x2, x3);
+            x5 = _mm_unpackhi_epi8(x5, x3);
+            x0 = _mm_unpacklo_epi8(x0, x8);
+            x7 = _mm_unpackhi_epi8(x7, x8);
+            x1 = _mm_mulhi_epu16(x1, x0);
+            x6 = _mm_mulhi_epu16(x6, x7);
+            x1 = _mm_add_epi16(_mm_add_epi16(_mm_and_si128(x1, x2), x2), _mm_load_si128(&DAT_1800cd3e0));
+            x6 = _mm_add_epi16(_mm_add_epi16(_mm_and_si128(x6, x5), x5), _mm_load_si128(&DAT_1800cd3e0));
+            _mm_storeu_si128((__m128i *)(out - 0x10), x1);
+            _mm_storeu_si128((__m128i *)(out - 8), x6);
+        } while (i < pairs);
+    }
+    if (_mm_movemask_epi8(_mm_cmpeq_epi8(x11, x10)) != 0xffff) {
+        return 0;
+    }
+    bit -= (U32)(-(S32)pairs) & 7;
+    if (avail < (U64)((bit + 7) >> 3)) {
+        return 0;
+    }
+    r->p += bit >> 3;
+    r->bit = bit & 7;
+    return 1;
+}
