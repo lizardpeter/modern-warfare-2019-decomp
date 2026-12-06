@@ -149,3 +149,101 @@ S64 FUN_180048330(U8 *p, S64 comp, U8 *dst, S64 raw, U8 *scratch, U8 *scratch_en
     }
     return comp;
 }
+
+/* One tANS step: the entry for the state gives a mask (word 0), and in word 1 the bits to read (low byte), the
+ * symbol (second byte) and the next state's base (top half). */
+static U8 tans_step(U32 *st, U64 *x, const U8 *tab)
+{
+    U32 e1 = *(const U32 *)(tab + (U64)*st * 8 + 4), e0 = *(const U32 *)(tab + (U64)*st * 8);
+    *st = (e0 & (U32)*x) + (e1 >> 0x10);
+    *x >>= e1 & 0x3f;
+    return (U8)(e1 >> 8);
+}
+
+/* The fast loop: 10 symbols per round, 5 from each stream (each state in turn), while 10 bytes of output remain
+ * and the streams are 15 bytes apart. Refills read 8 bytes with a sentinel top bit; the sentinel's leading zeros
+ * give the bits used. Hand-written assembly in the original. */
+// 180002420  newlz_arrays_tans.cpp
+U8 FUN_180002420(TansState *s)
+{
+    U8 *dst = s->dst, *end = s->dst_end5, *f, *b;
+    const U8 *tab;
+    U64 x, y;
+    U32 c, lz, st0, st1, st2, st3, st4;
+    if ((U64)(end - dst) < 0xa) {
+        return 1;
+    }
+    f = s->f;
+    b = s->b;
+    if ((U64)(b - f) < 0xf) {
+        return 1;
+    }
+    b -= 0xf;
+    end -= 9;
+    st0 = s->state[0];
+    st1 = s->state[1];
+    st2 = s->state[2];
+    st3 = s->state[3];
+    st4 = s->state[4];
+    c = (U32)(-(S32)s->fbit);
+    if (c != 0) {
+        f -= 1;
+        c += 8;
+    }
+    x = (*(U64u *)f | 0x8000000000000000ull) >> (c & 0x3f);
+    c = (U32)(-(S32)s->bbit);
+    if (c != 0) {
+        b += 1;
+        c += 8;
+    }
+    y = __builtin_bswap64(*(U64u *)(b + 7) | 0x80) >> (c & 0x3f);
+    tab = s->entries;
+    do {
+        if (b < f) {
+            break;
+        }
+        dst += 0xa;
+        dst[-0xa] = tans_step(&st0, &x, tab);
+        dst[-9] = tans_step(&st1, &x, tab);
+        dst[-8] = tans_step(&st2, &x, tab);
+        dst[-7] = tans_step(&st3, &x, tab);
+        dst[-6] = tans_step(&st4, &x, tab);
+        lz = (U32)__builtin_clzll(x);
+        f += lz >> 3;
+        x = (*(U64u *)f | 0x8000000000000000ull) >> (lz & 7);
+        dst[-5] = tans_step(&st0, &y, tab);
+        dst[-4] = tans_step(&st1, &y, tab);
+        dst[-3] = tans_step(&st2, &y, tab);
+        dst[-2] = tans_step(&st3, &y, tab);
+        dst[-1] = tans_step(&st4, &y, tab);
+        lz = (U32)__builtin_clzll(y);
+        b -= lz >> 3;
+        y = __builtin_bswap64(*(U64u *)(b + 7) | 0x80) >> (lz & 7);
+    } while (dst < end);
+    s->dst = dst;
+    b += 0xf;
+    s->state[0] = st0;
+    s->state[1] = st1;
+    s->state[2] = st2;
+    s->state[3] = st3;
+    s->state[4] = st4;
+    lz = (U32)__builtin_clzll(x);
+    c = lz;
+    if (lz != 0) {
+        f += 1;
+        c = 8 - lz;
+    }
+    s->fbits = (U32)x;
+    s->f = f;
+    s->fbit = c;
+    lz = (U32)__builtin_clzll(y);
+    c = lz;
+    if (lz != 0) {
+        b -= 1;
+        c = 8 - lz;
+    }
+    s->bbits = (U32)y;
+    s->b = b;
+    s->bbit = c;
+    return 1;
+}
