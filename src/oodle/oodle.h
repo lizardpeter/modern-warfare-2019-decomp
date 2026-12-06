@@ -112,6 +112,7 @@ typedef struct {
 extern U32 DAT_1800d2560[32];                                /* (1 << n) - 1 */
 U8 FUN_180055dd0(OffsetsIn *in);
 U8 FUN_180055950(OffsetsIn *in);
+U8 FUN_1800564e0(OffsetsIn *in);
 U8 FUN_180057bb0(OffsetsIn *in);
 U8 FUN_1800560b0(OffsetsIn *in);
 U8 FUN_180058090(OffsetsIn *in);

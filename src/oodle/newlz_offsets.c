@@ -532,3 +532,356 @@ U8 FUN_180057bb0(OffsetsIn *in)
     in->fbit = pos & 7;
     return FUN_180055dd0(in);
 }
+
+/* The decoders for scaled offsets (the chunk's offsets byte >= 0x80): a code c gives n = c >> 3 bits (at most 26)
+ * and the offset is ((c & 7 | 8) << n | bits) - 8, stored negated; the scaling multiplies them afterwards
+ * (FUN_1800430f0). */
+// 1800564E0  newlz_offsets.cpp
+U8 FUN_1800564e0(OffsetsIn *in)
+{
+    U8 *f = in->f, *b = in->b, *c = in->offs8, *cend = in->offs8_end, *orig = 0;
+    U32 *out = in->offs32;
+    U32 fbit = in->fbit, bbit = in->bbit;
+    S64 pad = 0;
+    U64 local[2];
+    local[0] = 0;
+    local[1] = 0;
+    if (b < f) {
+        return 0;
+    }
+    while (c != cend) {
+        U64 n = (U64)(b - f), fw, bw;
+        U32 ftotal, btotal, k;
+        if ((S64)n < 8) {
+            if (pad != 0) {
+                return 0;
+            }
+            FUN_1800bf540(local, f, n);
+            FUN_1800bf540((U8 *)local + 0x10 - n, f, n);
+            orig = f;
+            f = (U8 *)local;
+            b = (U8 *)(local + 2);
+            pad = 0x10 - (S64)n;
+        }
+        bw = *(U64u *)(b - 8);
+        k = *c >> 3;
+        if (0x1a < k) {
+            return 0;
+        }
+        fw = __builtin_bswap64(*(U64u *)f);
+        ftotal = fbit + k;
+        *out = 8 - (((U32)(fw >> ((0x40 - ftotal) & 0x3f)) & DAT_1800d2560[k]) | ((U32)(*c & 7) | 8) << k);
+        out++;
+        c++;
+        btotal = bbit;
+        if (c != cend) {
+            k = *c >> 3;
+            if (0x1a < k) {
+                return 0;
+            }
+            btotal = bbit + k;
+            *out = 8 - (((U32)(bw >> ((0x40 - btotal) & 0x3f)) & DAT_1800d2560[k]) | ((U32)(*c & 7) | 8) << k);
+            out++;
+            c++;
+        }
+        fbit = ftotal & 7;
+        f += ftotal >> 3;
+        bbit = btotal & 7;
+        b -= btotal >> 3;
+    }
+    if (b - (S64)(fbit != 0) - (S64)(bbit != 0) - f < pad) {
+        return 0;
+    }
+    if (pad == 0) {
+        in->f = f;
+        in->b = b;
+    }
+    else {
+        in->f = orig + (f - (U8 *)local);
+        in->b = orig + (b - (U8 *)local) - pad;
+    }
+    in->fbit = fbit;
+    in->bbit = bbit;
+    return 1;
+}
+
+extern const __m128i DAT_1800cf640, DAT_1800d10a0, DAT_1800d2990, DAT_1800d29a0, DAT_1800d29c0, DAT_1800d29d0,
+    DAT_1800d2a20, DAT_1800d2a30, DAT_1800d2a40, DAT_1800d2a60, DAT_1800d2a80, DAT_1800d2a90, DAT_1800d2ab0,
+    DAT_1800d2ad0, DAT_1800d2af0;
+extern __m128i DAT_1800f5ef0; /* a function-local static, set on first use */
+extern U32 DAT_1800f5f00;     /* its guard */
+
+__attribute__((target("sse4.1"))) U8 FUN_180058090(OffsetsIn *in);
+
+/* SSE4.1, scaled: sixteen offsets at a time while every code has at most 15 bits (16-bit lanes suffice), else
+ * eight with 32-bit assembly; a code above 0xD7 fails. */
+// 180058090  newlz_offsets.cpp
+U8 FUN_180058090(OffsetsIn *in)
+{
+    U8 *c = in->offs8, *cend = in->offs8_end, *f, *b;
+    U8 *out, *out1, *out3;
+    __m128i x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15;
+    U32 guard, pos;
+    if (cend - c < 0x10) {
+        return FUN_1800564e0(in);
+    }
+    b = in->b;
+    f = in->f;
+    if (b - f < 0x10) {
+        return FUN_1800564e0(in);
+    }
+    out = (U8 *)in->offs32;
+    x14 = K(DAT_1800d2aa0);
+    x15 = K(DAT_1800d2990);
+    cend -= 0xf;
+    b -= 0x10;
+    x12 = _mm_cvtsi32_si128((S32)(in->bbit << 8 | in->fbit));
+    if (c < cend) {
+        guard = DAT_1800f5f00;
+        x9 = _mm_load_si128(&DAT_1800f5ef0);
+        out1 = out + 0x10;
+        out3 = out + 0x30;
+        do {
+            if (b < f) {
+                break;
+            }
+            x8 = _mm_loadu_si128((const __m128i *)c);
+            x10 = _mm_loadu_si128((const __m128i *)f);
+            x6 = _mm_srli_epi16(_mm_and_si128(K(DAT_1800d2af0), x8), 3);
+            x11 = _mm_loadu_si128((const __m128i *)b);
+            x1 = _mm_add_epi8(x6, x12);
+            if (_mm_testz_si128(x8, K(DAT_1800d2ab0))) {
+                x5 = K(DAT_1800d2a60);
+                x7 = x10;
+                x0 = _mm_add_epi8(_mm_slli_si128(x1, 2), x1);
+                x1 = _mm_add_epi8(_mm_slli_si128(x0, 4), x0);
+                x2 = _mm_add_epi8(_mm_slli_si128(x1, 8), x1);
+                x3 = _mm_shuffle_epi8(x14, x2);
+                x1 = _mm_and_si128(_mm_srli_epi16(x2, 3), K(DAT_1800d2a50));
+                x12 = _mm_and_si128(_mm_srli_si128(x2, 0xe), x15);
+                x2 = K(DAT_1800d08a0);
+                pos = (U32)_mm_extract_epi16(x1, 7);
+                x0 = _mm_shuffle_epi8(x1, K(DAT_1800d2a40));
+                x4 = _mm_shuffle_epi8(x1, K(DAT_1800d2a30));
+                x1 = K(DAT_1800d29d0);
+                f += pos & 0xff;
+                b -= (U64)pos >> 8;
+                x4 = _mm_sub_epi8(x4, K(DAT_1800cf640));
+                x5 = _mm_sub_epi8(x5, x0);
+                x1 = _mm_and_si128(x1, x3);
+                x0 = _mm_sub_epi8(x4, x2);
+                x2 = _mm_add_epi8(x2, x5);
+                x10 = _mm_shuffle_epi8(x10, x4);
+                x10 = _mm_mullo_epi16(x10, x1);
+                x7 = _mm_shuffle_epi8(x7, x0);
+                x3 = _mm_srli_epi16(x3, 8);
+                x10 = _mm_srli_epi16(x10, 8);
+                x7 = _mm_mullo_epi16(x7, x1);
+                x1 = x8;
+                x0 = _mm_shuffle_epi8(x11, x2);
+                x11 = _mm_shuffle_epi8(x11, x5);
+                x7 = _mm_or_si128(x7, x10);
+                x5 = _mm_setzero_si128();
+                x13 = x7;
+                x11 = _mm_mullo_epi16(x11, x3);
+                x0 = _mm_mullo_epi16(x0, x3);
+                x11 = _mm_srli_epi16(x11, 8);
+                x2 = _mm_unpacklo_epi8(x6, x6);
+                x1 = _mm_unpacklo_epi8(x1, x5);
+                x0 = _mm_or_si128(x0, x11);
+                x13 = _mm_unpackhi_epi16(x13, x0);
+                x7 = _mm_unpacklo_epi16(x7, x0);
+                if ((guard & 1) == 0) {
+                    x9 = K(DAT_1800d10a0);
+                    guard |= 1;
+                    _mm_store_si128(&DAT_1800f5ef0, x9);
+                    DAT_1800f5f00 = guard;
+                }
+                x10 = K(DAT_1800d2a20);
+                x11 = K(DAT_1800d2a90);
+                x1 = _mm_add_epi16(_mm_slli_epi16(x1, 4), x11);
+                x2 = _mm_subs_epu8(x2, x10);
+                x6 = _mm_unpackhi_epi8(x6, x6);
+                x4 = _mm_shuffle_epi8(x9, x2);
+                x0 = _mm_unpacklo_epi16(x5, x1);
+                x3 = _mm_unpackhi_epi16(x5, x1);
+                x4 = _mm_and_si128(x4, x7);
+                x0 = _mm_cvttps_epi32(_mm_castsi128_ps(x0));
+                x8 = _mm_unpackhi_epi8(x8, x5);
+                x7 = K(DAT_1800d29a0);
+                x2 = _mm_unpacklo_epi16(x4, x5);
+                x4 = _mm_unpackhi_epi16(x4, x5);
+                x2 = _mm_or_si128(x2, x0);
+                x0 = _mm_cvttps_epi32(_mm_castsi128_ps(x3));
+                x1 = _mm_sub_epi32(x7, x2);
+                x4 = _mm_or_si128(x4, x0);
+                _mm_storeu_si128((__m128i *)out, x1);
+                x1 = _mm_sub_epi32(x7, x4);
+                _mm_storeu_si128((__m128i *)out1, x1);
+                if ((guard & 1) == 0) {
+                    x9 = K(DAT_1800d10a0);
+                    guard |= 1;
+                    _mm_store_si128(&DAT_1800f5ef0, x9);
+                    DAT_1800f5f00 = guard;
+                }
+                x6 = _mm_subs_epu8(x6, x10);
+                x4 = _mm_shuffle_epi8(x9, x6);
+                x8 = _mm_slli_epi16(x8, 4);
+                out3 += 0x40;
+                c += 0x10;
+                out += 0x40;
+                out1 += 0x40;
+                x4 = _mm_and_si128(x4, x13);
+                x8 = _mm_add_epi16(x8, x11);
+                x0 = _mm_unpacklo_epi16(x5, x8);
+                x2 = _mm_unpacklo_epi16(x4, x5);
+                x3 = _mm_unpackhi_epi16(x5, x8);
+                x0 = _mm_cvttps_epi32(_mm_castsi128_ps(x0));
+                x4 = _mm_unpackhi_epi16(x4, x5);
+                x2 = _mm_or_si128(x2, x0);
+                x0 = _mm_cvttps_epi32(_mm_castsi128_ps(x3));
+                x4 = _mm_or_si128(x4, x0);
+                x1 = _mm_sub_epi32(x7, x2);
+                x7 = _mm_sub_epi32(x7, x4);
+                _mm_storeu_si128((__m128i *)(out - 0x20), x1);
+                _mm_storeu_si128((__m128i *)(out3 - 0x40), x7);
+            }
+            else {
+                x6 = _mm_subs_epu8(x6, K(DAT_1800d2a80));
+                if (!_mm_testz_si128(x6, x6)) {
+                    return 0;
+                }
+                x5 = K(DAT_1800d2a70);
+                x6 = x11;
+                x0 = _mm_add_epi8(_mm_slli_epi64(x1, 0x10), x1);
+                x7 = x10;
+                x2 = _mm_add_epi8(_mm_slli_epi64(x0, 0x20), x0);
+                x3 = _mm_shuffle_epi8(x14, x2);
+                x1 = _mm_srli_epi16(x2, 3);
+                x12 = _mm_srli_epi64(x2, 0x30);
+                x2 = K(DAT_1800d08a0);
+                x1 = _mm_and_si128(x1, K(DAT_1800d2a50));
+                x12 = _mm_and_si128(x12, x15);
+                pos = (U32)_mm_extract_epi16(x1, 3);
+                x4 = _mm_shuffle_epi8(x1, K(DAT_1800d2a00));
+                x0 = x1;
+                x1 = x3;
+                f += pos & 0xff;
+                b -= (U64)pos >> 8;
+                c += 8;
+                x0 = _mm_shuffle_epi8(x0, K(DAT_1800d2a10));
+                x1 = _mm_shuffle_epi8(x1, K(DAT_1800d2b10));
+                x4 = _mm_sub_epi8(x4, K(DAT_1800d29e0));
+                x3 = _mm_shuffle_epi8(x3, K(DAT_1800d2b20));
+                x5 = _mm_sub_epi8(x5, x0);
+                x10 = _mm_shuffle_epi8(x10, x4);
+                x0 = x4;
+                x4 = K(DAT_1800d29a0);
+                x10 = _mm_mullo_epi16(x10, x1);
+                x0 = _mm_sub_epi8(x0, x2);
+                x2 = _mm_add_epi8(x2, x5);
+                x11 = _mm_shuffle_epi8(x11, x5);
+                x5 = _mm_setzero_si128();
+                x11 = _mm_mullo_epi16(x11, x3);
+                x6 = _mm_shuffle_epi8(x6, x2);
+                x7 = _mm_shuffle_epi8(x7, x0);
+                x8 = _mm_unpacklo_epi8(x8, x5);
+                x2 = K(DAT_1800d29c0);
+                x7 = _mm_mullo_epi16(x7, x1);
+                x6 = _mm_mullo_epi16(x6, x3);
+                x2 = _mm_and_si128(x2, x8);
+                x10 = _mm_srli_epi32(x10, 8);
+                x2 = _mm_slli_epi16(x2, 4);
+                x7 = _mm_or_si128(x7, x10);
+                x8 = _mm_slli_epi16(x8, 4);
+                x2 = _mm_add_epi16(x2, K(DAT_1800d2ad0));
+                x8 = _mm_add_epi16(x8, K(DAT_1800d2a90));
+                x11 = _mm_srli_epi32(x11, 8);
+                x0 = _mm_unpacklo_epi16(x5, x2);
+                x5 = _mm_unpackhi_epi16(x5, x2);
+                x1 = _mm_unpacklo_epi16(_mm_setzero_si128(), x8);
+                x2 = _mm_cvttps_epi32(_mm_castsi128_ps(x0));
+                x6 = _mm_or_si128(x6, x11);
+                x3 = _mm_unpackhi_epi16(_mm_setzero_si128(), x8);
+                x0 = _mm_unpacklo_epi32(x7, x6);
+                x7 = _mm_unpackhi_epi32(x7, x6);
+                x2 = _mm_andnot_si128(x2, x0);
+                x0 = _mm_cvttps_epi32(_mm_castsi128_ps(x1));
+                x1 = x4;
+                x2 = _mm_or_si128(x2, x0);
+                x0 = _mm_cvttps_epi32(_mm_castsi128_ps(x3));
+                x1 = _mm_sub_epi32(x1, x2);
+                x2 = _mm_cvttps_epi32(_mm_castsi128_ps(x5));
+                _mm_storeu_si128((__m128i *)out, x1);
+                x2 = _mm_andnot_si128(x2, x7);
+                x2 = _mm_or_si128(x2, x0);
+                x4 = _mm_sub_epi32(x4, x2);
+                _mm_storeu_si128((__m128i *)out1, x4);
+                out += 0x20;
+                out3 += 0x20;
+                out1 += 0x20;
+            }
+        } while (c < cend);
+    }
+    in->offs8 = c;
+    in->offs32 = (U32 *)out;
+    in->b = b + 0x10;
+    in->f = f;
+    pos = (U32)_mm_extract_epi16(x12, 0) & 0xffff;
+    in->bbit = pos >> 8;
+    in->fbit = pos & 7;
+    return FUN_1800564e0(in);
+}
+
+__attribute__((target("sse4.1"))) void FUN_180043610(U32 *offs32, S64 n, U32 scaling, U8 *low);
+
+/* Scaled offsets: offset * scaling - low byte (the offsets are negative, so this adds the low part).
+ * SSE4.1 form, sixteen at a time. */
+// 180043610  newlz_offsets.cpp
+void FUN_180043610(U32 *offs32, S64 n, U32 scaling, U8 *low)
+{
+    S64 i = 0;
+    __m128i s = _mm_set1_epi32((S32)scaling);
+    if (0xf < n) {
+        do {
+            __m128i *o = (__m128i *)(offs32 + i);
+            _mm_storeu_si128(o, _mm_sub_epi32(_mm_mullo_epi32(_mm_loadu_si128(o), s),
+                                              _mm_cvtepu8_epi32(_mm_cvtsi32_si128(*(S32 *)(low + i)))));
+            _mm_storeu_si128(o + 1, _mm_sub_epi32(_mm_mullo_epi32(_mm_loadu_si128(o + 1), s),
+                                                  _mm_cvtepu8_epi32(_mm_cvtsi32_si128(*(S32 *)(low + i + 4)))));
+            _mm_storeu_si128(o + 2, _mm_sub_epi32(_mm_mullo_epi32(_mm_loadu_si128(o + 2), s),
+                                                  _mm_cvtepu8_epi32(_mm_cvtsi32_si128(*(S32 *)(low + i + 8)))));
+            _mm_storeu_si128(o + 3, _mm_sub_epi32(_mm_mullo_epi32(_mm_loadu_si128(o + 3), s),
+                                                  _mm_cvtepu8_epi32(_mm_cvtsi32_si128(*(S32 *)(low + i + 12)))));
+            i += 0x10;
+        } while (i + 0x10 <= n);
+    }
+    for (; i < n; i++) {
+        offs32[i] = scaling * offs32[i] - low[i];
+    }
+}
+
+void FUN_1800430f0(U32 *offs32, S64 n, U32 scaling, U8 *low);
+
+/* The same, dispatching to SSE4.1 when present; the SSE2 form here widens the low bytes by unpacking, with the
+ * same results lane for lane (written per lane). */
+// 1800430F0  newlz_offsets.cpp
+void FUN_1800430f0(U32 *offs32, S64 n, U32 scaling, U8 *low)
+{
+    S64 i = 0, k;
+    if ((DAT_1800f5f50 & 8) != 0) {
+        FUN_180043610(offs32, n, scaling, low);
+        return;
+    }
+    if (0xf < n) {
+        do {
+            for (k = 0; k < 0x10; k++) {
+                offs32[i + k] = offs32[i + k] * scaling - low[i + k];
+            }
+            i += 0x10;
+        } while (i + 0x10 <= n);
+    }
+    for (; i < n; i++) {
+        offs32[i] = offs32[i] * scaling - low[i];
+    }
+}
