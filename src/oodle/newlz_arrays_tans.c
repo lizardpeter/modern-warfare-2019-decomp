@@ -511,3 +511,282 @@ void FUN_1800517a0(TansTable *t, S32 *counts)
         pos += cnt;
     }
 }
+
+#define TANS_CORE_FILE "v:\\devel\\projects\\oodle2\\core\\newlz_tans.cpp"
+
+static U8 tans_core_error(int line, const char *msg)
+{
+    FUN_180092bc0();
+    if (PTR_OodleCore_Plugin_Printf_Default_1800f43b0 != 0) {
+        PTR_OodleCore_Plugin_Printf_Default_1800f43b0(0, TANS_CORE_FILE, line, msg);
+    }
+    FUN_180092bb0();
+    return 0;
+}
+
+/* The shared bit-reader refill (rd: position, end, bits MSB first, count used of the next byte). */
+static void tans_refill(U8 **p, U8 *end, U64 *v, S64 *pos)
+{
+    S64 adv = *pos >> 3;
+    U64 w;
+    if (end - *p < 8) {
+        w = FUN_180046da0(*p, end);
+    }
+    else {
+        w = __builtin_bswap64(*(U64u *)*p);
+    }
+    *p += adv;
+    *v |= w >> ((U8)(0x3f - (U8)*pos) & 0x3f);
+    *pos -= adv * 8;
+}
+
+/* Reads the symbol counts (normalized to L = 1 << L_bits) into counts (see FUN_1800517a0). First bit 1: like the
+ * newer Huffman lengths, a symbol count and runs (FUN_18004a6a0, FUN_18004a040), then each count as a zigzag
+ * delta from a running average with 4-bit-ish extra-bit counts; 0: up to 9 symbols listed with their counts as
+ * deltas of max_delta_bits each, and the last (most probable) symbol taking what is left. Returns 1, or 0. */
+// 180052550  newlz_tans.cpp
+U8 FUN_180052550(U64 *rd, U32 L_bits, S32 *counts)
+{
+    U8 *end = (U8 *)rd[1], *p = (U8 *)rd[0];
+    S64 pos = (S64)rd[3];
+    U64 v = rd[2];
+    S32 flag;
+    tans_refill(&p, end, &v, &pos);
+    flag = (S64)v < 0;
+    v += v;
+    pos += 1;
+    if (flag) {
+        U8 lens[0x210];
+        U16 runs[0x110];
+        U64 rd2[4];
+        ByteReader br;
+        U32 nbase = (U32)(v >> 0x3d), n, extra = 0, L, base, sum = 0, avg = 6, tot;
+        U8 *singles = (U8 *)counts + 8, *lp = lens, *e2, *p2;
+        U32 *multi = (U32 *)(counts + 0x42);
+        S64 c;
+        S32 k, i;
+        U64 t, w;
+        v <<= 3;
+        pos += 0xb;
+        n = (U32)(v >> 0x38) + 1;
+        v <<= 8;
+        if (n < 2) {
+            return 0;
+        }
+        if (n != 0x100) {
+            U32 m = 0x101 - n, d, bits, thr, x;
+            if ((S32)n < (S32)m) {
+                m = n;
+            }
+            d = m * 2;
+            bits = (U32)(31 - __builtin_clz(d - 1)) + 1;
+            thr = (1u << (bits & 0x1f)) - d;
+            x = (U32)(v >> ((0x40 - bits) & 0x3f));
+            extra = (U32)((S32)x >> 1);
+            if ((S32)extra < (S32)thr) {
+                pos += bits - 1;
+            }
+            else {
+                extra = x - thr;
+                pos += bits;
+            }
+        }
+        c = 0x3f - pos;
+        br.end = end;
+        br.bit = (U32)(-(S32)c) & 7;
+        br.p = p - ((U64)(c + 7) >> 3);
+        tot = extra + n;
+        if (FUN_18004a6a0(lens, (S64)tot, &br) != (S64)tot) {
+            return 0;
+        }
+        e2 = br.end;
+        p2 = br.p;
+        *(U64u *)(lens + tot) = 0;
+        *(U64u *)(lens + tot + 8) = 0;
+        rd2[2] = 0;
+        rd2[3] = 0x3f;
+        rd2[0] = (U64)p2;
+        rd2[1] = (U64)e2;
+        t = (U64)(S64)(S32)(0 < e2 - p2 ? *p2 : 0) << 0x38;
+        p2++;
+        rd2[0] = (U64)p2;
+        rd2[2] = t;
+        rd2[3] = 0x37;
+        if (e2 - p2 < 8) {
+            w = FUN_180046da0(p2, e2);
+        }
+        else {
+            w = __builtin_bswap64(*(U64u *)p2);
+        }
+        rd2[3] = (U64)br.bit + 7;
+        p2 += 6;
+        t = (t | w >> 8) << (br.bit & 0x3f);
+        rd2[0] = (U64)p2;
+        rd2[2] = t;
+        k = FUN_18004a040(runs, (S32)n, (S32)extra, lens + n, rd2);
+        if (k < 0) {
+            return 0;
+        }
+        end = (U8 *)rd2[1];
+        pos = (S64)rd2[3];
+        p = (U8 *)rd2[0];
+        v = rd2[2];
+        tans_refill(&p, end, &v, &pos);
+        L = 1u << (L_bits & 0x1f);
+        base = 1u << (nbase & 0x1f);
+        for (i = 0; i < k; i++) {
+            U32 sym = runs[i * 2], cnt = runs[i * 2 + 1], hi = sym << 0x10;
+            do {
+                U32 nx, val, cv, lim, a4;
+                tans_refill(&p, end, &v, &pos);
+                nx = (U32)*lp++ + nbase;
+                a4 = (U32)((S32)avg >> 2);
+                if (0xf < nx) {
+                    return tans_core_error(0x480, "OODLE ERROR : corruption : nextra <= 15\n");
+                }
+                val = (U32)((v >> 1) >> ((0x3f - nx) & 0x3f));
+                v <<= nx & 0x3f;
+                pos += nx;
+                cv = (1u << (nx & 0x1f)) - base + val;
+                lim = a4 * 2;
+                if ((S32)cv <= (S32)lim) {
+                    cv = ((cv >> 1) ^ (U32)(-(S32)(cv & 1))) + a4;
+                }
+                if ((S32)cv < (S32)lim) {
+                    lim = cv;
+                }
+                cv++;
+                *singles = (U8)sym;
+                avg += lim - a4;
+                *multi = hi + cv;
+                singles += cv == 1;
+                multi += (S32)cv >= 2;
+                sum += cv;
+                sym++;
+                hi += 0x10000;
+            } while (--cnt != 0);
+        }
+        counts[0] = (S32)(singles - ((U8 *)counts + 8));
+        counts[1] = (S32)(((U8 *)multi - (U8 *)(counts + 0x42)) >> 2);
+        if (sum != L) {
+            return tans_core_error(0x4a7, "OODLE ERROR : corruption : count_sum == L\n");
+        }
+    }
+    else {
+        U8 seen[0x100];
+        U32 L = 1u << (L_bits & 0x1f), nsyms, nb, maxd, sum = 0, cur = 0, j, rest, sym;
+        U8 *singles = (U8 *)counts + 8, *s0 = singles;
+        U32 *multi = (U32 *)(counts + 0x42), *m0 = multi;
+        S64 adv;
+        U64 w;
+        FUN_1800bf190(seen, 0, 0x100);
+        adv = pos >> 3;
+        if (end - p < 8) {
+            w = FUN_180046da0(p, end);
+        }
+        else {
+            w = __builtin_bswap64(*(U64u *)p);
+        }
+        p += adv;
+        v |= w >> ((U8)(0x3f - (U8)pos) & 0x3f);
+        pos += 3 - adv * 8;
+        nsyms = (U32)(v >> 0x3d) + 2;
+        v <<= 3;
+        nb = L_bits != 0 ? (U32)(31 - __builtin_clz(L_bits)) + 1 : 0;
+        maxd = (U32)(v >> ((0x40 - nb) & 0x3f));
+        v <<= nb & 0x3f;
+        pos += nb;
+        if (maxd == 0) {
+            return tans_core_error(0x306, "OODLE ERROR : max_delta_bits == 0\n");
+        }
+        if ((S32)L_bits < (S32)maxd) {
+            return tans_core_error(0x30b, "OODLE ERROR : max_delta_bits > L_bits\n");
+        }
+        for (j = 0; (S32)j < (S32)(nsyms - 1); j++) {
+            U32 d;
+            adv = pos >> 3;
+            if (end - p < 8) {
+                w = FUN_180046da0(p, end);
+            }
+            else {
+                w = __builtin_bswap64(*(U64u *)p);
+            }
+            p += adv;
+            v |= w >> ((U8)(0x3f - (U8)pos) & 0x3f);
+            pos += 8 - adv * 8;
+            sym = (U32)(v >> 0x38);
+            v <<= 8;
+            if (seen[sym] != 0) {
+                return tans_core_error(0x31a, "OODLE ERROR : corruption : ! seen[sym]\n");
+            }
+            d = (U32)(v >> ((0x40 - maxd) & 0x3f));
+            v <<= maxd & 0x3f;
+            pos += (S64)(S32)maxd;
+            cur += d;
+            if (cur == 0) {
+                return tans_core_error(0x320, "OODLE ERROR : corruption : cur > 0\n");
+            }
+            seen[sym] = 1;
+            if (cur == 1) {
+                *singles++ = (U8)sym;
+            }
+            else {
+                *multi++ = sym << 0x10 | cur;
+            }
+            sum += cur;
+            if (L <= sum) {
+                return tans_core_error(0x329, "OODLE ERROR : corruption : sum < L\n");
+            }
+        }
+        adv = pos >> 3;
+        if (end - p < 8) {
+            w = FUN_180046da0(p, end);
+        }
+        else {
+            w = __builtin_bswap64(*(U64u *)p);
+        }
+        p += adv;
+        v |= w >> ((U8)(0x3f - (U8)pos) & 0x3f);
+        pos += 8 - adv * 8;
+        sym = (U32)(v >> 0x38);
+        v <<= 8;
+        if (seen[sym] != 0) {
+            return tans_core_error(0x330, "OODLE ERROR : corruption : ! seen[mps]\n");
+        }
+        rest = L - sum;
+        if (rest < cur || rest < 2) {
+            return tans_core_error(0x339, "OODLE ERROR : last too small\n");
+        }
+        *multi++ = sym << 0x10 | rest;
+        /* both lists sorted ascending (insertion sort) */
+        if (s0 != singles) {
+            U8 *a;
+            for (a = s0 + 1; a != singles; a++) {
+                U8 x = *a, *q = a;
+                while (s0 < q && x < q[-1]) {
+                    *q = q[-1];
+                    q--;
+                }
+                *q = x;
+            }
+        }
+        if (m0 != multi) {
+            U32 *a;
+            for (a = m0 + 1; a != multi; a++) {
+                U32 x = *a, *q = a;
+                while (m0 < q && x < q[-1]) {
+                    *q = q[-1];
+                    q--;
+                }
+                *q = x;
+            }
+        }
+        counts[0] = (S32)(singles - ((U8 *)counts + 8));
+        counts[1] = (S32)((multi - (U32 *)(counts + 0x42)));
+    }
+    rd[1] = (U64)end;
+    rd[2] = v;
+    rd[3] = (U64)pos;
+    rd[0] = (U64)p;
+    return 1;
+}
