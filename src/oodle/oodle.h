@@ -119,4 +119,11 @@ U8 FUN_180058090(OffsetsIn *in);
 void FUN_1800430f0(U32 *offs32, S64 n, U32 scaling, U8 *low);
 S64 FUN_180054b60(U64 *fwd, U64 *bwd, U32 *out, U32 *out_end, S64 count);
 
+/* newlz_arrays.cpp: byte arrays (raw, or one of the entropy coders) */
+S64 FUN_180043d40(U32 type, U8 **out, U8 *p, U8 *end, U64 *len, S64 max_len, U8 *scratch, U8 *scratch_end);
+S64 FUN_180046510(U8 *p, S64 comp, U8 *dst, U64 raw, S32 type4);
+S64 FUN_180048330(U8 *p, S64 comp, U8 *dst, S64 raw, U8 *scratch, U8 *scratch_end);
+S64 FUN_180048fc0(U8 *p, S64 comp, U8 *dst, U64 raw, U8 *scratch, U8 *scratch_end);
+S64 FUN_18004c700(U8 *p, S64 comp, U8 *dst, S64 raw, U8 *scratch, U8 *scratch_end);
+
 #endif
