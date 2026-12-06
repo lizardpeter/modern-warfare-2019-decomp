@@ -28,7 +28,7 @@
     },
     {
       "file": "iw8/functions-oo2core_7_win64.jsonl",
-      "sha256": "79aa6ffc929cdd8e707db23be553751b28a7411b01e5b6edb18064e5b3af66cb",
+      "sha256": "53f489d3e21e992aa777e9f458dfb8259e25fb99fdb4a9c420a36f9c16e24495",
       "rows": 1435,
       "cypher": "UNWIND {{ROWS}} AS r MATCH (b:Build {id:r.build}) MERGE (fn:Function {key:r.key}) SET fn.name = coalesce(fn.name, r.name), fn.symbol = r.symbol MERGE (fi:FunctionInstance {id:r.id}) SET fi.build=r.build, fi.va=r.va, fi.size=r.size, fi.status=r.status, fi.type=r.type, fi.src=r.src, fi.bytes_sha256=r.sha MERGE (fi)-[:INSTANCE_OF]->(fn) MERGE (fi)-[:IN_BUILD]->(b) WITH fn, r WHERE r.source <> '' MATCH (sf:SourceFile {path:r.source}) MERGE (fn)-[d:DEFINED_IN]->(sf) SET d.line=r.line"
     },

@@ -11,3 +11,6 @@ oo2core_7_win64	1800B46D0	compiles	src/oodle/plugins.c	identical to the original
 oo2core_7_win64	1800B46F0	compiles	src/oodle/plugins.c	identical to the original on 20 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it; only its first call reads CPUID; later calls see the done bit
 oo2core_7_win64	180092BB0	compiles	src/oodle/plugins.c	error path only: no real call reaches it
 oo2core_7_win64	180092BC0	compiles	src/oodle/plugins.c	error path only: no real call reaches it
+oo2core_7_win64	1800A3010	compiles	src/oodle/rrlzh_lzhlw_shared.c	identical to the original on 30-50 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it; only the two-byte header form (low nibble 0xC) is reached by the game data
+oo2core_7_win64	1800A33B0	compiles	src/oodle/rrlzh_lzhlw_shared.c	identical to the original on 30-50 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	180095A90	compiles	src/oodle/oodlelzcompressors.c	identical to the original on 30-50 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it; with the game arguments: caller-supplied decoder memory, no callback

@@ -20,7 +20,7 @@ extern OodlePrintf PTR_OodleCore_Plugin_Printf_Default_1800f43b0;
 void FUN_180092bc0(void);
 void FUN_180092bb0(void);
 
-/* the LZ block header parser (oodlelzcompressors.cpp) */
+/* rrlzh_lzhlw_shared.cpp: the block header parser */
 U8 *FUN_1800a3010(U32 *header, const U8 *comp);
 
 /* plugins: callbacks the host can install (all null in the game's use, so these return their defaults) */
@@ -41,5 +41,19 @@ U64 FUN_180084a90(void);
 U64 FUN_180091830(void);
 void FUN_180097130(S64 bytes);
 U8 *FUN_180098720(U8 *p, U8 *end, S64 *out, S32 a, S32 b);
+
+typedef void (*OodleFree)(void *p);
+extern OodleFree PTR_OodleCore_Plugin_Free_Default_1800f43a0;
+extern S32 DAT_1800f4390;            /* largest decoder memory taken from the stack */
+S32 FUN_180002cc0(void);             /* is a debugger attached */
+U8 *FUN_1800933c0(U64 unused, S64 raw_len, S64 memory, S64 memory_size, S32 size, S32 base_size);
+S32 FUN_1800934c0(S32 compressor, S64 raw_len, S32 *base_size);
+U64 FUN_180093d60(U32 decoder_type);
+U32 FUN_180093e60(const U8 *comp, U32 *flag);
+typedef S32 (*OodleDecompressCallback)(void *user, const U8 *raw, S64 raw_len, const U8 *comp, S64 comp_size,
+                                       S64 done, S64 comp_used);
+U64 OodleLZDecoder_DecodeSome(U8 *decoder, S32 *out, U8 *dec_base, S64 pos, S64 dec_size, S64 dec_avail,
+                              const U8 *comp, S64 comp_avail, S32 fuzz_safe, S32 check_crc, S32 verbosity,
+                              U32 thread_phase);
 
 #endif

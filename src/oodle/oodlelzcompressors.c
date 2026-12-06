@@ -160,3 +160,141 @@ U32 FUN_180093e60(const U8 *comp, U32 *flag)
     }
     return header[1];
 }
+
+static void lz_error(int line, const char *msg)
+{
+    FUN_180092bc0();
+    if (PTR_OodleCore_Plugin_Printf_Default_1800f43b0 != 0) {
+        PTR_OodleCore_Plugin_Printf_Default_1800f43b0(0, "v:\\devel\\projects\\oodle2\\core\\oodlelzcompressors.cpp", line, msg);
+    }
+    FUN_180092bb0();
+}
+
+/* Decompress a whole buffer: the decoder object (in decoder memory, on the stack when none is given and it is small
+ * enough, else allocated), then OodleLZDecoder_DecodeSome over the compressed data until raw_len bytes are out.
+ * Returns the bytes decoded, or 0. The game calls it with fuzz_safe 1, check_crc 0, verbosity 0, its own decoder
+ * memory (0x6C0B8 bytes) and thread phase 3 (142DEF43B). */
+// 180095A90  oodlelzcompressors.cpp:1592
+S64 OodleLZ_Decompress(const U8 *comp, S64 comp_size, U8 *raw, S64 raw_len, S32 fuzz_safe, S32 check_crc,
+                       S32 verbosity, U8 *dec_base, S64 dec_size, OodleDecompressCallback callback, void *user,
+                       S64 decoder_memory, S64 decoder_memory_size, S32 thread_phase)
+{
+    U64 backup = 0;
+    S64 used = 0;
+    S64 done;
+    S64 end;
+    U32 compressor;
+    S32 size, base_size;
+    U8 *dec;
+    S32 some[4];
+    FUN_1800b46d0();
+    if (raw == 0) {
+        lz_error(0x638, "OODLE ERROR : bad parameter : decodeTo != 0\n");
+        goto fail;
+    }
+    if (comp == 0) {
+        lz_error(0x639, "OODLE ERROR : bad parameter : compBuf != 0\n");
+        goto fail;
+    }
+    if (dec_base == 0) {
+        dec_base = raw;
+    }
+    else {
+        backup = (U64)(raw - dec_base);
+        if ((backup & 0x3ffff) != 0) {
+            lz_error(0x650, "OODLE ERROR : dictionary backup distance must be a multiple of OODLELZ_BLOCK_LEN\n");
+            goto fail;
+        }
+    }
+    if (dec_size < 1) {
+        dec_size = raw_len + (S64)backup;
+    }
+    if (comp_size < 2) {
+        goto fail;
+    }
+    compressor = (U32)FUN_180093d60(FUN_180093e60(comp, 0));
+    if (fuzz_safe == 1 && ((0x3f10u >> ((U8)compressor & 0x1f)) & 1) == 0) {
+        lz_error(0x669, "OODLE ERROR : Requested Fuzz Safety, saw a compressor that can't decode Safe\n");
+        goto fail;
+    }
+    if (thread_phase != 3) {
+        if (thread_phase == 0) {
+            thread_phase = 3;
+        }
+        else {
+            if (1 < (U32)thread_phase - 1u && FUN_180002cc0() != 0) {
+                __debugbreak();
+            }
+            if (((0x3b00u >> ((U8)compressor & 0x1f)) & 1) == 0) {
+                lz_error(0x67c, "OODLE ERROR : asked for threaded decode but !OodleLZ_Compressor_CanDecodeThreadPhased\n");
+                goto fail;
+            }
+            if (decoder_memory == 0 || decoder_memory_size <= 0xd7fff) {
+                lz_error(0x682, "OODLE ERROR : asked for threaded decode but decoderMemory < OodleLZ_ThreadPhased_BlockDecoderMemorySizeNeeded\n");
+                goto fail;
+            }
+        }
+    }
+    size = FUN_1800934c0((S32)compressor, raw_len + (S64)backup, &base_size);
+    if (decoder_memory == 0) {
+        if (size < DAT_1800f4390) {
+            decoder_memory_size = (S64)(size + 0x10);
+            decoder_memory = (S64)__builtin_alloca((U64)decoder_memory_size);
+        }
+    }
+    else if (decoder_memory_size < (S64)(size + 0x10)) {
+        lz_error(0x699, "OODLE ERROR : decoder memory given, but too small!\n");
+        goto fail;
+    }
+    end = raw_len + (S64)backup;
+    dec = FUN_1800933c0(compressor, end, decoder_memory, decoder_memory_size, size, base_size);
+    *(U64 *)dec = backup;
+    done = (S64)backup;
+    if (0 < (S64)backup) {
+        *(U64 *)(dec + 0x18) = 0;
+    }
+    for (;;) {
+        for (;;) {
+            if (end <= done) {
+                goto finished;
+            }
+            if (comp_size <= used) {
+                lz_error(0x6ae, "OODLE ERROR : LZ corruption : not enough comp buf\n");
+                goto finished;
+            }
+            if (2 < verbosity && PTR_OodleCore_Plugin_Printf_Default_1800f43b0 != 0) {
+                PTR_OodleCore_Plugin_Printf_Default_1800f43b0(1, "v:\\devel\\projects\\oodle2\\core\\oodlelzcompressors.cpp", 0x6b4,
+                                                              "Decompress (%d -> %d)\n", (S32)used, (S32)done);
+            }
+            if ((S32)OodleLZDecoder_DecodeSome(dec, some, dec_base, done, dec_size, dec_size - done, comp + used,
+                                               comp_size - used, fuzz_safe, check_crc, verbosity,
+                                               (U32)thread_phase) == 0) {
+                goto finished;
+            }
+            if (some[0] == 0) {
+                lz_error(0x6c7, "OODLE ERROR : LZ corruption : DecodeSome wanted more\n");
+                goto finished;
+            }
+            done = done + some[0];
+            used = used + some[1];
+            if (callback != 0) {
+                break;
+            }
+        }
+        if (callback(user, raw, raw_len, comp, comp_size, done - (S64)backup, used) == 1) {
+            break;
+        }
+    }
+finished:
+    if (*(S32 *)(dec + 0x2c) != 0) {
+        PTR_OodleCore_Plugin_Free_Default_1800f43a0(dec);
+    }
+    if (done == end) {
+        FUN_1800b46c0();
+        return done;
+    }
+    lz_error(0x6e0, "OODLE ERROR : LZ corruption : bad decode len\n");
+fail:
+    FUN_1800b46c0();
+    return 0;
+}

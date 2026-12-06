@@ -58,8 +58,8 @@ class Harness:
         self.recon = {}
         exports = {e.name.decode(): base + e.address for e in pe.DIRECTORY_ENTRY_EXPORT.symbols}
         for ln in (ROOT / 'build' / 'oodle_recon.tsv').read_text().splitlines():
-            sym, va, _, ret = ln.split('\t')
-            self.recon[int(va, 16)] = (sym, exports[sym], ret == 'value')
+            sym, va, _, ret, nparams = ln.split('\t')
+            self.recon[int(va, 16)] = (sym, exports[sym], ret == 'value', int(nparams))
         orig = pefile.PE(dll)
         ob = orig.OPTIONAL_HEADER.ImageBase
         # the original's writable sections: its globals
@@ -83,7 +83,7 @@ class Harness:
         for a, b in mem:
             self.mu.mem_write(a, b)
 
-    def run_from(self, st, target, ret, rsp, returns_value=True):
+    def run_from(self, st, target, ret, rsp, returns_value=True, nparams=4):
         """Run from a saved entry state at `target` until it returns; the result to compare."""
         self.restore(st)
         # return to a stop address of our own: Unicorn's `until` does not stop inside code it translated earlier
@@ -99,7 +99,9 @@ class Harness:
         out = [self.mu.reg_read(UC_X86_REG_RAX) if returns_value else None]
         for a, n in self.regions(rsp, st[2]):
             if a == rsp:
-                a, n = rsp + 0x28, n - 0x28
+                # the return address, then the parameters' slots (home space and stack arguments): the callee's to use
+                skip = 8 + 8 * max(4, nparams)
+                a, n = rsp + skip, n - skip
             out.append(bytes(self.mu.mem_read(a, n)))
         return tuple(out)
 
@@ -152,15 +154,15 @@ def main():
         mu.hook_del(hk)
     print(f'{n} blocks decompressed by the original; states saved for {sum(len(v) for v in saved.values())} calls')
     failed = Counter()
-    for va, (sym, rec, value) in sorted(h.recon.items()):
+    for va, (sym, rec, value, nparams) in sorted(h.recon.items()):
         states = saved.get(va, [])
         if not states:
             print(f'  {va:X}  {sym}: untestable (not reached by these blocks)')
             continue
         bad = 0
         for st, ret, rsp in states:
-            want_r = h.run_from(st, va, ret, rsp, value)
-            got_r = h.run_from(st, rec, ret, rsp, value)
+            want_r = h.run_from(st, va, ret, rsp, value, nparams)
+            got_r = h.run_from(st, rec, ret, rsp, value, nparams)
             if want_r != got_r or want_r[0] in ('fault', 'no return'):
                 if bad == 0 and a.verbose:
                     print('    first difference:', describe(want_r, got_r))

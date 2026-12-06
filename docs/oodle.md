@@ -25,7 +25,8 @@ and the line numbers in `// <VA>  <file>:<line>` tags are those it passes with t
 - `tests/differential/oodle/run.py <dll> <zones...>` decompresses every block of the given zones with the original
   and saves the machine state on entry to each reconstructed function (up to N calls each). Each saved call is run
   through the original and through the reconstruction, and they must leave the same rax, input and output buffers,
-  decoder memory, caller's stack and DLL globals. Inputs are therefore real calls with real data, not synthetic.
+  decoder memory, caller's stack (above the call's parameter slots, which the callee may reuse: clang at -O0
+  stores into them, MSVC's code does not) and DLL globals. Inputs are therefore real calls with real data, not synthetic.
 - Unicorn's `emu_start(until=...)` does not stop at an address inside code it translated earlier; the harness
   returns to a stop address of its own instead.
 - rax is compared only for functions that return a value (the build records which, from each definition): a
