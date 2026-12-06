@@ -11,7 +11,8 @@ Every function in src/oodle/ is preceded by a tag naming the original it reconst
 The DLL is built with clang for the MSVC x64 ABI and linked with lld-link at 0x190000000 (clear of the original DLL
 at 0x180000000). Hybrid link: whatever it calls or reads that src/oodle/ does not define resolves to the original:
 a function named FUN_<va> becomes a thunk jumping to that address, a global DAT_<va> an absolute symbol at it.
-build/oodle_recon.tsv maps each reconstructed function to its original address, for tests/differential/oodle/.
+build/oodle_recon.tsv maps each reconstructed function to its original address and says whether it returns a value
+(rax is compared only then), for tests/differential/oodle/.
 A function defined here but named for a different address than its tag fails the build.
 """
 import re
@@ -32,7 +33,7 @@ CFLAGS = ['clang', '--target=x86_64-pc-windows-msvc', '-O0', '-ffp-contract=off'
 
 
 def tagged():
-    """(symbol, va, file) for every reconstructed function."""
+    """(symbol, va, file, 'void' or 'value') for every reconstructed function."""
     out = []
     for f in sorted(SRC.glob('*.c')):
         lines = f.read_text().splitlines()
@@ -43,7 +44,8 @@ def tagged():
             for nxt in lines[i + 1:i + 4]:
                 d = DEF.match(nxt)
                 if d:
-                    out.append((d.group(1), int(m.group(1), 16), f.name))
+                    ret = 'void' if re.match(r'(static\s+)?void\s+\w', nxt) else 'value'
+                    out.append((d.group(1), int(m.group(1), 16), f.name, ret))
                     break
             else:
                 sys.exit(f'{f.name}:{i + 1}: tag without a function definition after it')
@@ -58,7 +60,7 @@ def main():
         subprocess.run(CFLAGS + [str(f), '-o', str(o)], check=True)
         objs.append(o)
     funcs = tagged()
-    for sym, va, f in funcs:
+    for sym, va, f, _ in funcs:
         if sym.startswith('FUN_') and int(sym[4:], 16) != va:
             sys.exit(f'{f}: {sym} is tagged {va:X}')
     defined, undefined = set(), set()
@@ -88,11 +90,11 @@ def main():
     (OUT / 'hybrid.s').write_text('\n'.join(asm) + '\n')
     subprocess.run(['clang', '--target=x86_64-pc-windows-msvc', '-c', str(OUT / 'hybrid.s'), '-o',
                     str(OUT / 'hybrid.obj')], check=True)
-    exports = [f'/export:{s}' for s, _, _ in funcs]
+    exports = [f'/export:{s}' for s, _, _, _ in funcs]
     subprocess.run(['lld-link', '/dll', '/noentry', '/nodefaultlib', f'/base:{BASE:#x}', '/fixed', '/debug:none',
                     f'/out:{OUT / "oodle_recon.dll"}', *exports, *map(str, objs), str(OUT / 'hybrid.obj')],
                    check=True)
-    (OUT / 'oodle_recon.tsv').write_text(''.join(f'{s}\t{va:X}\t{f}\n' for s, va, f in funcs))
+    (OUT / 'oodle_recon.tsv').write_text(''.join(f'{s}\t{va:X}\t{f}\t{r}\n' for s, va, f, r in funcs))
     (OUT / 'hybrid.tsv').write_text('\n'.join(hybrid) + '\n')
     print(f'{len(funcs)} reconstructed functions, {len(hybrid)} hybrid symbols -> {OUT / "oodle_recon.dll"}')
 

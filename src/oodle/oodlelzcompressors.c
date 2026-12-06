@@ -40,7 +40,72 @@ S64 FUN_180093c30(S32 compressor, S64 raw_len)
     return total;
 }
 
-S32 FUN_180093570(S32 compressor);
+/* Decoder memory a compressor needs at its base (0xA8 for the thread-phased ones in 0x3B00, Kraken included). */
+// 180093570  oodlelzcompressors.cpp
+S32 FUN_180093570(S32 compressor)
+{
+    if (((0x3b00u >> ((U8)compressor & 0x1f)) & 1) == 0 && ((0xfffff7cbu >> ((U8)compressor & 0x1f)) & 1) != 0) {
+        if (compressor == 0) {
+            return FUN_18009b650(0x2c9, 10) + 0xa8;
+        }
+        if (compressor == 1) {
+            S32 a = FUN_18009b650(0x244, 10);
+            S32 b = FUN_18009b650(0xa0, 10);
+            S32 c = FUN_18009b650(0x80, 10);
+            return c + 0xa8 + a + b;
+        }
+        if (compressor == 6) {
+            return (S32)FUN_18006d030() + 0xa8;
+        }
+        if (compressor == 7) {
+            return (S32)FUN_180084a90() + 0xa8;
+        }
+        if (compressor == 10) {
+            return (S32)FUN_180091830() + 0xa8;
+        }
+    }
+    return 0xa8;
+}
+
+/* A decoder object, 0x98 bytes at 16-byte alignment, in the caller's memory or (memory == 0) allocated. */
+// 1800933C0  oodlelzcompressors.cpp
+U8 *FUN_1800933c0(U64 unused, S64 raw_len, S64 memory, S64 memory_size, S32 size, S32 base_size)
+{
+    U8 *d;
+    S64 avail;
+    FUN_1800b46f0();
+    if (memory == 0) {
+        avail = (S64)size;
+        d = (U8 *)PTR_OodleCore_Plugin_MallocAligned_Default_1800f4398(avail, 0x10);
+        if (d == 0) {
+            FUN_180097130(avail);
+        }
+        FUN_1800b4390(d, 0x98);
+        *(U32 *)(d + 0x2c) = 1;
+    }
+    else {
+        avail = memory_size - 0x10;
+        if (avail < size) {
+            return 0;
+        }
+        d = (U8 *)((memory + 0xfu) & 0xfffffffffffffff0ull);
+        FUN_1800b4390(d, 0x98);
+    }
+    if (raw_len < 0) {
+        raw_len = 0x3fffffffffffffffll;
+    }
+    *(U64 *)(d + 0x00) = 0;
+    *(U64 *)(d + 0x18) = 0;
+    *(U32 *)(d + 0x28) = 0;
+    *(S32 *)(d + 0x4c) = (S32)avail;
+    *(S64 *)(d + 0x08) = raw_len;
+    *(U64 *)(d + 0x20) = 0xabadf00dc0cac01aull;
+    *(U64 *)(d + 0x10) = 0xffffffffffffffffull;
+    *(S32 *)(d + 0x48) = base_size;
+    *(U8 **)(d + 0x50) = d + 0x98;
+    *(S64 *)(d + 0x58) = avail - base_size;
+    return d;
+}
 
 // 1800934C0  oodlelzcompressors.cpp
 S32 FUN_1800934c0(S32 compressor, S64 raw_len, S32 *base_size)

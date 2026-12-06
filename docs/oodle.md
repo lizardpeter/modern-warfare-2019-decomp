@@ -28,6 +28,11 @@ and the line numbers in `// <VA>  <file>:<line>` tags are those it passes with t
   decoder memory, caller's stack and DLL globals. Inputs are therefore real calls with real data, not synthetic.
 - Unicorn's `emu_start(until=...)` does not stop at an address inside code it translated earlier; the harness
   returns to a stop address of its own instead.
+- rax is compared only for functions that return a value (the build records which, from each definition): a
+  `void` function leaves whatever its last call left there, which no caller reads.
+- The decoder picks code paths by CPU features (FUN_1800b46f0 stores SSE2..AVX2/BMI bits at 1800F5F50, tested by
+  the decoders, e.g. bit 0x80 BMI2 at 180044FCB): the harness runs Unicorn's CPU, so the paths it takes are the
+  ones tested.
 - Checked: a changed constant (the compressor for decoder type 6) fails every call.
 
 Status per function is in `records/functions.tsv` (build `oo2core_7_win64`). The test needs the DLL and zones from

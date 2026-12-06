@@ -3,3 +3,11 @@ oo2core_7_win64	180093D60	compiles	src/oodle/oodlelzcompressors.c	identical to t
 oo2core_7_win64	180093C30	compiles	src/oodle/oodlelzcompressors.c	identical to the original on 20 real calls each (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	1800934C0	compiles	src/oodle/oodlelzcompressors.c	identical to the original on 20 real calls each (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	180093E60	compiles	src/oodle/oodlelzcompressors.c	identical to the original on 20 real calls each (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	180093570	compiles	src/oodle/oodlelzcompressors.c	identical to the original on 20 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	1800933C0	compiles	src/oodle/oodlelzcompressors.c	identical to the original on 20 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	1800B4390	compiles	src/oodle/plugins.c	identical to the original on 20 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	1800B46C0	compiles	src/oodle/plugins.c	identical to the original on 20 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	1800B46D0	compiles	src/oodle/plugins.c	identical to the original on 20 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	1800B46F0	compiles	src/oodle/plugins.c	identical to the original on 20 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it; only its first call reads CPUID; later calls see the done bit
+oo2core_7_win64	180092BB0	compiles	src/oodle/plugins.c	error path only: no real call reaches it
+oo2core_7_win64	180092BC0	compiles	src/oodle/plugins.c	error path only: no real call reaches it

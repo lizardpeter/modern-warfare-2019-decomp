@@ -9,7 +9,7 @@ decompressed by the original's OodleLZ_Decompress, and on entry to each original
 reconstructs the machine state is saved (up to N times per function). Each saved state is then run twice from that
 entry, once through the original function and once through the reconstruction (its callees that are not
 reconstructed yet still run the original code, through the hybrid link), each until it returns to the saved return
-address, and the two results are compared: rax, the decoder memory, the output and input buffers, the caller's
+address, and the two results are compared: rax (when the function returns a value), the decoder memory, the output and input buffers, the caller's
 stack above the shadow space, and the original DLL's writable data (its globals). Any difference fails.
 """
 import argparse
@@ -58,29 +58,32 @@ class Harness:
         self.recon = {}
         exports = {e.name.decode(): base + e.address for e in pe.DIRECTORY_ENTRY_EXPORT.symbols}
         for ln in (ROOT / 'build' / 'oodle_recon.tsv').read_text().splitlines():
-            sym, va, _ = ln.split('\t')
-            self.recon[int(va, 16)] = (sym, exports[sym])
+            sym, va, _, ret = ln.split('\t')
+            self.recon[int(va, 16)] = (sym, exports[sym], ret == 'value')
         orig = pefile.PE(dll)
         ob = orig.OPTIONAL_HEADER.ImageBase
         # the original's writable sections: its globals
         self.data = [(ob + s.VirtualAddress, s.Misc_VirtualSize) for s in orig.sections
                      if s.Characteristics & 0x80000000]
 
-    def regions(self, rsp):
+    def regions(self, rsp, sizes):
+        """The memory a call can change: the current block's input and output, the decoder memory, the stack from
+        the call's rsp up, and the original DLL's writable data."""
         o = self.o
-        return ([(o.HEAP, MAX_BLOCK), (o.HEAP + MAX_BLOCK, MAX_BLOCK), (o.HEAP + 2 * MAX_BLOCK, DECODER_MEMORY_SIZE),
+        n_in, n_out = sizes
+        return ([(o.HEAP, n_in), (o.HEAP + MAX_BLOCK, n_out), (o.HEAP + 2 * MAX_BLOCK, DECODER_MEMORY_SIZE),
                  (rsp, o.STACK - 0x1000 + 0x80 - rsp)] + self.data)
 
-    def save(self, rsp):
-        return self.mu.context_save(), [(a, bytes(self.mu.mem_read(a, n))) for a, n in self.regions(rsp)]
+    def save(self, rsp, sizes):
+        return self.mu.context_save(), [(a, bytes(self.mu.mem_read(a, n))) for a, n in self.regions(rsp, sizes)], sizes
 
     def restore(self, st):
-        ctx, mem = st
+        ctx, mem, _ = st
         self.mu.context_restore(ctx)
         for a, b in mem:
             self.mu.mem_write(a, b)
 
-    def run_from(self, st, target, ret, rsp):
+    def run_from(self, st, target, ret, rsp, returns_value=True):
         """Run from a saved entry state at `target` until it returns; the result to compare."""
         self.restore(st)
         # return to a stop address of our own: Unicorn's `until` does not stop inside code it translated earlier
@@ -93,8 +96,8 @@ class Harness:
         if self.mu.reg_read(UC_X86_REG_RIP) != self.o.RET:
             return ('no return', hex(self.mu.reg_read(UC_X86_REG_RIP)))
         # the caller's stack from above the return address and shadow space
-        out = [self.mu.reg_read(UC_X86_REG_RAX)]
-        for a, n in self.regions(rsp):
+        out = [self.mu.reg_read(UC_X86_REG_RAX) if returns_value else None]
+        for a, n in self.regions(rsp, st[2]):
             if a == rsp:
                 a, n = rsp + 0x28, n - 0x28
             out.append(bytes(self.mu.mem_read(a, n)))
@@ -128,33 +131,36 @@ def main():
     want = set(h.recon)
 
     def on_entry(uc, addr, size, _):
+        nonlocal current
         if addr in want and len(saved[addr]) < a.per_function:
             rsp = uc.reg_read(UC_X86_REG_RSP)
             ret = struct.unpack('<Q', uc.mem_read(rsp, 8))[0]
-            saved[addr].append((h.save(rsp), ret, rsp))
+            saved[addr].append((h.save(rsp, current), ret, rsp))
             if len(saved[addr]) >= a.per_function:
                 want.discard(addr)
     hooks = [mu.hook_add(UC_HOOK_CODE, on_entry, begin=va, end=va) for va in h.recon]
     n = 0
+    current = (0, 0)
     for z in a.zones:
         for src, us in blocks_of(z):
             if not want or (a.blocks and n >= a.blocks):
                 break
+            current = (len(src), us)
             h.o.decompress(src, us)
             n += 1
     for hk in hooks:
         mu.hook_del(hk)
     print(f'{n} blocks decompressed by the original; states saved for {sum(len(v) for v in saved.values())} calls')
     failed = Counter()
-    for va, (sym, rec) in sorted(h.recon.items()):
+    for va, (sym, rec, value) in sorted(h.recon.items()):
         states = saved.get(va, [])
         if not states:
             print(f'  {va:X}  {sym}: untestable (not reached by these blocks)')
             continue
         bad = 0
         for st, ret, rsp in states:
-            want_r = h.run_from(st, va, ret, rsp)
-            got_r = h.run_from(st, rec, ret, rsp)
+            want_r = h.run_from(st, va, ret, rsp, value)
+            got_r = h.run_from(st, rec, ret, rsp, value)
             if want_r != got_r or want_r[0] in ('fault', 'no return'):
                 if bad == 0 and a.verbose:
                     print('    first difference:', describe(want_r, got_r))
