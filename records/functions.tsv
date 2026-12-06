@@ -31,3 +31,7 @@ oo2core_7_win64	180043610	compiles	src/oodle/newlz_offsets.c	identical to the or
 oo2core_7_win64	180054B60	compiles	src/oodle/newlz_offsets.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	180048E10	compiles	src/oodle/newlz_arrays.c	identical to the original on 300 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	180043D40	compiles	src/oodle/newlz_arrays.c	identical to the original on 300 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	180046510	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	180001000	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	1800469B0	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	180046DA0	compiles	src/oodle/newlz_arrays_huff.c	not reached by the game's data (Huffman arrays shorter than 9 bytes); untestable until such input is found

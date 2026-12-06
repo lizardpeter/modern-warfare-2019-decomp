@@ -121,9 +121,30 @@ S64 FUN_180054b60(U64 *fwd, U64 *bwd, U32 *out, U32 *out_end, S64 count);
 
 /* newlz_arrays.cpp: byte arrays (raw, or one of the entropy coders) */
 S64 FUN_180043d40(U32 type, U8 **out, U8 *p, U8 *end, U64 *len, S64 max_len, U8 *scratch, U8 *scratch_end);
-S64 FUN_180046510(U8 *p, S64 comp, U8 *dst, U64 raw, S32 type4);
+S64 FUN_180046510(U8 *p, S64 comp, U8 *dst, U64 raw, U8 type4);
 S64 FUN_180048330(U8 *p, S64 comp, U8 *dst, S64 raw, U8 *scratch, U8 *scratch_end);
 S64 FUN_180048fc0(U8 *p, S64 comp, U8 *dst, U64 raw, U8 *scratch, U8 *scratch_end);
 S64 FUN_18004c700(U8 *p, S64 comp, U8 *dst, S64 raw, U8 *scratch, U8 *scratch_end);
+
+/* newlz_arrays_huff.cpp: Huffman arrays, decoded from three streams (type 2) or two groups of three (type 4) */
+typedef struct {
+    U8 *dst, *dst2;          /* where each group's output starts */
+    U8 *end, *end2;          /* and ends */
+    U8 *f1_end, *f1_end2;    /* where each group's first stream ends (its third starts) */
+    U8 *f1, *b, *f3;         /* the streams: forward, backward from the group's end, forward */
+    U8 *f1b, *bb, *f3b;      /* the second group's */
+    U32 bits[6], cnt[6];     /* bits held and their count, per stream */
+    U16 table[0x800];        /* 11-bit lookup: low byte code length, high byte symbol */
+} HuffState;
+U64 FUN_180046da0(U8 *p, U8 *end);
+S32 FUN_180045930(U64 *rd, U8 *syms, U32 *counts);
+S32 FUN_180045d20(U64 *rd, U8 *syms, U32 *counts);
+U8 FUN_180045780(U32 *first, U32 *next, U8 *tab, U8 *syms);
+void FUN_180044c90(U16 *table, U8 *tab);
+U8 FUN_180001000(HuffState *s);
+U8 FUN_180001290(HuffState *s);
+U8 FUN_180001540(HuffState *s);
+U8 FUN_180001a80(HuffState *s);
+U8 FUN_1800469b0(HuffState *s, U16 *table, U8 type4);
 
 #endif
