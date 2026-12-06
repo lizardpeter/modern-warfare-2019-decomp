@@ -137,6 +137,13 @@ typedef struct {
     U16 table[0x800];        /* 11-bit lookup: low byte code length, high byte symbol */
 } HuffState;
 U64 FUN_180046da0(U8 *p, U8 *end);
+typedef struct {
+    U8 *p, *end;
+    U32 bit;                 /* bits of *p already used */
+} ByteReader;
+S64 FUN_18004a6a0(U8 *out, S64 n, ByteReader *r);
+S64 FUN_18004a380(U8 *out, S64 n, U32 mode, ByteReader *r);
+S32 FUN_18004a040(U16 *runs, S32 n, S32 extra, U8 *lens_end, U64 *rd);
 S32 FUN_180045930(U64 *rd, U8 *syms, U32 *counts);
 S32 FUN_180045d20(U64 *rd, U8 *syms, U32 *counts);
 U8 FUN_180045780(U32 *first, U32 *next, U8 *tab, U8 *syms);

@@ -421,3 +421,134 @@ S64 FUN_180046510(U8 *p, S64 comp, U8 *dst, U64 raw, U8 type4)
     ok = FUN_1800469b0(&fr.s, fr.s.table, type4);
     return ok != 0 ? comp : -1;
 }
+
+#include <smmintrin.h>
+
+extern const __m128i DAT_1800d08a0, DAT_1800d08b0, DAT_1800d08d0, DAT_1800d08e0, DAT_1800d08f0;
+
+/* The newer code-length encoding: an 8-bit symbol count, how many runs of consecutive symbols follow, the lengths
+ * as zero-run-coded deltas (FUN_18004a6a0, then FUN_18004a380), turned into lengths by a SIMD prefix sum and
+ * checked to be at most 11; then the runs (FUN_18004a040) name the symbols. Fills syms per length (next[] holds
+ * each length's next slot) and returns the symbol count, or -1. */
+// 180045930  newlz_arrays_huff.cpp
+S32 FUN_180045930(U64 *rd, U8 *syms, U32 *next)
+{
+    U8 buf[0x210];
+    U16 runs[0x110];
+    ByteReader lr;
+    U64 v = rd[2], pos = rd[3] + 10, top2 = v >> 0x3e, w, t;
+    U8 *p = (U8 *)rd[0], *p2, *e2;
+    U32 n = (U32)((v << 2) >> 0x38) + 1, extra = 0, cl;
+    S64 r, c;
+    S32 k, i;
+    __m128i x0, x1, x2, x3, x4, x5, x6, x11, *at;
+    if (n < 2) {
+        return -1;
+    }
+    if (n != 0x100) {
+        U32 m = 0x101 - n, d, bits, thr, x;
+        if ((S32)n < (S32)m) {
+            m = n;
+        }
+        d = m * 2;
+        bits = (U32)(31 - __builtin_clz(d - 1)) + 1;
+        thr = (1u << (bits & 0x1f)) - d;
+        x = (U32)((v << 10) >> ((0x40 - bits) & 0x3f));
+        extra = (U32)((S32)x >> 1);
+        if ((S32)extra < (S32)thr) {
+            pos += bits - 1;
+        }
+        else {
+            extra = x - thr;
+            pos += bits;
+        }
+    }
+    c = 0x3f - (S64)pos;
+    lr.p = p - ((U64)(c + 7) >> 3);
+    lr.bit = (U32)(-(S32)c) & 7;
+    lr.end = (U8 *)rd[1];
+    r = FUN_18004a6a0(buf, (S64)(U32)(extra + n), &lr);
+    if (r != (S64)(U32)(extra + n)) {
+        return -1;
+    }
+    *(U64u *)(buf + (U32)(extra + n)) = 0;
+    *(U64u *)(buf + (U32)(extra + n) + 8) = 0;
+    r = FUN_18004a380(buf, (S64)n, (U32)top2, &lr);
+    if (r != (S64)n) {
+        return -1;
+    }
+    e2 = lr.end;
+    p2 = lr.p;
+    t = (U64)(S64)(S32)(0 < e2 - p2 ? *p2 : 0) << 0x38;
+    p2++;
+    if (e2 - p2 < 8) {
+        w = FUN_180046da0(p2, e2);
+    }
+    else {
+        w = __builtin_bswap64(*(U64u *)p2);
+    }
+    cl = lr.bit;
+    w = (w >> 8) | t;
+    rd[1] = (U64)e2;
+    rd[2] = w << (cl & 0x3f);
+    rd[3] = (U64)cl + 7;
+    rd[0] = (U64)(p2 + 6);
+    /* deltas (zigzag, then prefix-summed) to lengths, 16 at a time; all must stay at most 11 */
+    x6 = _mm_load_si128(&DAT_1800d08b0);
+    x5 = _mm_load_si128(&DAT_1800d08d0);
+    x4 = x6;
+    at = (__m128i *)(buf + n);
+    x11 = _mm_loadu_si128(at);
+    _mm_storeu_si128(at, _mm_setzero_si128());
+    if (n != 0) {
+        U8 *q = buf;
+        U32 groups = ((n - 1) >> 4) + 1;
+        do {
+            x1 = _mm_loadu_si128((const __m128i *)q);
+            x5 = _mm_unpackhi_epi8(x5, x5);
+            x5 = _mm_unpackhi_epi8(x5, x5);
+            q += 0x10;
+            x0 = _mm_and_si128(_mm_load_si128(&DAT_1800d08a0), x1);
+            x1 = _mm_srli_epi16(x1, 1);
+            x3 = _mm_sub_epi8(_mm_setzero_si128(), x0);
+            x1 = _mm_and_si128(x1, _mm_load_si128(&DAT_1800d08f0));
+            x3 = _mm_xor_si128(x3, x1);
+            x0 = _mm_add_epi8(_mm_slli_si128(x3, 1), x3);
+            x1 = _mm_add_epi8(_mm_slli_si128(x0, 2), x0);
+            x0 = _mm_add_epi8(_mm_slli_si128(x1, 4), x1);
+            x1 = _mm_add_epi8(_mm_slli_si128(x0, 8), x0);
+            x0 = _mm_shuffle_epi32(x5, 0xff);
+            x5 = _mm_add_epi8(x1, x0);
+            x2 = _mm_add_epi8(_mm_slli_si128(x1, 1), x0);
+            x2 = _mm_srli_epi16(x2, 2);
+            x2 = _mm_and_si128(x2, _mm_load_si128(&DAT_1800d08e0));
+            x2 = _mm_add_epi8(x2, x3);
+            x0 = _mm_add_epi8(_mm_load_si128(&DAT_1800d08a0), x2);
+            x4 = _mm_max_epu8(x4, x2);
+            _mm_storeu_si128((__m128i *)(q - 0x10), x0);
+        } while (--groups != 0);
+    }
+    x4 = _mm_cmpeq_epi8(x4, x6);
+    if (_mm_movemask_epi8(x4) != 0xffff) {
+        return -1;
+    }
+    _mm_storeu_si128(at, x11);
+    k = FUN_18004a040(runs, (S32)n, (S32)extra, buf + n, rd);
+    if (k < 0) {
+        return -1;
+    }
+    {
+        U8 *lp = buf;
+        for (i = 0; i < k; i++) {
+            U32 sym = runs[i * 2], cnt = runs[i * 2 + 1];
+            do {
+                U8 len = *lp++;
+                U32 slot = next[len];
+                syms[slot] = (U8)sym;
+                sym++;
+                next[len] = slot + 1;
+            } while (--cnt != 0);
+        }
+    }
+    return (S32)n;
+}
