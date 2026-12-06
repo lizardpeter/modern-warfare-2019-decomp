@@ -271,12 +271,13 @@ S64 FUN_180046510(U8 *p, S64 comp, U8 *dst, U64 raw, U8 type4)
      * by length order, the per-length symbol positions (two sets) and the symbols */
     struct {
         U64 rd[4];
+        U64 spill[2];
         HuffState s;
         U8 tab[0x1020];
         U32 next[12];
         U32 first[12];
         U8 syms[0x500];
-    } fr;
+    } __attribute__((aligned(16))) fr;
     U8 *end = p + comp, *q;
     U64 v, t;
     S32 n, k, neg;
@@ -916,4 +917,164 @@ U8 FUN_18004ac90(U16 *out, ByteReader *r, U8 *lens, U32 pairs)
     r->p += bit >> 3;
     r->bit = bit & 7;
     return 1;
+}
+
+extern const __m128i DAT_1800d08c0; /* sixteen 11s */
+
+/* The two lookup halves by code order, from the code lengths: tab[0..0x800) the length of each 11-bit prefix and
+ * tab[0x810..) its symbol (lengths 1 to 10 fill 2^(11-len) slots each, 11 one). Stores are 16 bytes wide, the
+ * rest aligned, so up to 15 bytes past a span are written too. Returns 1 if the codes fill the table exactly. */
+// 180045780  newlz_arrays_huff.cpp
+U8 FUN_180045780(U32 *first, U32 *next, U8 *tab, U8 *syms)
+{
+    U32 pos = 0, len, c, s, span, step, k;
+    U8 *d, *e, *a, *sp;
+    __m128i x;
+    for (len = 1; len < 0xb; len++) {
+        s = first[len];
+        c = next[len] - s;
+        if (c == 0) {
+            continue;
+        }
+        span = c << ((0xb - len) & 0x1f);
+        step = 1u << ((0xb - len) & 0x1f);
+        if (0x800 < span + pos) {
+            return 0;
+        }
+        x = _mm_set1_epi8((char)len);
+        d = tab + pos;
+        e = d + span;
+        _mm_storeu_si128((__m128i *)d, x);
+        if (0x10 < (S64)span) {
+            a = (U8 *)((U64)(d + 0x10) & 0xfffffffffffffff0ull);
+            do {
+                _mm_store_si128((__m128i *)a, x);
+                a += 0x10;
+            } while (a < e);
+        }
+        sp = syms + s;
+        for (k = c; k != 0; k--) {
+            x = _mm_set1_epi8((char)*sp);
+            d = tab + 0x810 + pos;
+            e = d + step;
+            _mm_storeu_si128((__m128i *)d, x);
+            if (0x10 < (S64)step) {
+                a = (U8 *)((U64)(d + 0x10) & 0xfffffffffffffff0ull);
+                do {
+                    _mm_store_si128((__m128i *)a, x);
+                    a += 0x10;
+                } while (a < e);
+            }
+            pos += step;
+            sp++;
+        }
+    }
+    s = first[0xb];
+    c = next[0xb] - s;
+    if (c != 0) {
+        U32 np = c + pos;
+        if (0x800 < np) {
+            return 0;
+        }
+        x = _mm_load_si128(&DAT_1800d08c0);
+        d = tab + pos;
+        e = d + c;
+        _mm_storeu_si128((__m128i *)d, x);
+        if (0x10 < (S64)c) {
+            a = (U8 *)((U64)(d + 0x10) & 0xfffffffffffffff0ull);
+            do {
+                _mm_store_si128((__m128i *)a, x);
+                a += 0x10;
+            } while (a < e);
+        }
+        FUN_1800bf540(tab + 0x810 + pos, syms + s, c);
+        pos = np;
+    }
+    return pos == 0x800;
+}
+
+extern U16 DAT_1800cf7a0[]; /* 11-bit bit reversal, in steps */
+
+/* The 11-bit lookup itself: interleaves length and symbol into 16-bit entries, indexed by the bit-reversed code
+ * (the streams are read LSB first), 64 entries per round by unpacking 8 rows of 8. */
+// 180044C90  newlz_arrays_huff.cpp
+void FUN_180044c90(U16 *table, U8 *tab)
+{
+    U8 *o = (U8 *)table + 0x400;
+    U64 i = 0;
+    __m128i x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11;
+#define L(off) _mm_loadl_epi64((const __m128i *)(t + (off)))
+    do {
+        U8 *t = tab + DAT_1800cf7a0[i];
+        i += 8;
+        o += 0x10;
+        x0 = L(0x810);
+        x11 = L(0);
+        x10 = L(0x400);
+        x8 = L(0x200);
+        x9 = L(0x600);
+        x1 = L(0x100);
+        x2 = L(0x500);
+        x3 = L(0x300);
+        x4 = L(0x700);
+        x11 = _mm_unpacklo_epi8(x11, x0);
+        x0 = L(0xc10);
+        x7 = x11;
+        x10 = _mm_unpacklo_epi8(x10, x0);
+        x0 = L(0xa10);
+        x6 = x10;
+        x8 = _mm_unpacklo_epi8(x8, x0);
+        x0 = L(0xe10);
+        x9 = _mm_unpacklo_epi8(x9, x0);
+        x0 = L(0x910);
+        x1 = _mm_unpacklo_epi8(x1, x0);
+        x0 = L(0xd10);
+        x2 = _mm_unpacklo_epi8(x2, x0);
+        x0 = L(0xb10);
+        x7 = _mm_unpacklo_epi16(x7, x1);
+        x5 = x7;
+        x3 = _mm_unpacklo_epi8(x3, x0);
+        x0 = L(0xf10);
+        x11 = _mm_unpackhi_epi16(x11, x1);
+        x1 = x9;
+        x4 = _mm_unpacklo_epi8(x4, x0);
+        x6 = _mm_unpacklo_epi16(x6, x2);
+        x10 = _mm_unpackhi_epi16(x10, x2);
+        x0 = _mm_unpacklo_epi16(x8, x3);
+        x1 = _mm_unpacklo_epi16(x1, x4);
+        x9 = _mm_unpackhi_epi16(x9, x4);
+        x4 = x11;
+        x5 = _mm_unpacklo_epi16(x5, x0);
+        x7 = _mm_unpackhi_epi16(x7, x0);
+        x8 = _mm_unpackhi_epi16(x8, x3);
+        x0 = x6;
+        x3 = x10;
+        x2 = x5;
+        x0 = _mm_unpacklo_epi16(x0, x1);
+        x6 = _mm_unpackhi_epi16(x6, x1);
+        x4 = _mm_unpacklo_epi16(x4, x8);
+        x1 = x7;
+        x2 = _mm_unpacklo_epi16(x2, x0);
+        x5 = _mm_unpackhi_epi16(x5, x0);
+        x3 = _mm_unpacklo_epi16(x3, x9);
+        x0 = x4;
+        _mm_store_si128((__m128i *)(o - 0x410), x2);
+        _mm_store_si128((__m128i *)(o + 0x3f0), x5);
+        x0 = _mm_unpacklo_epi16(x0, x3);
+        x11 = _mm_unpackhi_epi16(x11, x8);
+        x10 = _mm_unpackhi_epi16(x10, x9);
+        x1 = _mm_unpacklo_epi16(x1, x6);
+        x7 = _mm_unpackhi_epi16(x7, x6);
+        x4 = _mm_unpackhi_epi16(x4, x3);
+        _mm_store_si128((__m128i *)(o - 0x10), x1);
+        _mm_store_si128((__m128i *)(o + 0x7f0), x7);
+        _mm_store_si128((__m128i *)(o - 0x210), x0);
+        _mm_store_si128((__m128i *)(o + 0x5f0), x4);
+        x0 = x11;
+        x11 = _mm_unpackhi_epi16(x11, x10);
+        x0 = _mm_unpacklo_epi16(x0, x10);
+        _mm_store_si128((__m128i *)(o + 0x1f0), x0);
+        _mm_store_si128((__m128i *)(o + 0x9f0), x11);
+    } while (i < 0x100);
+#undef L
 }

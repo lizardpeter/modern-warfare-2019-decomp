@@ -40,3 +40,5 @@ oo2core_7_win64	18004A6A0	compiles	src/oodle/newlz_arrays_huff.c	identical to th
 oo2core_7_win64	18004A380	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	18004A040	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	18004AC90	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	180045780	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	180044C90	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
