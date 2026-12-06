@@ -28,3 +28,4 @@ oo2core_7_win64	1800564E0	compiles	src/oodle/newlz_offsets.c	identical to the or
 oo2core_7_win64	180058090	compiles	src/oodle/newlz_offsets.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	1800430F0	compiles	src/oodle/newlz_offsets.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	180043610	compiles	src/oodle/newlz_offsets.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	180054B60	compiles	src/oodle/newlz_offsets.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it

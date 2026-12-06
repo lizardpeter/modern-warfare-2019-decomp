@@ -23,11 +23,11 @@ S32 FUN_1800550a0(U8 *p, U8 *end, U8 *offs8, U8 *offs8_low, S64 noffs, U32 scali
                   U32 *offs32, U32 *lens32, S64 end_pos, U8 flags, U32 excess_u)
 {
     S64 excess = (S32)excess_u;
-    /* one block, as on the original's stack: the large lengths (512), scratch for their decoder, and the
-     * safe space short streams are copied into so 8-byte reads stay in bounds */
+    /* one block, as on the original's stack: the large lengths (512 and a little slack the decoder may write
+     * before it checks), and the safe space short streams are copied into so 8-byte reads stay in bounds */
     U8 area[0x8c0];
     U32 *large = (U32 *)area;
-    U32 *tmp = (U32 *)(area + 0x800);
+    U32 *large_end = (U32 *)(area + 0x800);
     U8 *buf = area + 0x850;
     U8 *e, *f, *b, *flim, *blim;
     U64 fwd, bwd;
@@ -199,7 +199,7 @@ S32 FUN_1800550a0(U8 *p, U8 *end, U8 *offs8, U8 *offs8_low, S64 noffs, U32 scali
         sb[1] = (U64)blim;
         sb[2] = bwd;
         sb[3] = (U64)bpos;
-        nlarge = FUN_180054b60(sf, sb, large, tmp, count);
+        nlarge = FUN_180054b60(sf, sb, large, large_end, count);
         if (nlarge < 0) {
             return offsets_error(0x717, "OODLE ERROR : corruption : invalid excess stream\n");
         }
@@ -884,4 +884,144 @@ void FUN_1800430f0(U32 *offs32, S64 n, U32 scaling, U8 *low)
     for (; i < n; i++) {
         offs32[i] = offs32[i] * scaling - low[i];
     }
+}
+
+/* Large lengths: gamma codes (n leading zero bits; the value is the top 2n + 7 bits of the window, minus 64),
+ * alternating between the forward and the backward stream until the two meet. Each reader
+ * is {position, limit, bits, bit count}. Returns how many were decoded (which must be `count` when that is
+ * nonzero), or -1. */
+static S64 gamma_bits(U64 v)
+{
+    return (S64)__builtin_clzll(v) * 2 + 7;
+}
+
+static S64 large_done(S32 *p, S32 *out, S32 *out_end, S64 count)
+{
+    S64 n;
+    if (out_end < p) {
+        return -1;
+    }
+    n = p - out;
+    if (count != 0 && count != n) {
+        return -1;
+    }
+    return n;
+}
+
+// 180054B60  newlz_offsets.cpp
+S64 FUN_180054b60(U64 *fwd, U64 *bwd, U32 *out_u, U32 *out_end_u, S64 count)
+{
+    S32 *out = (S32 *)out_u, *out_end = (S32 *)out_end_u, *p;
+    S64 bpos = (S64)bwd[3], fpos = (S64)fwd[3], nb1, nb2;
+    U64 bv = bwd[2], fv = fwd[2], v1, v2, t;
+    U8 *b = (U8 *)bwd[0], *f = (U8 *)fwd[0], *b2, *vb1, *vb2;
+    U64 buf[8];
+    S64 pre, post;
+    buf[0] = buf[1] = buf[2] = buf[3] = buf[4] = buf[5] = buf[6] = buf[7] = 0;
+    vb1 = f - (0x3f - fpos) / 8;
+    vb2 = b + (0x3f - bpos) / 8;
+    if (vb2 < vb1) {
+        FUN_180092bc0();
+        if (PTR_OodleCore_Plugin_Printf_Default_1800f43b0 != 0) {
+            PTR_OodleCore_Plugin_Printf_Default_1800f43b0(0, OFFSETS_FILE, 0x4fe,
+                                                          "OODLE ERROR : corruption : vb1_init <= vb2_init\n");
+        }
+        FUN_180092bb0();
+        return -1;
+    }
+    p = out;
+    /* four at a time while more than 32 bytes separate the streams */
+    while (0x20 < b - f) {
+        if (out_end < p) {
+            return -1;
+        }
+        fv |= __builtin_bswap64(*(U64u *)f) >> ((0x3f - fpos) & 0x3f);
+        f += fpos >> 3;
+        bv |= *(U64u *)(b - 8) >> ((0x3f - bpos) & 0x3f);
+        b2 = b - (bpos >> 3);
+        if (fv < 0x8000000000000ull) {
+            return -1;
+        }
+        nb1 = gamma_bits(fv);
+        fpos = fpos + nb1 - (fpos >> 3) * 8;
+        if (bv < 0x8000000000000ull) {
+            return -1;
+        }
+        nb2 = gamma_bits(bv);
+        bpos = bpos + nb2 - (bpos >> 3) * 8;
+        p[0] = (S32)(fv >> ((0x40 - nb1) & 0x3f)) - 0x40;
+        p[1] = (S32)(bv >> ((0x40 - nb2) & 0x3f)) - 0x40;
+        t = *(U64u *)f;
+        f += fpos >> 3;
+        v1 = __builtin_bswap64(t) >> ((0x3f - fpos) & 0x3f) | fv << (nb1 & 0x3f);
+        b = b2 - (bpos >> 3);
+        v2 = *(U64u *)(b2 - 8) >> ((0x3f - bpos) & 0x3f) | bv << (nb2 & 0x3f);
+        if (v1 < 0x8000000000000ull) {
+            return -1;
+        }
+        nb1 = gamma_bits(v1);
+        fpos = fpos + nb1 - (fpos >> 3) * 8;
+        fv = v1 << (nb1 & 0x3f);
+        if (v2 < 0x8000000000000ull) {
+            return -1;
+        }
+        nb2 = gamma_bits(v2);
+        bv = v2 << (nb2 & 0x3f);
+        bpos = bpos + nb2 - (bpos >> 3) * 8;
+        p[2] = (S32)(v1 >> ((0x40 - nb1) & 0x3f)) - 0x40;
+        p[3] = (S32)(v2 >> ((0x40 - nb2) & 0x3f)) - 0x40;
+        p += 4;
+    }
+    /* the rest from a zero-padded copy, checking that the streams have not crossed */
+    pre = f - vb1;
+    if (8 <= pre) {
+        pre = 8;
+    }
+    post = vb2 - b;
+    if (8 <= post) {
+        post = 8;
+    }
+    FUN_1800bf540((U8 *)(buf + 3) - pre, f - pre, (U64)(post + pre + (b - f)));
+    b = (U8 *)(buf + 3) + (b - f);
+    f = (U8 *)(buf + 3);
+    vb2 = b + (0x3f - bpos) / 8;
+    for (; p <= out_end; p += 2) {
+        S64 r;
+        t = *(U64u *)f;
+        f += fpos >> 3;
+        r = fpos - (fpos >> 3) * 8;
+        v1 = fv | __builtin_bswap64(t) >> ((0x3f - fpos) & 0x3f);
+        if (v1 < 0x8000000000000ull) {
+            if (f - (0x32 - r) / 8 <= vb2) {
+                return -1;
+            }
+            return large_done(p, out, out_end, count);
+        }
+        nb1 = gamma_bits(v1);
+        fpos = r + nb1;
+        fv = v1 << (nb1 & 0x3f);
+        vb1 = f - (0x3f - fpos) / 8;
+        if (vb2 < vb1) {
+            return large_done(p, out, out_end, count);
+        }
+        p[0] = (S32)(v1 >> ((0x40 - nb1) & 0x3f)) - 0x40;
+        r = bpos - (bpos >> 3) * 8;
+        v2 = bv | *(U64u *)(b - 8) >> ((0x3f - bpos) & 0x3f);
+        b -= bpos >> 3;
+        if (v2 < 0x8000000000000ull) {
+            if (vb1 <= b + (0x32 - r) / 8) {
+                return -1;
+            }
+            return large_done(p + 1, out, out_end, count);
+        }
+        nb2 = gamma_bits(v2);
+        bpos = r + nb2;
+        bv = v2 << (nb2 & 0x3f);
+        vb2 = b + (0x3f - bpos) / 8;
+        if (vb2 < vb1) {
+            return large_done(p + 1, out, out_end, count);
+        }
+        p[1] = (S32)(v2 >> ((0x40 - nb2) & 0x3f)) - 0x40;
+    }
+    return -1;
 }

@@ -117,6 +117,6 @@ U8 FUN_180057bb0(OffsetsIn *in);
 U8 FUN_1800560b0(OffsetsIn *in);
 U8 FUN_180058090(OffsetsIn *in);
 void FUN_1800430f0(U32 *offs32, S64 n, U32 scaling, U8 *low);
-S64 FUN_180054b60(U64 *fwd, U64 *bwd, U32 *out, U32 *tmp, S64 count);
+S64 FUN_180054b60(U64 *fwd, U64 *bwd, U32 *out, U32 *out_end, S64 count);
 
 #endif
