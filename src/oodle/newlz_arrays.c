@@ -137,3 +137,44 @@ S64 FUN_180043d40(U32 type, U8 **out, U8 *p, U8 *end, U64 *len, S64 max_len, U8 
     *len = (U64)raw;
     return data + comp - p;
 }
+
+/* Type 5: several arrays, concatenated into the destination (count in the low 7 bits of the first byte, at least
+ * 2), or with the top bit set the indexed form (FUN_18004c8c0). Returns the bytes used, or -1. */
+// 18004C700  newlz_arrays.cpp
+S64 FUN_18004c700(U8 *p, S64 comp, U8 *dst, S64 raw, U8 *scratch, U8 *scratch_end)
+{
+    U8 *end = p + comp, *q, *dend;
+    U32 n;
+    S32 i;
+    U64 len, x;
+    U8 *parts;
+    S64 r;
+    if (comp < 6) {
+        return -1;
+    }
+    n = *p & 0x7f;
+    if ((S32)n < 2) {
+        return -1;
+    }
+    if ((*p & 0x80) != 0) {
+        r = FUN_18004c8c0(p, end, dst, dst + raw, &parts, &len, 1, &x, 1, scratch, scratch_end);
+        if (r < 0) {
+            return -1;
+        }
+        return len != (U64)raw ? -1 : r;
+    }
+    q = p + 1;
+    dend = dst + raw;
+    for (i = 0; i < (S32)n; i++) {
+        r = FUN_180048e10(&dst, q, end, &len, dend - dst, 1, scratch, scratch_end);
+        if (r < 0) {
+            return -1;
+        }
+        q += r;
+        dst = dst + len;
+    }
+    if (dst != dend) {
+        return -1;
+    }
+    return q - p;
+}

@@ -125,6 +125,8 @@ S64 FUN_180046510(U8 *p, S64 comp, U8 *dst, U64 raw, U8 type4);
 S64 FUN_180048330(U8 *p, S64 comp, U8 *dst, S64 raw, U8 *scratch, U8 *scratch_end);
 S64 FUN_180048fc0(U8 *p, S64 comp, U8 *dst, U64 raw, U8 *scratch, U8 *scratch_end);
 S64 FUN_18004c700(U8 *p, S64 comp, U8 *dst, S64 raw, U8 *scratch, U8 *scratch_end);
+S64 FUN_18004c8c0(U8 *p, U8 *end, U8 *dst, U8 *dst_end, U8 **parts, U64 *len, S64 count, U64 *x, U8 copy,
+                  U8 *scratch, U8 *scratch_end);
 
 /* newlz_arrays_huff.cpp: Huffman arrays, decoded from three streams (type 2) or two groups of three (type 4) */
 typedef struct {

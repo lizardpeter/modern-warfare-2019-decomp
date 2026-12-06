@@ -44,3 +44,4 @@ oo2core_7_win64	180045780	compiles	src/oodle/newlz_arrays_huff.c	identical to th
 oo2core_7_win64	180044C90	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	180045D20	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 136 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	180001540	compiles	src/oodle/newlz_arrays_huff.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	18004C700	compiles	src/oodle/newlz_arrays.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); the indexed form (FUN_18004c8c0) is not reached by the game's data
