@@ -29,12 +29,39 @@ and each function's `// <VA>  <file>` tag names the file its own log lines name.
   stores into them, MSVC's code does not) and DLL globals. Inputs are therefore real calls with real data, not synthetic.
 - Unicorn's `emu_start(until=...)` does not stop at an address inside code it translated earlier; the harness
   returns to a stop address of its own instead.
-- rax is compared only for functions that return a value (the build records which, from each definition): a
-  `void` function leaves whatever its last call left there, which no caller reads.
+- rax is compared only as wide as the return type (the build records the width from each definition): a `void`
+  function leaves whatever its last call left there, and a function returning a byte or `int` defines only al or
+  eax.
+- Parameters must have the original's width too: a caller passing a byte (e.g. FUN_180043d40's `type == 4` to
+  FUN_180046510) writes only that byte of the stack slot, so reading it as `int` picks up stale bytes.
+- Where a callee works on its caller's locals through a pointer (the Huffman decoder state with its table at +0x90,
+  the tANS state, the offset decoder's safe space next to its large-length buffer), the reconstruction keeps the
+  original frame's layout and alignment in a struct, since the callee may read or write past the part it is given.
 - The decoder picks code paths by CPU features (FUN_1800b46f0 stores SSE2..AVX2/BMI bits at 1800F5F50, tested by
   the decoders, e.g. bit 0x80 BMI2 at 180044FCB): the harness runs Unicorn's CPU, so the paths it takes are the
   ones tested.
 - Checked: a changed constant (the compressor for decoder type 6) fails every call.
+
+## Reconstructed
+
+All 56 functions the game's data reaches are reconstructed, by file:
+
+| File | Functions |
+|---|---|
+| `oodlelzcompressors.c`, `oodlelzdecoder.c` | OodleLZ_Decompress, OodleLZDecoder_DecodeSome, decoder creation and sizing, header parsers |
+| `newlz.c` | the Kraken quantum decoder (FUN_1800094f0), its LZ parse (FUN_18000a840) and the raw and delta literal copiers |
+| `newlz_offsets.c` | offsets and lengths: plain, SSE4.1 and scaled offset decoders, large lengths, offset scaling |
+| `newlz_arrays.c` | byte-array headers, multi arrays (type 5), run-length arrays (type 3) |
+| `newlz_arrays_huff.c` | Huffman arrays: both code-length encodings and their helpers, lookup tables, 3- and 6-stream loops, tails |
+| `newlz_arrays_tans.c` | tANS arrays: counts, table, fast loop, tail |
+| `plugins.c`, `rrlzh_lzhlw_shared.c` | plugin defaults, CPU feature detection, block and chunk headers |
+
+SIMD code is written with the same intrinsics, instruction for instruction (the build marks those functions with
+`target("ssse3")` or `target("sse4.1")`); the hand-written assembly loops (FUN_180001000, FUN_180001540,
+FUN_180002420) are C that performs the same loads and stores. Paths for other CPUs (the BMI2 loops FUN_180001290,
+FUN_180001a80, FUN_180002680; the pre-SSE4.1 offset decoders FUN_180055950, FUN_1800560b0) and the phase-split
+helpers (FUN_180043f40, FUN_18004c8c0) are not reached under the emulator's CPU and data, so they are still the
+original's.
 
 Status per function is in `records/functions.tsv` (build `oo2core_7_win64`). The test needs the DLL and zones from
 R2, so it runs locally for now; `matches` waits for a CI job that fetches them.
