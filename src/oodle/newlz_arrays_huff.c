@@ -1242,3 +1242,174 @@ done:
     rd[1] = (U64)end;
     return total;
 }
+
+/* The fast loop for type 4 (two groups of three streams, decoded together): 30 symbols per round, 5 per stream.
+ * Each refill reads 8 bytes with a sentinel top bit (the backward streams byte-swapped), so after the round the
+ * bits used are the sentinel's leading zeros plus the last code's length. Hand-written assembly in the original;
+ * it leaves each stream byte-aligned with its partial byte in bits/cnt for FUN_1800469b0, and fails if a group's
+ * streams crossed. */
+static U8 huff_sym_r(U64 *x, const U16 *table)
+{
+    U16 e = table[*x & 0x7ff];
+    *x >>= (e & 0xff);
+    return (U8)(e >> 8);
+}
+
+static U64 huff_last(U64 x, const U16 *table)
+{
+    /* the round's last symbol: its entry plus the sentinel's leading zeros (only the low byte is used) */
+    U16 e = table[x & 0x7ff];
+    return (U64)__builtin_clzll(x) + e;
+}
+
+// 180001540  newlz_arrays_huff.cpp
+U8 FUN_180001540(HuffState *s)
+{
+    U8 *f1, *b, *f3, *f1b, *bb, *f3b, *dst, *dst2;
+    U64 c[6], x[6];
+    const U16 *t = s->table;
+    S32 k;
+    c[0] = c[1] = c[2] = c[3] = c[4] = c[5] = 0;
+    if ((U64)(s->end2 - s->dst2) < 0xf) {
+        return 1;
+    }
+    f1 = s->f1;
+    b = s->b;
+    f3 = s->f3;
+    if ((U64)(b - f3) < 8) {
+        return 1;
+    }
+    b -= 8;
+    f1b = s->f1b;
+    bb = s->bb;
+    f3b = s->f3b;
+    if ((U64)(bb - f3b) < 8) {
+        return 1;
+    }
+    bb -= 8;
+    s->end2 -= 0xe;
+    dst = s->dst;
+    dst2 = s->dst2;
+    for (;;) {
+        if (f3 < f1 || b < f3) {
+            break;
+        }
+        dst += 0xf;
+        dst2 += 0xf;
+        if (f3b < f1b || bb < f3b) {
+            dst -= 0xf;
+            dst2 -= 0xf;
+            break;
+        }
+        x[0] = (*(U64u *)f1 | 0x8000000000000000ull) >> (c[0] & 0x3f);
+        x[1] = __builtin_bswap64(*(U64u *)b | 0x80) >> (c[1] & 0x3f);
+        x[2] = (*(U64u *)f3 | 0x8000000000000000ull) >> (c[2] & 0x3f);
+        x[3] = (*(U64u *)f1b | 0x8000000000000000ull) >> (c[3] & 0x3f);
+        x[4] = __builtin_bswap64(*(U64u *)bb | 0x80) >> (c[4] & 0x3f);
+        x[5] = (*(U64u *)f3b | 0x8000000000000000ull) >> (c[5] & 0x3f);
+        for (k = -0xf; k < -3; k += 3) {
+            dst[k] = huff_sym_r(&x[0], t);
+            dst[k + 1] = huff_sym_r(&x[1], t);
+            dst[k + 2] = huff_sym_r(&x[2], t);
+            dst2[k] = huff_sym_r(&x[3], t);
+            dst2[k + 1] = huff_sym_r(&x[4], t);
+            dst2[k + 2] = huff_sym_r(&x[5], t);
+        }
+        c[0] = huff_last(x[0], t);
+        dst[-3] = (U8)(t[x[0] & 0x7ff] >> 8);
+        c[1] = huff_last(x[1], t);
+        dst[-2] = (U8)(t[x[1] & 0x7ff] >> 8);
+        c[2] = huff_last(x[2], t);
+        dst[-1] = (U8)(t[x[2] & 0x7ff] >> 8);
+        c[3] = huff_last(x[3], t);
+        dst2[-3] = (U8)(t[x[3] & 0x7ff] >> 8);
+        c[4] = huff_last(x[4], t);
+        dst2[-2] = (U8)(t[x[4] & 0x7ff] >> 8);
+        c[5] = huff_last(x[5], t);
+        dst2[-1] = (U8)(t[x[5] & 0x7ff] >> 8);
+        f1 = s->f1 + ((U8)c[0] >> 3);
+        c[0] &= 7;
+        b -= (U8)c[1] >> 3;
+        c[1] &= 7;
+        f3 += (U8)c[2] >> 3;
+        c[2] &= 7;
+        s->f1 = f1;
+        f1b += (U8)c[3] >> 3;
+        c[3] &= 7;
+        bb -= (U8)c[4] >> 3;
+        c[4] &= 7;
+        f3b += (U8)c[5] >> 3;
+        c[5] &= 7;
+        if (s->end2 <= dst2) {
+            break;
+        }
+    }
+    s->dst = dst;
+    s->dst2 = dst2;
+    s->end2 += 0xe;
+    b += 8;
+    if (f3 < f1) {
+        return 0;
+    }
+    if (b <= f3 && (f3 != b || (c[1] | c[2]) != 0)) {
+        return 0;
+    }
+    bb += 8;
+    if (f3b < f1b) {
+        return 0;
+    }
+    if (bb <= f3b && (f3b != bb || (c[4] | c[5]) != 0)) {
+        return 0;
+    }
+    {
+        U32 n = (U32)c[0];
+        if (c[0] != 0) {
+            s->bits[0] = (U32)*f1 >> (n & 0x1f);
+            f1++;
+            n = 8 - n;
+        }
+        s->f1 = f1;
+        s->cnt[0] = n;
+        n = (U32)c[1];
+        if (c[1] != 0) {
+            s->bits[1] = (U32)b[-1] >> (n & 0x1f);
+            b--;
+            n = 8 - n;
+        }
+        s->b = b;
+        s->cnt[1] = n;
+        n = (U32)c[2];
+        if (c[2] != 0) {
+            s->bits[2] = (U32)*f3 >> (n & 0x1f);
+            f3++;
+            n = 8 - n;
+        }
+        s->f3 = f3;
+        s->cnt[2] = n;
+        n = (U32)c[3];
+        if (c[3] != 0) {
+            s->bits[3] = (U32)*f1b >> (n & 0x1f);
+            f1b++;
+            n = 8 - n;
+        }
+        s->f1b = f1b;
+        s->cnt[3] = n;
+        n = (U32)c[4];
+        if (c[4] != 0) {
+            s->bits[4] = (U32)bb[-1] >> (n & 0x1f);
+            bb--;
+            n = 8 - n;
+        }
+        s->bb = bb;
+        s->cnt[4] = n;
+        n = (U32)c[5];
+        if (c[5] != 0) {
+            s->bits[5] = (U32)*f3b >> (n & 0x1f);
+            f3b++;
+            n = 8 - n;
+        }
+        s->f3b = f3b;
+        s->cnt[5] = n;
+    }
+    return 1;
+}
