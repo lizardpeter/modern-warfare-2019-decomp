@@ -197,15 +197,25 @@ def skeleton(zone_load, header):
     return Skeleton(names, parents, lq, lt, base[:, :4].astype(np.float64), base[:, 4:7].astype(np.float64))
 
 
-def meshes(zone_load):
-    """Yield (xmodelsurfs name, [Mesh per surface]) for every xmodelsurfs asset of a loaded zone."""
+def meshes(zone_load, fetch=None):
+    """Yield (xmodelsurfs name, [Mesh per surface]) for every xmodelsurfs asset of a loaded zone.
+
+    A surface set whose shared data is streamed (flags bit 0) has its data in an .xpak item whose key is the
+    xmodelsurfs's +0x10 (docs/assets/streaming.md); `fetch(key, size)` returns it (e.g. xpak.Pack.item) or None when
+    the pack is not available. Without `fetch`, streamed sets are skipped."""
     z = zone_load
     q = lambda a: struct.unpack("<Q", z.mem.read(a, 8))[0]
     for t, h, _ in z.assets:
         if z.types[t][0] != "xmodelsurfs":
             continue
         shared = q(h + 0x30)
-        blob = z.mem.read(q(shared), _u32(z.mem.read(shared + 8, 4), 0))
+        size, flags = struct.unpack("<II", z.mem.read(shared + 8, 8))
+        if flags & 1:
+            blob = fetch(q(h + 0x10), size) if fetch else None
+            if blob is None:
+                continue
+        else:
+            blob = z.mem.read(q(shared), size)
         count = struct.unpack("<H", z.mem.read(h + 0x38, 2))[0]
         base, out = q(h + 8), []
         compact = getattr(z, "compact_surfaces", {})

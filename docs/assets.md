@@ -39,7 +39,8 @@ streamed data is in `.xpak` packages. Containers are documented in docs/assets/z
   loaders, over 10,532 zones so far: sizes, pointers, counts, strings, asset references (480 structs, 61 types).
 - **Maps** (docs/assets/maps.md): world surfaces (positions, triangles, tangent frames, lightmap UVs, colours, layered
   texture UVs, materials) and placed models (origin, rotation, scale) decoded on `mp_t_gun_course`;
-  `tools/assets/gfx_map.py` reads them. Most of a map's model surfaces are streamed (`.xpak`), which is next.
+  `tools/assets/gfx_map.py` reads them. Most of a map's model surfaces are streamed (`.xpak`): their key is decoded (xmodelsurfs +0x10), most of their packs
+  are in archives not uploaded yet.
 - **Images** (docs/assets/images.md): header, streams and formats (RGBA8, BC1, BC4, BC7) decoded; 3,224 of the gun
   course's images decode from the uploaded packs (`tools/assets/image.py`, `tools/assets/xpak.py`).
 - **Materials** (docs/assets/materials.md): texture table with slot meanings (colour, normal, emissive, height, up to
@@ -63,7 +64,8 @@ streamed data is in `.xpak` packages. Containers are documented in docs/assets/z
   LOD distances are decoded; `tools/assets/xmodel.py` reads them from the original zones (2,512 surfaces checked).
   Also the older 0xC0 "compact" surfaces left in 1,148 transient zones (character bodies, weapon attachments), which no
   exe loads: loaded through an authored transcription of the surfaces loader and decoded (16,251 surfaces).
-  Open: the second direction at +0x2C (likely baked occlusion), +0x3C, streamed surfaces.
+  Streamed surface sets are read from `.xpak` by their key (xmodelsurfs +0x10). Open: the second direction at +0x2C
+  (likely baked occlusion), +0x3C.
 - **Encrypted strings**: 18,464 string literals the exe keeps XOR-encrypted, decrypted
   (analysis/ModernWarfare_TU67/strings_encrypted.tsv, tools/strings_encrypted.py); they name what code is for.
 

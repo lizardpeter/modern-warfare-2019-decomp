@@ -24,6 +24,7 @@ few CPU users (below). Surfaces can also carry **subdivision-surface** data (Ope
 |---|---|---|
 | +0x00 | name | XString (layouts) |
 | +0x08 | surfaces: `count` × 0xD0 | 142EA58B0: read `u16 +0x38 × 0xD0`, then 142EA5CF0 per surface |
+| +0x10 | u64 **stream key** of the shared data when it is streamed: the key of its `.xpak` item | measured (docs/assets/streaming.md) |
 | +0x30 | shared data: 0x10 bytes `{u64 data, u32 size, u32 flags}` | 142EA58B0 → 142EA60F0: reads `size` bytes at `data`; when `flags & 1` the data is streamed instead and 142EB0430 reads an 8-byte stream key |
 | +0x38 | u16 surface count | 142EA58B0 |
 | +0x48 | f32 1.53125 on the body measured, also in each LOD entry of the xmodel (+0x104, +0x144, …) and the surface (+0x8C) | measured; *unknown* |
