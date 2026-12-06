@@ -94,6 +94,11 @@ def main():
         if not f[2].startswith(('FUN_', 'thunk_FUN_')):
             named[f[2]] = int(f[0], 16)
     asm, hybrid, bad = ['.text'], [], []
+    # MSVC-ABI compilers reference _fltused from any object that uses floating point (the SIMD offset decoders
+    # convert through floats); the C runtime defines it and nothing reads it, so the build supplies it as the CRT does
+    if '_fltused' in missing:
+        missing.remove('_fltused')
+        asm += ['.data', '.globl _fltused', '_fltused:', '    .long 0x9875', '.text']
     for s in missing:
         m = re.fullmatch(r'(FUN|DAT|PTR_\w+?|s_\w+?)_([0-9a-fA-F]{9})', s)
         if not m and s not in named:

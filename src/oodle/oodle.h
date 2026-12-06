@@ -13,6 +13,7 @@ typedef int S32;
 typedef unsigned int U32;
 typedef long long S64;
 typedef unsigned long long U64;
+typedef U64 __attribute__((aligned(1))) U64u;   /* an unaligned 8-byte load or store */
 
 /* oodlelzcompressors.cpp: OODLE ERROR reporting (log callback, then the break callback) */
 typedef void (*OodlePrintf)(int verbosity, const char *file, int line, const char *fmt, ...);
@@ -100,5 +101,21 @@ extern const char *DAT_1800f4000[];                          /* names of the lit
 void FUN_18003c5f0(const char *fmt, ...);                    /* a log call compiled out: does nothing */
 S32 FUN_1800550a0(U8 *p, U8 *end, U8 *offs8, U8 *offs8_low, S64 noffs, U32 scaling, U8 *lens8, S64 nlens,
                   U32 *offs32, U32 *lens32, S64 end_pos, U8 flags, U32 excess);
+
+/* newlz_offsets.cpp */
+typedef struct {
+    U8 *offs8, *offs8_end; /* the offsets' byte array */
+    U32 *offs32;           /* their decoded values */
+    U8 *f, *b;             /* the forward and backward bit streams between which the extra bits sit */
+    U32 fbit, bbit;        /* bits already used of f[0] and b[-1] */
+} OffsetsIn;
+extern U32 DAT_1800d2560[32];                                /* (1 << n) - 1 */
+U8 FUN_180055dd0(OffsetsIn *in);
+U8 FUN_180055950(OffsetsIn *in);
+U8 FUN_180057bb0(OffsetsIn *in);
+U8 FUN_1800560b0(OffsetsIn *in);
+U8 FUN_180058090(OffsetsIn *in);
+void FUN_1800430f0(U32 *offs32, S64 n, U32 scaling, U8 *low);
+S64 FUN_180054b60(U64 *fwd, U64 *bwd, U32 *out, U32 *tmp, S64 count);
 
 #endif

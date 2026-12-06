@@ -153,7 +153,6 @@ S64 FUN_18000ad50(S32 mode, U8 *dst, S64 len, S64 window, U8 *parsed)
  * is: bits 0-1 literal run (3: the next long length), bits 2-5 match length - 2 (15: the next long length + 14),
  * bits 6-7 which offset (0-2 a recent one, 3 a new one). Copies move 8 bytes at a time and may write up to 16 bytes
  * past a match, so the loop runs unchecked only while 0x150 bytes from the end, then checks each command. */
-typedef U64 __attribute__((aligned(1))) U64u;
 
 static U64 add8(U64 a, U64 b)
 {
