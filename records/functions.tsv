@@ -50,3 +50,4 @@ oo2core_7_win64	180048330	compiles	src/oodle/newlz_arrays_tans.c	identical to th
 oo2core_7_win64	180051AF0	compiles	src/oodle/newlz_arrays_tans.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	180051B30	compiles	src/oodle/newlz_arrays_tans.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	180002420	compiles	src/oodle/newlz_arrays_tans.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	180048870	compiles	src/oodle/newlz_arrays_tans.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it

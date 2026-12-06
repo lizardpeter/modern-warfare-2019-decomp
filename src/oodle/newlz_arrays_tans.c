@@ -247,3 +247,160 @@ U8 FUN_180002420(TansState *s)
     s->bbit = c;
     return 1;
 }
+
+/* A tANS step in the tail: the entry's byte 4 is the bits to read, byte 5 the symbol, the top half the base. */
+static U8 tans_entry(const U8 *tab, U32 st, U32 *len, U32 *mask, U32 *base)
+{
+    const U8 *e = tab + (U64)st * 8;
+    *len = e[4];
+    *mask = *(const U32 *)e;
+    *base = *(const U16 *)(e + 6);
+    return e[5];
+}
+
+/* The tail, one symbol at a time with 32-bit refills, until the output end; when fewer than 10 bytes separate the
+ * streams they move to a 32-byte copy. The streams must then meet exactly, and the five final states (each below
+ * 256) are the last five bytes. */
+// 180048870  newlz_arrays_tans.cpp
+U8 FUN_180048870(TansState *s)
+{
+    U8 *f = s->f, *b = s->b, *dst, *end;
+    const U8 *tab;
+    U32 x = s->fbits, y = s->bbits, fc = s->fbit, bc = s->bbit;
+    U32 st0, st1, st2, st3, st4, len, mask, base, len1;
+    S64 pad = 0;
+    U8 buf[0x20];
+    if (b < f) {
+        tans_error(0x32a, "OODLE ERROR : corruption : in1 >= in0\n");
+        return 0;
+    }
+    st2 = s->state[2];
+    st3 = s->state[3];
+    st4 = s->state[4];
+    tab = s->entries;
+    dst = s->dst;
+    st0 = s->state[0];
+    st1 = s->state[1];
+    end = s->dst_end5;
+    while (dst < end) {
+        if (b - f < 10) {
+            S64 n;
+            if (pad != 0) {
+                tans_error(0x351, "OODLE ERROR : corruption : final_nbytes == 0\n");
+        return 0;
+            }
+            f -= fc >> 3;
+            fc &= 7;
+            b += bc >> 3;
+            bc &= 7;
+            n = b - f;
+            if (n < 0) {
+                tans_error(0x357, "OODLE ERROR : corruption : in_left >= 0\n");
+        return 0;
+            }
+            FUN_1800bf540(buf, f, (U64)n);
+            b -= n;
+            FUN_1800bf540(buf + 0x20 - n, b, (U64)n);
+            pad = 0x20 - n;
+            f = buf;
+            b = buf + 0x20;
+        }
+        /* forward: st0, st1, st2, st3, st4 */
+        x |= *(U32 *)f << (fc & 0x1f);
+        f += (0x1f - fc) >> 3;
+        fc |= 0x18;
+        *dst++ = tans_entry(tab, st0, &len, &mask, &base);
+        st0 = base + (mask & x);
+        x >>= len & 0x1f;
+        fc -= len;
+        if (end <= dst) {
+            break;
+        }
+        *dst++ = tans_entry(tab, st1, &len1, &mask, &base);
+        fc -= len1;
+        st1 = base + (x & mask);
+        if (end <= dst) {
+            break;
+        }
+        x = *(U32 *)f << (fc & 0x1f) | x >> (len1 & 0x1f);
+        f += (0x1f - fc) >> 3;
+        fc |= 0x18;
+        *dst++ = tans_entry(tab, st2, &len, &mask, &base);
+        st2 = base + (mask & x);
+        x >>= len & 0x1f;
+        fc -= len;
+        if (end <= dst) {
+            break;
+        }
+        *dst++ = tans_entry(tab, st3, &len1, &mask, &base);
+        fc -= len1;
+        st3 = base + (x & mask);
+        if (end <= dst) {
+            break;
+        }
+        x = *(U32 *)f << (fc & 0x1f) | x >> (len1 & 0x1f);
+        f += (0x1f - fc) >> 3;
+        fc |= 0x18;
+        *dst++ = tans_entry(tab, st4, &len, &mask, &base);
+        st4 = base + (mask & x);
+        x >>= len & 0x1f;
+        fc -= len;
+        if (end <= dst) {
+            break;
+        }
+        /* backward: the same, from the end */
+        y |= __builtin_bswap32(*(U32 *)(b - 4)) << (bc & 0x1f);
+        b -= (0x1f - bc) >> 3;
+        bc |= 0x18;
+        *dst++ = tans_entry(tab, st0, &len, &mask, &base);
+        st0 = base + (mask & y);
+        y >>= len & 0x1f;
+        bc -= len;
+        if (end <= dst) {
+            break;
+        }
+        *dst++ = tans_entry(tab, st1, &len1, &mask, &base);
+        bc -= len1;
+        st1 = base + (y & mask);
+        if (end <= dst) {
+            break;
+        }
+        y = __builtin_bswap32(*(U32 *)(b - 4)) << (bc & 0x1f) | y >> (len1 & 0x1f);
+        b -= (0x1f - bc) >> 3;
+        bc |= 0x18;
+        *dst++ = tans_entry(tab, st2, &len, &mask, &base);
+        st2 = base + (mask & y);
+        y >>= len & 0x1f;
+        bc -= len;
+        if (end <= dst) {
+            break;
+        }
+        *dst++ = tans_entry(tab, st3, &len1, &mask, &base);
+        bc -= len1;
+        st3 = base + (y & mask);
+        if (end <= dst) {
+            break;
+        }
+        y = __builtin_bswap32(*(U32 *)(b - 4)) << (bc & 0x1f) | y >> (len1 & 0x1f);
+        b -= (0x1f - bc) >> 3;
+        bc |= 0x18;
+        *dst++ = tans_entry(tab, st4, &len, &mask, &base);
+        st4 = base + (mask & y);
+        y >>= len & 0x1f;
+        bc -= len;
+    }
+    if ((S64)((U64)(bc >> 3) + (U64)(fc >> 3) - (U64)f + (U64)b) != pad) {
+        tans_error(0x3c6, "OODLE ERROR : corruption : rrPtrDiff(in1 - in0) == (SINTa)final_nbytes\n");
+        return 0;
+    }
+    if (0xff < (st4 | st3 | st2 | st1 | st0)) {
+        tans_error(0x3cd, "OODLE ERROR : corruption : tans_states_or <= 255\n");
+        return 0;
+    }
+    end[0] = (U8)st0;
+    end[1] = (U8)st1;
+    end[2] = (U8)st2;
+    end[3] = (U8)st3;
+    end[4] = (U8)st4;
+    return 1;
+}
