@@ -1078,3 +1078,167 @@ void FUN_180044c90(U16 *table, U8 *tab)
     } while (i < 0x100);
 #undef L
 }
+
+/* The bit reader the length decoders share: rd = {position, end, bits (MSB first), count used of the next byte}. */
+static void huff_refill(U8 **p, U8 *end, U64 *v, S64 *pos)
+{
+    S64 adv = *pos >> 3;
+    U64 w;
+    if (end - *p < 8) {
+        w = FUN_180046da0(*p, end);
+    }
+    else {
+        w = __builtin_bswap64(*(U64u *)*p);
+    }
+    *p += adv;
+    *v |= w >> ((U8)(0x3f - (U8)*pos) & 0x3f);
+    *pos -= adv * 8;
+}
+
+/* A gamma-coded value minus 1: with z leading zero bits, the window's top 2(z + 1) bits; 0x1FF when the top byte
+ * is zero (more than 7 zeros). */
+static U32 huff_gamma(U64 *v, S64 *pos)
+{
+    U32 nb, x;
+    if ((*v & 0xff00000000000000ull) == 0) {
+        return 0x1ff;
+    }
+    nb = (U32)(0x40 - (63 - __builtin_clzll(*v))) * 2;
+    x = (U32)(*v >> ((0x40 - nb) & 0x3f)) - 1;
+    *v <<= nb & 0x3f;
+    *pos += nb;
+    return x;
+}
+
+/* The older code-length encoding. Its first bit picks: 0, a symbol list (count, then each symbol with its length
+ * in up to 4 bits + 1; a single symbol has no length); 1, runs over the alphabet (a gamma start, then gamma run
+ * lengths and gaps) with each length coded as an adaptive zigzag delta from a running average. Fills syms per
+ * length and returns the symbol count, or -1. */
+// 180045D20  newlz_arrays_huff.cpp
+S32 FUN_180045d20(U64 *rd, U8 *syms, U32 *next)
+{
+    U64 v = rd[2], limit, t;
+    U8 *p = (U8 *)rd[0], *end = (U8 *)rd[1];
+    S64 pos = (S64)rd[3];
+    U32 cnt = 0, k1, run, sh;
+    S32 total = 0, avg, flag;
+    flag = (S64)v < 0;
+    v += v;
+    if (flag) {
+        t = v >> 0x3e;
+        pos += 3;
+        v <<= 2;
+        sh = 0x14u >> (t & 0x1f);
+        k1 = (U32)t + 1;
+        limit = 1ull << ((0x3f - sh) & 0x3f);
+        avg = 0x20;
+        huff_refill(&p, end, &v, &pos);
+        flag = (S64)v < 0;
+        v += v;
+        pos += 1;
+        if (!flag) {
+            if ((v & 0xff00000000000000ull) == 0) {
+                total = -1;
+                goto done;
+            }
+            cnt = huff_gamma(&v, &pos);
+            if (0xff < cnt) {
+                total = -1;
+                goto done;
+            }
+        }
+        do {
+            huff_refill(&p, end, &v, &pos);
+            run = huff_gamma(&v, &pos);
+            if (0x100 < cnt + run) {
+                return -1;
+            }
+            huff_refill(&p, end, &v, &pos);
+            total += (S32)run;
+            do {
+                U32 lz, nbits, code, slot;
+                S32 d, len;
+                if (v < limit) {
+                    return -1;
+                }
+                lz = (U32)__builtin_clzll(v);
+                nbits = k1 + lz;
+                code = (U32)(v >> ((0x40 - nbits) & 0x3f));
+                v <<= nbits & 0x3f;
+                pos += nbits;
+                code = ((lz - 1) << (t & 0x1f)) + code;
+                d = (S32)((code >> 1) ^ (U32)(-(S32)(code & 1)));
+                len = d + ((avg + 2) >> 2);
+                if (len < 1 || 0xb < len) {
+                    return -1;
+                }
+                avg = ((avg * 3 + 2) >> 2) + len;
+                slot = next[len];
+                huff_refill(&p, end, &v, &pos);
+                syms[slot] = (U8)cnt;
+                cnt++;
+                next[len] = slot + 1;
+            } while (--run != 0);
+            if (0xff < cnt) {
+                break;
+            }
+            cnt += huff_gamma(&v, &pos);
+        } while (cnt < 0x100);
+        if (cnt != 0x100 || total < 2) {
+            total = -1;
+        }
+    }
+    else {
+        U32 n = (U32)(v >> 0x38), k;
+        v <<= 8;
+        if (n == 0) {
+            return -1;
+        }
+        if (n == 1) {
+            *syms = (U8)(v >> 0x38);
+            v <<= 8;
+            pos += 0x11;
+            total = 1;
+            goto done;
+        }
+        k = (U32)(v >> 0x3d);
+        v <<= 3;
+        pos += 0xc;
+        if (4 < (S32)k) {
+            return -1;
+        }
+        total = (S32)n;
+        do {
+            U64 sym, len;
+            U32 slot;
+            S64 adv = pos >> 3;
+            U64 w;
+            if (end - p < 8) {
+                w = FUN_180046da0(p, end);
+            }
+            else {
+                w = __builtin_bswap64(*(U64u *)p);
+            }
+            p += adv;
+            v |= w >> ((U8)(0x3f - (U8)pos) & 0x3f);
+            sym = v >> 0x38;
+            v <<= 8;
+            len = (v >> 1) >> ((0x3f - k) & 0x3f);
+            v <<= k & 0x3f;
+            pos += (S64)k - adv * 8 + 8;
+            if (0xb < (S32)len + 1) {
+                return -1;
+            }
+            cnt++;
+            slot = next[(S32)len + 1];
+            syms[slot] = (U8)sym;
+            next[(S32)len + 1] = slot + 1;
+        } while ((S32)cnt < (S32)n);
+    }
+done:
+    rd[2] = v;
+    rd[3] = (U64)pos;
+    rd[0] = (U64)p;
+    rd[1] = (U64)end;
+    return total;
+}
