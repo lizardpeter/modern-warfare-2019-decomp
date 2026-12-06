@@ -506,3 +506,183 @@ U8 FUN_18000b500(U8 *parsed, U8 *dst, U8 *dst_start, U8 *dst_end, U8 *window_sta
 {
     return lz_copy(parsed, dst, dst_start, dst_end, window_start, 1);
 }
+
+/* A logging helper the release build compiled to nothing; its arguments are still evaluated. */
+// 18003C5F0  newlz.cpp
+void FUN_18003c5f0(const char *fmt, ...)
+{
+    (void)fmt;
+}
+
+static S64 parse_error(int line, const char *msg)
+{
+    FUN_180092bc0();
+    if (PTR_OodleCore_Plugin_Printf_Default_1800f43b0 != 0) {
+        PTR_OodleCore_Plugin_Printf_Default_1800f43b0(0, NEWLZ_FILE, line, msg);
+    }
+    FUN_180092bb0();
+    return -1;
+}
+
+/* Phase 1 of an LZ chunk: decode its streams into scratch and fill `parsed` (see lz_copy). The chunk is an
+ * optional flags byte (0x80 | excess count, with a second byte when the count is 32 or more), then the literals
+ * and command bytes as byte arrays, then the offsets: a byte array (or, after a first byte >= 0x80 giving a
+ * scaling, two: high and low parts) and the lengths as a byte array, then the bit-packed extras FUN_1800550a0
+ * decodes into 32-bit offsets and lengths. Returns 1, or -1 on corruption. */
+// 18000A840  newlz.cpp
+S64 FUN_18000a840(S32 mode, U8 *comp, U8 *comp_end, U8 *dst, S64 len, S64 window, U8 *scratch, U8 *scratch_end,
+                  U8 *parsed)
+{
+    U64 *pr = (U64 *)parsed;
+    U8 *p, *s, *lits, *cmds, *offs8, *offs8_low, *lens8, *offs32;
+    U64 nlits, ncmds, noffs, noffs2, nlens;
+    S64 r, r2, cap;
+    U32 excess, scaling;
+    U8 flags;
+    char in_place;
+    if (1 < mode) {
+        return -1;
+    }
+    FUN_18003c5f0("newlz chunk type %d = %s [%d->%d]\n", mode, DAT_1800f4000[mode], len,
+                  (S32)(S64)comp_end - (S32)(S64)comp);
+    in_place = !(comp > dst + len || dst > comp_end);
+    pr[0] = (U64)dst;
+    pr[1] = (U64)scratch;
+    if (comp_end - comp < 0xd) {
+        return -1;
+    }
+    if (window == 0) {
+        *(U64 *)dst = *(U64 *)comp;
+        comp += 8;
+    }
+    flags = 0;
+    p = comp;
+    excess = 0;
+    if (comp < comp_end && 0x7f < *comp) {
+        U8 b = *comp;
+        flags = b;
+        p = comp + 1;
+        if ((b & 0xc0) != 0x80) {
+            return parse_error(0xa92, "OODLE ERROR : corruption : excess reserved flag bit nonzero\n");
+        }
+        excess = b & 0x3f;
+        if (0x1f < excess) {
+            if (p == comp_end) {
+                return parse_error(0xa9b, "OODLE ERROR : corruption : truncated excess byte count\n");
+            }
+            excess = excess + (U32)*p * 0x20;
+            p = comp + 2;
+        }
+    }
+    /* literals */
+    lits = scratch;
+    cap = scratch_end - scratch;
+    if (len < cap) {
+        cap = len;
+    }
+    r = FUN_180048e10(&lits, p, comp_end, &nlits, cap, in_place, scratch, scratch_end);
+    if (r < 0) {
+        return -1;
+    }
+    s = scratch + nlits;
+    pr[8] = (U64)lits;
+    pr[9] = nlits;
+    /* commands */
+    cap = scratch_end - s;
+    if (len < cap) {
+        cap = len;
+    }
+    ncmds = 0;
+    cmds = s;
+    r2 = FUN_180048e10(&cmds, p + r, comp_end, &ncmds, cap, in_place, s, scratch_end);
+    if (r2 < 0) {
+        return -1;
+    }
+    p = p + r + r2;
+    offs8_low = 0;
+    noffs = 0;
+    scaling = 0;
+    s = s + ncmds;
+    if (comp_end - p < 3) {
+        return -1;
+    }
+    offs8 = s;
+    if (*p < 0x80) {
+        cap = scratch_end - s;
+        if ((S64)ncmds < cap) {
+            cap = (S64)ncmds;
+        }
+        r = FUN_180048e10(&offs8, p, comp_end, &noffs, cap, 0, s, scratch_end);
+        if (r < 0) {
+            return -1;
+        }
+        p = p + r;
+        s = s + noffs;
+    }
+    else {
+        scaling = (U32)*p - 0x7f;
+        cap = scratch_end - s;
+        if ((S64)ncmds < cap) {
+            cap = (S64)ncmds;
+        }
+        r = FUN_180048e10(&offs8, p + 1, comp_end, &noffs, cap, 0, s, scratch_end);
+        if (r < 0) {
+            return -1;
+        }
+        p = p + 1 + r;
+        s = s + noffs;
+        if (scaling != 1) {
+            cap = scratch_end - s;
+            if ((S64)noffs < cap) {
+                cap = (S64)noffs;
+            }
+            noffs2 = 0;
+            offs8_low = s;
+            r = FUN_180048e10(&offs8_low, p, comp_end, &noffs2, cap, 0, s, scratch_end);
+            if (r < 0) {
+                return -1;
+            }
+            p = p + r;
+            s = s + noffs;
+            if (noffs != noffs2) {
+                return parse_error(0xb55, "OODLE ERROR : corruption : offsets_count == offsets_count_2\n");
+            }
+        }
+    }
+    /* lengths: at most one per four bytes of output */
+    cap = scratch_end - s;
+    if (len / 4 < cap) {
+        cap = len / 4;
+    }
+    nlens = 0;
+    lens8 = s;
+    r = FUN_180048e10(&lens8, p, comp_end, &nlens, cap, 0, s, scratch_end);
+    if (r < 0) {
+        return -1;
+    }
+    offs32 = (U8 *)((U64)(s + nlens + 0xf) & 0xfffffffffffffff0ull);
+    s = (U8 *)((U64)(offs32 + noffs * 4 + 0xf) & 0xfffffffffffffff0ull);
+    if ((S64)(nlens * 4 + 0x40) <= scratch_end - s) {
+        U64 *z = (U64 *)(s + nlens * 4);
+        z[0] = 0;
+        z[1] = 0;
+        z[2] = 0;
+        z[3] = 0;
+        z[4] = 0;
+        z[5] = 0;
+        z[6] = 0;
+        z[7] = 0;
+        if (FUN_1800550a0(p + r, comp_end, offs8, offs8_low, (S64)noffs, scaling, lens8, (S64)nlens, (U32 *)offs32,
+                          (U32 *)s, len + window, flags, excess) < 0) {
+            return -1;
+        }
+        pr[2] = (U64)offs32;
+        pr[4] = (U64)s;
+        pr[3] = noffs;
+        pr[5] = nlens;
+        pr[6] = (U64)cmds;
+        pr[7] = ncmds;
+        return 1;
+    }
+    return parse_error(0xb9c, "OODLE ERROR : newlz scratch overflow\n");
+}

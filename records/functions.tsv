@@ -19,3 +19,5 @@ oo2core_7_win64	1800094F0	compiles	src/oodle/newlz.c	identical to the original o
 oo2core_7_win64	18000AD50	compiles	src/oodle/newlz.c	identical to the original on 400 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	18000AE00	compiles	src/oodle/newlz.c	identical to the original on 400 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
 oo2core_7_win64	18000B500	compiles	src/oodle/newlz.c	identical to the original on 400 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	18000A840	compiles	src/oodle/newlz.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it
+oo2core_7_win64	18003C5F0	compiles	src/oodle/newlz.c	identical to the original on 200 real calls (tests/differential/oodle/run.py, local: needs the DLL and zones); matches once CI runs it

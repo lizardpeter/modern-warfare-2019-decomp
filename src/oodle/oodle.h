@@ -96,5 +96,9 @@ S64 FUN_18000ad50(S32 mode, U8 *dst, S64 len, S64 window, U8 *parsed);
 S32 FUN_180002cc0(void);                                     /* assertion report: nonzero means break */
 U8 FUN_18000ae00(U8 *parsed, U8 *dst, U8 *dst_start, U8 *dst_end, U8 *window_start);
 U8 FUN_18000b500(U8 *parsed, U8 *dst, U8 *dst_start, U8 *dst_end, U8 *window_start);
+extern const char *DAT_1800f4000[];                          /* names of the literal modes: sub, raw, lamsub */
+void FUN_18003c5f0(const char *fmt, ...);                    /* a log call compiled out: does nothing */
+S32 FUN_1800550a0(U8 *p, U8 *end, U8 *offs8, U8 *offs8_low, S64 noffs, U32 scaling, U8 *lens8, S64 nlens,
+                  U32 *offs32, U32 *lens32, S64 end_pos, U8 flags, U32 excess);
 
 #endif
