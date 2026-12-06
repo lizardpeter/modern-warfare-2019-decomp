@@ -109,7 +109,9 @@ class Harness:
 
 def describe(want, got):
     if want[0] in ('fault', 'no return') or got[0] in ('fault', 'no return'):
-        return f'original {want[:2]!r}, reconstruction {got[:2]!r}'
+        # a fault or a missing return carries its reason in [1]; otherwise [0] is rax
+        show = lambda r: r[:2] if r[0] in ('fault', 'no return') else f'rax {r[0]:#x}' if isinstance(r[0], int) else 'void'
+        return f'original {show(want)}, reconstruction {show(got)}'
     names = ['rax', 'input', 'output', 'decoder memory', 'stack'] + [f'data {i}' for i in range(len(want) - 5)]
     for n, x, y in zip(names, want, got):
         if x != y:

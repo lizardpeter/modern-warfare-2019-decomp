@@ -157,4 +157,26 @@ U8 FUN_180001540(HuffState *s);
 U8 FUN_180001a80(HuffState *s);
 U8 FUN_1800469b0(HuffState *s, U16 *table, U8 type4);
 
+/* newlz_arrays_tans.cpp / newlz_tans.cpp: tANS arrays (type 1) */
+typedef struct {
+    U32 size, bits;          /* 1 << bits table entries */
+    U8 *entries;             /* 8 bytes each, 16-aligned */
+} TansTable;
+typedef struct {
+    U8 *entries;             /* the decode table */
+    U8 *dst;
+    U8 *dst_end5;            /* the output end - 5 */
+    U8 *f, *b;               /* the forward and backward streams */
+    U32 fbits, bbits;        /* their buffered bits (beyond the bit position) */
+    U32 fbit, bbit;          /* bits used of the current byte */
+    U32 state[5];            /* the five interleaved states: forward, backward, forward, backward, forward */
+} TansState;
+U8 FUN_180052550(U64 *rd, U32 bits, S32 *counts);
+U64 FUN_180051b30(U8 bits);
+TansTable *FUN_180051af0(TansTable *t, S64 size, S32 bits);
+void FUN_1800517a0(TansTable *t, S32 *counts);
+U8 FUN_180002420(TansState *s);
+U8 FUN_180002680(TansState *s);
+U8 FUN_180048870(TansState *s);
+
 #endif
