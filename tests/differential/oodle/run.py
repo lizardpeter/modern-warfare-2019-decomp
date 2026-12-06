@@ -14,6 +14,7 @@ stack above the shadow space, and the original DLL's writable data (its globals)
 """
 import argparse
 import struct
+import zlib
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -75,13 +76,15 @@ class Harness:
                  (rsp, o.STACK - 0x1000 + 0x80 - rsp)] + self.data)
 
     def save(self, rsp, sizes):
-        return self.mu.context_save(), [(a, bytes(self.mu.mem_read(a, n))) for a, n in self.regions(rsp, sizes)], sizes
+        # compressed: the decoder memory and stack are mostly zeros, and thousands of saved calls must fit in memory
+        return (self.mu.context_save(),
+                [(a, zlib.compress(bytes(self.mu.mem_read(a, n)), 1)) for a, n in self.regions(rsp, sizes)], sizes)
 
     def restore(self, st):
         ctx, mem, _ = st
         self.mu.context_restore(ctx)
         for a, b in mem:
-            self.mu.mem_write(a, b)
+            self.mu.mem_write(a, zlib.decompress(b))
 
     def run_from(self, st, target, ret, rsp, returns_value=8, nparams=4):
         """Run from a saved entry state at `target` until it returns; the result to compare."""
