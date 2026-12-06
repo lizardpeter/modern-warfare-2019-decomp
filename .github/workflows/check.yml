@@ -48,5 +48,8 @@ jobs:
           python3 tools/assets/loaders/generate.py
           git diff --exit-code -- analysis/ModernWarfare_TU67/assets/loaders_gen.py || {
             echo "::error::loaders_gen.py differs from what tools/assets/loaders/generate.py writes"; exit 1; }
+          python3 tools/assets/loaders/generate_rust.py
+          git diff --exit-code -- analysis/ModernWarfare_TU67/assets/loaders_gen.rs || {
+            echo "::error::loaders_gen.rs differs from what tools/assets/loaders/generate_rust.py writes"; exit 1; }
       - name: Loader compiler runs switch as C does (tests/assets/compiler_switch.py)
         run: python3 tests/assets/compiler_switch.py

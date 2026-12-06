@@ -120,6 +120,21 @@ regenerates it and fails if the committed file differs. It covers 887 functions:
 It passes tests/assets/loaders_check.py on all four zones (the default engine of load.py), and loads the 296 MB
 `mp_t_gun_course` in **9.8 s** against 169 s for the closures.
 
+## The Rust reader (for the Forge importer)
+
+`tools/assets/loaders/generate_rust.py` writes the same translation as Rust,
+**analysis/ModernWarfare_TU67/assets/loaders_gen.rs** (886 functions, plus the stand-in tables and the asset type
+table as constants), for the IW8 importer in `lizardpeter/Rust-test` (`asset_import/importers/mw2019`, which copies
+the file and ports load.py by hand). It reuses generate.py's analysis and type rules; values follow the Python
+reader's exactly: integers are i128 (every C type here is at most 80 bits, so wrapping to a type's width gives the
+bits Python's unbounded integers give), floats f64. Functions have one shape, `fn(&Rt, &[i128]) -> Result<i128>`;
+a read past the end of the zone or an untranslated call returns an error that ends the load (Forge builds with
+`panic = "abort"`). CI checks the file is current, as for loaders_gen.py.
+
+Checked against the Python reader by hashing every non-zero 64 KiB memory page after a load (CRC-32): identical on
+`mp_t_gun_course` (3,729 pages, 12,235 assets; 0.66 s in Rust against about 45 s in Python), a transient weapon
+zone, and two zones with compact (0xC0) surfaces.
+
 ## Replaced loaders
 
 One loader is replaced by an authored transcription (`stand_ins.REPLACED`): Load_Xmodelsurfs 142EA58B0, so that
