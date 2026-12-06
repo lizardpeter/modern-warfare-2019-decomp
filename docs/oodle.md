@@ -15,7 +15,7 @@ decoders (Huffman and tANS arrays, `newlz*.cpp` / `rrhuffmandecode.cpp`), and he
 reconstructed; the DLL's other codecs (Mermaid, Leviathan, LZNA, BitKnit, ...) are never reached by the game's data.
 
 The source files are named by the paths the DLL passes to its error log (`v:\devel\projects\oodle2\core\*.cpp`),
-and the line numbers in `// <VA>  <file>:<line>` tags are those it passes with them.
+and each function's `// <VA>  <file>` tag names the file its own log lines name.
 
 ## Reconstruction and testing
 

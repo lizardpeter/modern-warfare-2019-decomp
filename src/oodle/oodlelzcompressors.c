@@ -142,7 +142,7 @@ S32 FUN_1800934c0(S32 compressor, S64 raw_len, S32 *base_size)
 
 /* The compressor named by a compressed block's header (FUN_1800a3010 fills a 6 x u32 header: [0] format, [1] decoder
  * type, [2] its sub-type, [3] bit 6 of the first byte, [4] bit 7, [5] bit 7 of the second); writes [4] to *flag. */
-// 180093E60  oodlelzcompressors.cpp:1778
+// 180093E60  oodlelzcompressors.cpp
 U32 FUN_180093e60(const U8 *comp, U32 *flag)
 {
     U32 header[6];
@@ -174,7 +174,7 @@ static void lz_error(int line, const char *msg)
  * enough, else allocated), then OodleLZDecoder_DecodeSome over the compressed data until raw_len bytes are out.
  * Returns the bytes decoded, or 0. The game calls it with fuzz_safe 1, check_crc 0, verbosity 0, its own decoder
  * memory (0x6C0B8 bytes) and thread phase 3 (142DEF43B). */
-// 180095A90  oodlelzcompressors.cpp:1592
+// 180095A90  oodlelzcompressors.cpp
 S64 OodleLZ_Decompress(const U8 *comp, S64 comp_size, U8 *raw, S64 raw_len, S32 fuzz_safe, S32 check_crc,
                        S32 verbosity, U8 *dec_base, S64 dec_size, OodleDecompressCallback callback, void *user,
                        S64 decoder_memory, S64 decoder_memory_size, S32 thread_phase)

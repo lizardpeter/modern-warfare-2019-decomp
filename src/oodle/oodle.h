@@ -56,4 +56,33 @@ U64 OodleLZDecoder_DecodeSome(U8 *decoder, S32 *out, U8 *dec_base, S64 pos, S64 
                               const U8 *comp, S64 comp_avail, S32 fuzz_safe, S32 check_crc, S32 verbosity,
                               U32 thread_phase);
 
+/* DecodeSome's callees (reached through the hybrid link until reconstructed) */
+U8 *FUN_1800a3010(U32 *header, const U8 *comp);
+S32 FUN_1800a33b0(U8 *p, U8 *end, U32 *q, S32 has_check, U32 raw_len);
+S32 FUN_1800a3630(U8 *p, U8 *end, U32 *q, S32 has_check, U32 raw_len);
+U64 FUN_180097a40(const U8 *p, S64 n);                       /* checksum */
+void FUN_1800bf540(void *dst, const void *src, U64 n);       /* memcpy (C runtime) */
+void FUN_1800b4380(void *dst, int value, U64 n);             /* memset thunk */
+void FUN_1800a3a20(U8 *dst, S64 offset, U64 n);              /* overlapping match copy */
+const char *OodleLZ_Compressor_GetName(U32 compressor);
+U64 FUN_180092f80(U64 *dec, U8 *p, U8 *end, S32 *used);
+U64 FUN_180093240(U64 *dec, U8 *p, U8 *end, S32 *used);
+S32 FUN_18002f460(U8 *dst, U8 *dst_end, U8 *comp, U32 comp_len, U8 *comp_end, S64 window, U8 *scratch, U64 scratch_size, U32 phase);
+S32 FUN_1800094f0(U8 *dst, U8 *dst_end, U8 *comp, U32 comp_len, U8 *comp_end, S64 window, U8 *scratch, U64 scratch_size, U32 phase);
+S32 FUN_180016fc0(U8 *dst, U8 *dst_end, U8 *comp, U32 comp_len, U8 *comp_end, S64 window, U8 *scratch, U64 scratch_size, U32 phase);
+S32 FUN_180074ff0(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U32 *q, U8 *dec_base, S64 dec_size, U32 sliding, U8 *window_start);
+S64 FUN_18008c8b0(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U32 *q, U8 *dec_base, S64 dec_size, U32 sliding);
+S32 FUN_1800b1d60(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U8 *dec_base, S64 dec_size, U64 h0, U64 h1, U64 h2);
+S32 FUN_1800b2f80(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U8 *dec_base, S64 dec_size, U64 h0, U64 h1, U64 h2);
+S32 FUN_1800a9ab0(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U8 *dec_base, S64 dec_size, S64 sub, U64 h0);
+S32 FUN_1800a9b80(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U8 *dec_base, S64 dec_size, S64 sub, U64 h0);
+void FUN_18006d020(U64 state);
+void FUN_180084a80(U64 state);
+S32 FUN_1800663a0(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U8 *dec_base, S64 dec_size, U64 state, S32 zero, S64 window, U32 sliding);
+S32 FUN_180069b50(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U8 *dec_base, S64 dec_size, U64 state, S32 zero, S64 window, U32 sliding);
+S32 FUN_180080b50(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end, U8 *dec_base, S64 dec_size, U64 state, S32 zero, S64 window, U32 sliding);
+void FUN_1800917a0(U64 state);
+U64 FUN_180091660(U64 state, U8 *dst, U8 *dst_end, U8 *comp, U32 comp_len, U8 *comp_end, S64 window);
+S32 FUN_180077c60(U8 *dst, U8 *dst_end, U8 *comp, U8 *comp_end);
+
 #endif
