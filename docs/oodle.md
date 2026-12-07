@@ -65,3 +65,9 @@ original's.
 
 Status per function is in `records/functions.tsv` (build `oo2core_7_win64`). The test needs the DLL and zones from
 R2, so it runs locally for now; `matches` waits for a CI job that fetches them.
+
+## Rust port
+
+Forge's importer (`lizardpeter/Rust-test`, `asset_import/codecs/oodle27`) decodes zones with a scalar Rust port of
+the reconstructed files above, so it does not need the DLL. Checked against the DLL's output on the 17 test zones:
+5,413 blocks identical, none different, and all 15,107 blocks decode.
