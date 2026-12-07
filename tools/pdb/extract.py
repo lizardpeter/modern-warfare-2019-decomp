@@ -407,9 +407,10 @@ def extract_types(out, pdb, raw):
     # declarations first, then each definition (separated by blank lines) ordered by its first line.
     path = out / "pdb" / "types.h"
     chunks = [c.strip("\n") for c in path.read_text().split("\n\n") if c.strip()]
-    fwd = sorted({l for c in chunks for l in c.splitlines()
-                  if re.fullmatch(r"(struct|union|enum|class) [^{]+;", l)})
-    defs = sorted({"\n".join(l for l in c.splitlines() if l not in fwd) for c in chunks} - {""})
+    fwd_set = {l for c in chunks for l in c.splitlines() if re.fullmatch(r"(struct|union|enum|class) [^{]+;", l)}
+    fwd = sorted(fwd_set)
+    # membership in the set, not the sorted list: a list makes this quadratic (hours on a 1.26M-type PDB)
+    defs = sorted({"\n".join(l for l in c.splitlines() if l not in fwd_set) for c in chunks} - {""})
     text = "\n".join(fwd) + "\n\n" + "\n\n".join(defs) + "\n"
     text = fix_enum_values(text, pdbutil(raw / "types.txt", "dump", "-types", str(pdb)))
     write_split(path, text.encode())
