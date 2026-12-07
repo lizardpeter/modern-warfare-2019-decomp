@@ -70,4 +70,6 @@ R2, so it runs locally for now; `matches` waits for a CI job that fetches them.
 
 Forge's importer (`lizardpeter/Rust-test`, `asset_import/codecs/oodle27`) decodes zones with a scalar Rust port of
 the reconstructed files above, so it does not need the DLL. Checked against the DLL's output on the 17 test zones:
-5,413 blocks identical, none different, and all 15,107 blocks decode.
+5,408 blocks identical through the importer, and all 14,974 blocks of the test zones byte-identical with the DLL run
+on the same blocks; on 20,000 corrupted blocks it accepts and rejects the same ones with the same output (other than
+blocks changed to a non-Kraken decoder).
