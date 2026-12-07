@@ -1,0 +1,5 @@
+Error encountered while reconstructing 'ComErrorCode': pdb error: Support for types of kind 0x0000 is not implemented
+Error encountered while reconstructing 'D3D11_MESSAGE_ID': pdb error: Support for types of kind 0x0004 is not implemented
+Error encountered while reconstructing 'OpaqueString': pdb error: Support for types of kind 0x0002 is not implemented
+Error encountered while reconstructing '_unnamed_0x26df7': pdb error: Support for types of kind 0x0002 is not implemented
+Error encountered while reconstructing 'scr_const_t': pdb error: Support for types of kind 0x0001 is not implemented

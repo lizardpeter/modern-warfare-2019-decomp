@@ -36,7 +36,7 @@ sha256 = "e9a320b81b0892246f951b77939cdb20473c2d3fc348a6b02bdde84306bc087d"
 [[build]]
 id = "XB1_game_test"
 kind = "reference"
-analyze = false  # once its PDB tables are in analysis/XB1_game_test/pdb (.github/workflows/pdb.yml)
+analyze = true  # PDB tables in analysis/XB1_game_test/pdb (tools/pdb/extract.py); Ghidra imports the PDB itself
 platform = "Xbox One (Durango)"
 timestamp = "2020-08-09T19:47:02Z"
 original_name = "1-game_test.exe"

@@ -28,8 +28,11 @@ It is the reference build: named, typed and with source files and lines for ever
 PC builds by code and strings, never by address: other platform, other toolchain (Durango VS2017 against the PC's
 VS2019), and nearly four years before TU67.
 
-Tables: `.github/workflows/pdb.yml` runs tools/pdb/extract.py on a runner (resymc needs about 8 GB on this PDB) and
-commits analysis/XB1_game_test/pdb/. Locally the symbol tables alone take two minutes and 210 MB (measured).
+Tables: `tools/pdb/extract.py` (with the patched resymc it names) writes analysis/XB1_game_test/pdb/ in 2 min 20 s
+locally, byte-identical on a re-run: 108,541 types in types.h (5 resymc can't rebuild), 200,824 procedures of which
+199,977 have a source file, 151,997 line blocks, 32,022 statics. Key asset structs and their sizes in this build:
+XModel 0x2A8 (0x2B0 measured on 1.63 PC), XModelSurfs 0x60, XAnimParts 0xA0, GfxWorld 0x41E0, Material 0x78,
+MaterialTechniqueSet 0x40, GfxImage 0xE8, WeaponDef 0x14D8, SndBank 0x200.
 
 ## ModernWarfare_TU67 (retail target)
 

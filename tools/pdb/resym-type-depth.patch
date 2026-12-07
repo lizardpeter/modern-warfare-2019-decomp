@@ -1,0 +1,72 @@
+diff --git a/resym_core/src/pdb_file.rs b/resym_core/src/pdb_file.rs
+index 23675d3..ecb7c9e 100644
+--- a/resym_core/src/pdb_file.rs
++++ b/resym_core/src/pdb_file.rs
+@@ -1251,23 +1251,51 @@ fn compute_type_depth_map(
+ ) -> BTreeMap<usize, Vec<pdb::TypeIndex>> {
+     let depth_start = Instant::now();
+ 
+-    let mut type_depth_map: HashMap<TypeIndex, usize> =
+-        HashMap::from_iter(root_types.iter().map(|elem| (*elem, 0)));
+-    // Perform depth-first search to determine the "depth" of each type
+-    let mut types_to_visit: VecDeque<(usize, TypeIndex)> =
+-        VecDeque::from_iter(root_types.iter().map(|elem| (0, *elem)));
+-    while let Some((current_type_depth, current_type_index)) = types_to_visit.pop_back() {
+-        if let Some(type_dependencies) = type_dependency_map.get(&current_type_index) {
+-            for (child_type_index, child_is_pointer) in type_dependencies {
+-                // Visit child only if it's directly referenced, to avoid infinite loops
+-                if !child_is_pointer && *child_type_index != current_type_index {
+-                    let current_child_depth = current_type_depth + 1;
+-                    if let Some(child_type_depth) = type_depth_map.get_mut(child_type_index) {
+-                        *child_type_depth = std::cmp::max(*child_type_depth, current_child_depth);
+-                    } else {
+-                        type_depth_map.insert(*child_type_index, current_child_depth);
++    // A type's depth is the longest chain of by-value dependencies leading to it from any root (every root starts
++    // at 0); a type is printed after everything it contains by value. Computed once per type in topological order:
++    // walking each root's whole subtree again, as before, takes hours on a PDB with a million types.
++    let mut roots: Vec<TypeIndex> = Vec::new();
++    let mut seen: HashSet<TypeIndex> = HashSet::new();
++    for &r in root_types {
++        if seen.insert(r) {
++            roots.push(r);
++        }
++    }
++    let mut nodes = roots.clone();
++    let mut children: HashMap<TypeIndex, Vec<TypeIndex>> = HashMap::new();
++    let mut indegree: HashMap<TypeIndex, usize> = HashMap::new();
++    let mut stack = roots;
++    while let Some(t) = stack.pop() {
++        if let Some(deps) = type_dependency_map.get(&t) {
++            for &(c, is_pointer) in deps {
++                // only direct (by-value) references order types; a self reference is not a dependency
++                if !is_pointer && c != t {
++                    children.entry(t).or_default().push(c);
++                    *indegree.entry(c).or_default() += 1;
++                    if seen.insert(c) {
++                        nodes.push(c);
++                        stack.push(c);
+                     }
+-                    types_to_visit.push_back((current_child_depth, *child_type_index));
++                }
++            }
++        }
++    }
++    let mut type_depth_map: HashMap<TypeIndex, usize> = nodes.iter().map(|&n| (n, 0)).collect();
++    let mut queue: VecDeque<TypeIndex> = nodes
++        .iter()
++        .copied()
++        .filter(|n| indegree.get(n).copied().unwrap_or(0) == 0)
++        .collect();
++    while let Some(t) = queue.pop_front() {
++        let depth = type_depth_map[&t];
++        if let Some(cs) = children.get(&t) {
++            for &c in cs {
++                let child_depth = type_depth_map.get_mut(&c).expect("every child is a node");
++                *child_depth = std::cmp::max(*child_depth, depth + 1);
++                let k = indegree.get_mut(&c).expect("every child has an in-degree");
++                *k -= 1;
++                if *k == 0 {
++                    queue.push_back(c);
+                 }
+             }
+         }

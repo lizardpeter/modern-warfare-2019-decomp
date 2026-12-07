@@ -7,8 +7,16 @@ Generated output only. Re-running on the same PDB/MAP reproduces identical files
 
 Pass `-` for a file the build doesn't have (e.g. a server build with an EXE and MAP but no PDB).
 
-Needs llvm-pdbutil (apt install llvm) and resymc
-(cargo install --locked --git https://github.com/ergrelet/resym --rev 5be09381 resymc).
+Needs llvm-pdbutil (apt install llvm) and resymc, built from resym 5be09381 with tools/pdb/resym-type-depth.patch:
+
+    git clone https://github.com/ergrelet/resym && cd resym && git checkout 5be09381
+    git apply <this repo>/tools/pdb/resym-type-depth.patch
+    CFLAGS=-std=gnu17 cargo install --locked --path resymc
+
+Unpatched resymc orders types by walking every type's whole by-value dependency tree again from each type, with
+no memo: it ran out of 7 GB on BO1's 35 MB server PDB and ran for hours on the Xbox One build's 470 MB one. The
+patch computes the same depths once per type in topological order (identical types.h on every PDB the original
+finishes on; 15 s on the Xbox One PDB). CFLAGS: GCC 14 rejects onig_sys's bundled C under its C23 default.
 
 Writes:
   analysis/<build>/pdb/sections.tsv    section index, name, virtual address, virtual size
@@ -26,7 +34,7 @@ Writes:
 
 The llvm-pdbutil dumps the tables are parsed from go to .work/pdb/<build>/ (not committed: a large PDB's symbol
 dump alone is over a gigabyte, and they are reproducible from the PDB). Dumps are streamed to disk and parsed a line
-at a time, so memory stays small whatever the PDB's size; resymc itself needs about 8 GB on a 470 MB PDB.
+at a time, so memory stays small whatever the PDB's size (210 MB peak on the Xbox One build's 470 MB PDB).
 """
 import hashlib
 import re
