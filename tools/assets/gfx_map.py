@@ -86,7 +86,9 @@ def world(zone_load):
                  for k in range(layers - 1) if row[7 + k]]
         out.append(WorldGroup(P, N, T, sign, lm, col, uv, blend))
     for i in range(nsurf):
-        off, _, nv, nt, base, material, g, _, flags, _ = struct.unpack_from("<IfHHIQIIII", surfaces, i * SURFACE_SIZE)
+        # GfxSurface (the Xbox One PDB): srfTriangles_t {posOffset, displacementParmsOffset, vertexCount, triCount,
+        # baseIndex}, material, surfDataIndex, u16 transientZone, u16 lightmapIndex, u8 GfxSurfaceFlags, padding
+        off, _, nv, nt, base, material, g, _, _, flags = struct.unpack_from("<IiHHIQIHHB7x", surfaces, i * SURFACE_SIZE)
         tris = indices[base:base + 3 * nt].reshape(-1, 3)
         mname = z.name(material) if material else ""
         b = bounds[i]
@@ -107,7 +109,8 @@ class StaticModel:
 def static_models(zone_load):
     """Placed models of a map (gfx_map +0x190, loader 142EA37B0). Counts at +0x190: u32 [0] smodel surfaces,
     [1] models, [2] instances. +0x1D0: per model 0x10 bytes {xmodel, u16 flags, u16 first smodel surface};
-    +0x1E0 ("collections"): per instance-run 0x10 bytes {u32 first instance, u32 count, u32 model, u32 flags};
+    +0x1E0 ("collections", the PDB's GfxStaticModelCollection): per instance-run 0x10 bytes {u32 first instance,
+    u32 count, u16 model (smodelIndex), u16 transientGfxWorldPlaced, u16 clutterIndex, u8 flags, u8 pad};
     +0x1F8: per run 0x18 bytes, world box centre and half size; +0x2E0: per instance 0x18 bytes, origin as
     3 x s32 / 4096, rotation as 4 x u16 (v - 0x8000) / 32767 in x, y, z, w order, f32 scale."""
     z = zone_load
@@ -118,15 +121,17 @@ def static_models(zone_load):
     counts = struct.unpack("<3I", z.mem.read(gfx + 0x190, 12))
     nmodels, ninst = counts[1], counts[2]
     models = [struct.unpack_from("<Q", z.mem.read(q(gfx + 0x1D0) + 0x10 * i, 8))[0] for i in range(nmodels)]
-    runs = np.frombuffer(z.mem.read(q(gfx + 0x1E0), 0x10 * ninst), np.uint32).reshape(-1, 4)
+    runs = np.frombuffer(z.mem.read(q(gfx + 0x1E0), 0x10 * ninst),
+                         np.dtype([("first", "<u4"), ("count", "<u4"), ("model", "<u2"), ("placed", "<u2"),
+                                   ("clutter", "<u2"), ("flags", "u1"), ("pad", "u1")]))
     boxes = np.frombuffer(z.mem.read(q(gfx + 0x1F8), 0x18 * ninst), np.float32).reshape(-1, 6)
     place = np.frombuffer(z.mem.read(q(gfx + 0x2E0), 0x18 * ninst), np.uint8).reshape(-1, 0x18)
     origin = place[:, :12].copy().view(np.int32).reshape(-1, 3) / 4096.0
     rot = (place[:, 12:20].copy().view(np.uint16).reshape(-1, 4).astype(np.float64) - 0x8000) / 32767.0
     scale = place[:, 20:24].copy().view(np.float32).ravel()
     out = []
-    for r, (first, count, mi, _) in enumerate(runs):
-        xh = models[mi]
+    for r, run in enumerate(runs):
+        first, count, xh = int(run["first"]), int(run["count"]), models[int(run["model"])]
         for i in range(first, first + count):
             out.append(StaticModel(z.name(xh), xh, tuple(origin[i]), tuple(rot[i]), float(scale[i]),
                                    (tuple(boxes[r, :3]), tuple(boxes[r, 3:]))))
