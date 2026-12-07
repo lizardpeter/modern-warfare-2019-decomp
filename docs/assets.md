@@ -87,6 +87,18 @@ Zones measured so far are those whose base and patch are in the archives present
 .017, .047): most zones are base files that need a `.fp` patch, and the patches are spread over the other archives
 (`common_mp.fp`, which holds the multiplayer weapons, is in data.066).
 
+## Names from the Xbox One PDB
+
+The symbol build (XB1_game_test, docs/builds.md) names every asset struct and field.
+`analysis/ModernWarfare_TU67/assets/pdb_layouts.md` (tools/assets/pdb_layouts.py) puts each PDB struct next to
+the layout measured from TU67's own zone loaders, offset by offset: 107 of the 122 asset types have a PDB struct.
+Where the sizes agree, every pointer the loader follows lands on a PDB pointer field (sound banks 30/30, footstep
+VFX 44/44, clipmap 9/9, material 11/11): the 2020 names apply to 1.63 as they are. Where 1.63 grew a struct, the
+first disagreement shows where: `XAnimParts` gained a pointer at +0x58 (0xA0 → 0xA8), `XModel` 8 bytes at the
+end (0x2A8 → 0x2B0); weapons (WeaponCompleteDef 0x270 → 0x290, attachments 0x3D0 → 0x458), GfxWorld (0x41E0 →
+0x4610), vehicles and map ents changed more. A name taken from the PDB is still checked against the 1.63 loader
+before a reader relies on it.
+
 ## Asset types
 
 The XAssetType enum, from the name table at 147627730 in TU67 (146F1D670 in TU63; identical, 122 entries; each type's default asset name follows the table
