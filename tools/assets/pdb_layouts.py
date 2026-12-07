@@ -22,6 +22,19 @@ How a measured struct is matched to a PDB struct:
 For each pointer the loader follows, the PDB field at that offset is listed; `agrees` when it is a pointer (or an
 array of pointers containing the offset), `differs` otherwise. Sizes are compared too. The reference build is
 older than <build> and from another platform, so a difference is a finding, not an error.
+
+Where 1.63 inserted or removed fields, offsets stop lining up. Each struct's measured pointers are then aligned
+with the PDB's pointer fields (all of them, inside embedded structs and arrays too) in order: each measured
+pointer is either paired with the PDB pointer at its offset minus a shift, or left unpaired, maximising how well
+the pairs fit minus SHIFT_COST for every change of shift. How well a pair fits (`fit`):
+  3  an asset of type T on a `T*` or `T**` field (T the asset type's struct); a string on a `char*`; an array of
+     elements of N bytes on a pointer to a struct of N bytes
+  2  an array of N-byte integers on a pointer to an N-byte primitive
+  1  anything else on a pointer (shared data, sub-structs whose size changed)
+  0  an asset or string on a pointer to something else (never paired)
+A pair is evidence for a name, not proof: the alignment's `fit` says how much, and `run` (how many paired
+pointers in a row, unpaired ones not breaking it, share the shift) says more: a run of 1 or 2 inside a stretch of
+jumping shifts is a guess.
 """
 import re
 import sys
@@ -103,6 +116,124 @@ def pair_header(enum_names, members):
     return pairs
 
 
+SHIFT_COST = 2.5
+PRIM = {"char": 1, "int8_t": 1, "uint8_t": 1, "unsigned char": 1, "bool": 1, "short": 2, "int16_t": 2,
+        "uint16_t": 2, "unsigned short": 2, "int": 4, "int32_t": 4, "uint32_t": 4, "unsigned int": 4, "float": 4,
+        "scr_string_t": 4, "int64_t": 8, "uint64_t": 8, "double": 8, "unsigned __int64": 8}
+
+
+def flatten(structs, name, base=0, prefix="", depth=0):
+    """Every pointer in struct `name`: [(offset, type, path)], through embedded structs and arrays."""
+    out = []
+    for o, d in structs[name][1]:
+        ty, fname, dims = split_decl(d)
+        count = 1
+        for n in re.findall(r"\[(\d+)\]", dims):
+            count *= int(n)
+        if "*" in ty:
+            for k in range(min(count, 64)):
+                out.append((base + o + 8 * k, ty, prefix + fname + (f"[{k}]" if dims else "")))
+        elif ty in structs and depth < 6 and structs[ty][0]:
+            esize = structs[ty][0]
+            for k in range(min(count, 64)):
+                out += flatten(structs, ty, base + o + k * esize, prefix + fname + (f"[{k}]" if dims else "") + ".",
+                               depth + 1)
+    return out
+
+
+def fit(kind, target, ptype, structs, asset_struct):
+    """How well a measured pointer (kind, target) fits a PDB pointer of type `ptype` (see the module doc)."""
+    pointee = re.sub(r"\bconst\b", "", ptype).strip()
+    double = pointee.endswith("**")
+    base = pointee.rstrip("*").strip()
+    m = re.search(r"\((\w+)\)$", target)
+    asset = target if kind == "asset" else (m.group(1) if m and m.group(1) in asset_struct else None)
+    if kind == "string":
+        return 3 if base == "char" and not double else 0
+    if asset:
+        return 3 if base == asset_struct[asset] else (1 if base == "void" else 0)
+    if base in asset_struct.values():
+        return 0  # an asset struct only ever holds an asset
+    e = re.search(r"array\(element (0x[0-9a-f]+)\)", target)
+    if e:
+        return 3 if not double and base in structs and structs[base][0] == int(e.group(1), 16) else 1
+    i = re.search(r"\(u(8|16|32|64)\[\]\)", target)
+    if i:
+        return 2 if (PRIM.get(base) == int(i.group(1)) // 8 or (double and i.group(1) == "64")) else 1
+    return 1
+
+
+def align(ptrs, flat, structs, asset_struct):
+    """{measured offset: (pdb offset, type, path, fit, run)}: the order-preserving alignment of the module doc.
+    Pairs keep the order of both lists (each PDB pointer used once); a pair costs SHIFT_COST unless it has the
+    previous pair's shift (the first pair: unless its shift is 0)."""
+    kinds = {}  # one row per measured offset (an offset can be seen as, e.g., both shared data and a string)
+    for o, k, t in ptrs:
+        kinds.setdefault(o, set()).add((k, t))
+    by_off = {}
+    for o, t, p in flat:
+        by_off.setdefault(o, []).append((t, p))
+    qs = sorted(by_off)
+    qi = {q: i for i, q in enumerate(qs)}
+    tree = [(float("-inf"), None)] * (len(qs) + 1)  # Fenwick tree: prefix max of (score, pair) by PDB offset
+
+    def query(i):  # best over PDB offsets with index < i
+        best = (float("-inf"), None)
+        while i > 0:
+            best = max(best, tree[i], key=lambda x: x[0])
+            i -= i & -i
+        return best
+
+    def update(i, v):
+        i += 1
+        while i <= len(qs):
+            if v[0] > tree[i][0]:
+                tree[i] = v
+            i += i & -i
+
+    from bisect import bisect_left, bisect_right
+    from functools import lru_cache
+    fit_c = lru_cache(maxsize=None)(lambda k, t, ty: fit(k, t, ty, structs, asset_struct))
+    same = {}  # shift -> best (score, pair) of earlier rows at that shift
+    nodes = {}  # pair -> (score, previous pair, fit, type, path)
+    for o in sorted(kinds):
+        row = []
+        for q in qs[bisect_left(qs, o - 0x800):bisect_right(qs, o + 0x800)]:
+            f, ty, path = max((fit_c(k, t, c[0]), c[0], c[1]) for k, t in kinds[o] for c in by_off[q])
+            if f <= 0:
+                continue
+            sh = o - q
+            start = (-SHIFT_COST if sh else 0.0, None)
+            cont = same.get(sh, (float("-inf"), None))
+            other = query(qi[q])
+            other = (other[0] - SHIFT_COST, other[1])
+            sc, prev = max(start, cont, other, key=lambda x: x[0])
+            nodes[(o, q)] = (sc + f, prev, f, ty, path)
+            row.append(((o, q), sc + f, sh))
+        for pair, sc, sh in row:  # insert after the row: one PDB pointer per measured pointer
+            if sc > same.get(sh, (float("-inf"),))[0]:
+                same[sh] = (sc, pair)
+            update(qi[pair[1]], (sc, pair))
+    result = {}
+    if nodes:
+        pair = max(nodes, key=lambda p: nodes[p][0])
+        while pair is not None:
+            sc, prev, f, ty, path = nodes[pair]
+            result[pair[0]] = (pair[1], ty, path, f)
+            pair = prev
+    # runs of consecutive pairs at one shift
+    offs = sorted(result)
+    run_of, i = {}, 0
+    while i < len(offs):
+        j = i
+        while j + 1 < len(offs) and offs[j + 1] - result[offs[j + 1]][0] == offs[i] - result[offs[i]][0]:
+            j += 1
+        for k in range(i, j + 1):
+            run_of[offs[k]] = j - i + 1
+        i = j + 1
+    return {o: (*v, run_of[o]) for o, v in result.items()}
+
+
 def split_decl(d: str):
     """`const char* name[4]` -> ('const char*', 'name', '[4]')."""
     m = re.match(r"(.*?[\s*&])(\w+)((?:\[\d+\])*)$", d)
@@ -172,6 +303,13 @@ def main():
     structs, enum_names, header = read_types(ROOT / "analysis" / ref / "pdb" / "types.h")
     pairs = pair_header(enum_names, header)
     by_enum = {norm(e): (e, st) for e, st in pairs}
+    # asset type name (the game's) -> its PDB header struct, for the alignment's fit
+    asset_struct = {}
+    for line in (ROOT / "analysis" / build / "assets" / "asset_types.tsv").read_text().splitlines()[2:]:
+        nm = line.split("\t")[1]
+        hit = by_enum.get(norm(ALIASES.get(nm, nm)))
+        if hit:
+            asset_struct[nm] = hit[1]
     types = [l.split("\t") for l in (assets / "asset_types.tsv").read_text().splitlines()[2:]]
 
     out = [f"# {ref} PDB structs against {build}'s measured asset layouts", "",
@@ -203,15 +341,19 @@ def main():
             if st not in structs:
                 continue
             ssize, fields = structs[st]
+            aligned = align(ptrs, flatten(structs, st), structs, asset_struct)
             sec_text += ["", f"### {sec_name}: {st}",
                          "", f"measured {size:#x} bytes, PDB {ssize:#x}" + ("" if size == ssize else " (**differs**)"), "",
-                         "| offset | loader follows | PDB field | |", "|---|---|---|---|"]
+                         "| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |",
+                         "|---|---|---|---|---|"]
             for off, kind, target in ptrs:
                 decls = field_at(fields, off, structs)
                 ok = any(is_pointer(d) for d in decls)
                 agree += ok
                 total += 1
-                sec_text.append(f"| {off:#x} | {kind} {target} | {show(decls)} | {'agrees' if ok else '**differs**'} |")
+                a = aligned.get(off)
+                al = f"{a[1]} {a[2]} ({a[0]:#x}, {off - a[0]:+#x}, {a[3]}, {a[4]})" if a else ""
+                sec_text.append(f"| {off:#x} | {kind} {target} | {show(decls)} | {'agrees' if ok else '**differs**'} | {al} |")
         msize = f"{top[1]:#x}" if top else (row[5] or "")
         summary.append(f"| {idx} {name} | {msize} | {psize:#x} | {enum} → {struct} | {agree}/{total} |")
         if sec_text:

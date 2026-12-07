@@ -254,14 +254,14 @@
 
 measured 0x58 bytes, PDB 0x58
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | ptr 142E68300#1(u8[]) | char* havokData | agrees |
-| 0x20 | ptr 142E68300#2(u32[]) | PhysicsAssetSimulationCategory* simulationCategories | agrees |
-| 0x28 | ptr 142E46360(u32[]) | uint32_t* bodyContents | agrees |
-| 0x38 | ptr 142E50BB0#0(u64[]) | PhysicsSFXEventAsset** sfxEventAssets | agrees |
-| 0x40 | ptr 142E51A50#0(u64[]) | PhysicsVFXEventAsset** vfxEventAssets | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 4) |
+| 0x8 | ptr 142E68300#1(u8[]) | char* havokData | agrees | char* havokData (0x8, +0x0, 2, 4) |
+| 0x20 | ptr 142E68300#2(u32[]) | PhysicsAssetSimulationCategory* simulationCategories | agrees | PhysicsAssetSimulationCategory* simulationCategories (0x20, +0x0, 1, 4) |
+| 0x28 | ptr 142E46360(u32[]) | uint32_t* bodyContents | agrees | uint32_t* bodyContents (0x28, +0x0, 2, 4) |
+| 0x38 | ptr 142E50BB0#0(u64[]) | PhysicsSFXEventAsset** sfxEventAssets | agrees |  |
+| 0x40 | ptr 142E51A50#0(u64[]) | PhysicsVFXEventAsset** vfxEventAssets | agrees |  |
 
 ## physicsfxpipeline
 
@@ -269,9 +269,9 @@ measured 0x58 bytes, PDB 0x58
 
 measured 0x30 bytes, PDB 0x30
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 1) |
 
 ## physicsfxshape
 
@@ -279,11 +279,11 @@ measured 0x30 bytes, PDB 0x30
 
 measured 0x38 bytes, PDB 0x30 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x10 | ptr 142E73DD0#1(u8[]) | char* havokData | agrees |
-| 0x18 | string  | const char* soundAlias | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x10 | ptr 142E73DD0#1(u8[]) | char* havokData | agrees | char* havokData (0x10, +0x0, 2, 3) |
+| 0x18 | string  | const char* soundAlias | agrees | const char* soundAlias (0x18, +0x0, 3, 3) |
 
 ## xanim
 
@@ -291,19 +291,19 @@ measured 0x38 bytes, PDB 0x30 (**differs**)
 
 measured 0xa8 bytes, PDB 0xa0 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | ptr 142E46280#0(u32[]) | scr_string_t* names | agrees |
-| 0x10 | ptr 142E46100(u8[]) | unsigned char* dataByte | agrees |
-| 0x18 | ptr 142E462F0(u16[]) | int16_t* dataShort | agrees |
-| 0x20 | ptr 142E46160(u32[]) | int32_t* dataInt | agrees |
-| 0x28 | ptr 142E462F0(u16[]) | int16_t* randomDataShort | agrees |
-| 0x30 | ptr 142E46100(u8[]) | unsigned char* randomDataByte | agrees |
-| 0x40 | ptr 142E463A0(u16[]) | unsigned char* indices._1; uint16_t* indices._2; void* indices.data | agrees |
-| 0x48 | ptr 142E53DD0#0(u64[]) | XAnimNotifyInfo* notify | agrees |
-| 0x50 | ptr 142E53DD0#0(u64[]) | XAnimDeltaPart* deltaPart | agrees |
-| 0x58 | ptr 142E53740(xanim+0x58) | uint32_t randomDataShortCount | **differs** |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 10) |
+| 0x8 | ptr 142E46280#0(u32[]) | scr_string_t* names | agrees | scr_string_t* names (0x8, +0x0, 2, 10) |
+| 0x10 | ptr 142E46100(u8[]) | unsigned char* dataByte | agrees | unsigned char* dataByte (0x10, +0x0, 2, 10) |
+| 0x18 | ptr 142E462F0(u16[]) | int16_t* dataShort | agrees | int16_t* dataShort (0x18, +0x0, 2, 10) |
+| 0x20 | ptr 142E46160(u32[]) | int32_t* dataInt | agrees | int32_t* dataInt (0x20, +0x0, 2, 10) |
+| 0x28 | ptr 142E462F0(u16[]) | int16_t* randomDataShort | agrees | int16_t* randomDataShort (0x28, +0x0, 2, 10) |
+| 0x30 | ptr 142E46100(u8[]) | unsigned char* randomDataByte | agrees | unsigned char* randomDataByte (0x30, +0x0, 2, 10) |
+| 0x40 | ptr 142E463A0(u16[]) | unsigned char* indices._1; uint16_t* indices._2; void* indices.data | agrees | uint16_t* indices._2 (0x40, +0x0, 2, 10) |
+| 0x48 | ptr 142E53DD0#0(u64[]) | XAnimNotifyInfo* notify | agrees | XAnimNotifyInfo* notify (0x48, +0x0, 1, 10) |
+| 0x50 | ptr 142E53DD0#0(u64[]) | XAnimDeltaPart* deltaPart | agrees | XAnimDeltaPart* deltaPart (0x50, +0x0, 1, 10) |
+| 0x58 | ptr 142E53740(xanim+0x58) | uint32_t randomDataShortCount | **differs** |  |
 
 ## xmodelsurfs
 
@@ -311,12 +311,12 @@ measured 0xa8 bytes, PDB 0xa0 (**differs**)
 
 measured 0x60 bytes, PDB 0x60
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | ptr 142EA58B0#1(array(element 0xd0)) | XSurface* surfs | agrees |
-| 0x30 | shared 142EA5CF0#1 | XSurfaceShared* shared | agrees |
-| 0x30 | shared 142E46380 142EA5CF0#1 142EB0430 | XSurfaceShared* shared | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x8 | ptr 142EA58B0#1(array(element 0xd0)) | XSurface* surfs | agrees | XSurface* surfs (0x8, +0x0, 1, 3) |
+| 0x30 | shared 142EA5CF0#1 | XSurfaceShared* shared | agrees | XSurfaceShared* shared (0x30, +0x0, 1, 3) |
+| 0x30 | shared 142E46380 142EA5CF0#1 142EB0430 | XSurfaceShared* shared | agrees | XSurfaceShared* shared (0x30, +0x0, 1, 3) |
 
 ## xmodel
 
@@ -324,52 +324,52 @@ measured 0x60 bytes, PDB 0x60
 
 measured 0x2b0 bytes, PDB 0x2a8 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x78 | asset scriptable | ScriptableDef* scriptableMoverDef | agrees |
-| 0x80 | asset proceduralbones | XAnimProceduralBones* proceduralBones | agrees |
-| 0x88 | asset dynamicbones | XAnimDynamicBones* dynamicBones | agrees |
-| 0x90 | shared 142E84BB0#0(u64[]) 142E84BB0#1 | scr_string_t* aimAssistBones | agrees |
-| 0x90 | ptr 142E46280#0(u32[]) | scr_string_t* aimAssistBones | agrees |
-| 0x98 | ptr 142E46280#0(u32[]) | scr_string_t* boneNames | agrees |
-| 0xa0 | ptr 142E46100(u8[]) | unsigned char* parentList | agrees |
-| 0xa8 | ptr 142E462F0(u16[]) | int16_t* quats | agrees |
-| 0xb0 | ptr 142E46140(u32[]) | float* trans | agrees |
-| 0xb8 | ptr 142E46100(u8[]) | unsigned char* partClassification | agrees |
-| 0xc0 | ptr 142E7B540(array(element 0x20)) | DObjAnimMat* baseMat | agrees |
-| 0xc8 | ptr 142E463F0(array(element 0xc)) | vec3_t* ikHingeAxis | agrees |
-| 0xd0 | ptr 142EA46A0#0(xmodel+0xd0) | ReactiveMotionModelInfo* reactiveMotionInfo | agrees |
-| 0xd8 | ptr 142E84BB0#0(u64[]) | Material** materialHandles | agrees |
-| 0xe0 | asset xmodelsurfs | XModelSurfs* lodInfo[0].modelSurfsStaging | agrees |
-| 0xe8 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[0].surfs | agrees |
-| 0x120 | asset xmodelsurfs | XModelSurfs* lodInfo[1].modelSurfsStaging | agrees |
-| 0x128 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[1].surfs | agrees |
-| 0x160 | asset xmodelsurfs | XModelSurfs* lodInfo[2].modelSurfsStaging | agrees |
-| 0x168 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[2].surfs | agrees |
-| 0x1a0 | asset xmodelsurfs | XModelSurfs* lodInfo[3].modelSurfsStaging | agrees |
-| 0x1a8 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[3].surfs | agrees |
-| 0x1e0 | asset xmodelsurfs | XModelSurfs* lodInfo[4].modelSurfsStaging | agrees |
-| 0x1e8 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[4].surfs | agrees |
-| 0x220 | asset xmodelsurfs | XModelSurfs* lodInfo[5].modelSurfsStaging | agrees |
-| 0x228 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[5].surfs | agrees |
-| 0x260 | shared 142E7CF40(array(element 0x1c)) | XBoneInfo* boneInfo | agrees |
-| 0x268 | shared 142E46140(u32[]) | float* himipRadiusInvSq | agrees |
-| 0x270 | asset physicsasset | PhysicsAsset* physicsAsset | agrees |
-| 0x280 | asset xmodeldetailcollision | XModelDetailCollision* detailCollision | agrees |
-| 0x288 | shared 142E668D0#0(u64[]) 142E668D0#1 | ClothAsset** clothAssets | agrees |
-| 0x290 | shared 142EA5180#0 | XModelBlendShapeInfo* blendShapeInfo | agrees |
-| 0x2a0 | shared 142EA4830#3(array(element 0x28)) 142EA4830#4 | XModelDecalVolumesInfo* decalVolumesInfo | agrees |
-| 0x2a8 | shared 142EA52B0#0 | XModelDecalVolumesInfo* decalVolumesInfo (+0x8 into it) | **differs** |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 30) |
+| 0x78 | asset scriptable | ScriptableDef* scriptableMoverDef | agrees | ScriptableDef* scriptableMoverDef (0x78, +0x0, 3, 30) |
+| 0x80 | asset proceduralbones | XAnimProceduralBones* proceduralBones | agrees | XAnimProceduralBones* proceduralBones (0x80, +0x0, 3, 30) |
+| 0x88 | asset dynamicbones | XAnimDynamicBones* dynamicBones | agrees | XAnimDynamicBones* dynamicBones (0x88, +0x0, 3, 30) |
+| 0x90 | shared 142E84BB0#0(u64[]) 142E84BB0#1 | scr_string_t* aimAssistBones | agrees | scr_string_t* aimAssistBones (0x90, +0x0, 2, 30) |
+| 0x90 | ptr 142E46280#0(u32[]) | scr_string_t* aimAssistBones | agrees | scr_string_t* aimAssistBones (0x90, +0x0, 2, 30) |
+| 0x98 | ptr 142E46280#0(u32[]) | scr_string_t* boneNames | agrees | scr_string_t* boneNames (0x98, +0x0, 2, 30) |
+| 0xa0 | ptr 142E46100(u8[]) | unsigned char* parentList | agrees | unsigned char* parentList (0xa0, +0x0, 2, 30) |
+| 0xa8 | ptr 142E462F0(u16[]) | int16_t* quats | agrees | int16_t* quats (0xa8, +0x0, 2, 30) |
+| 0xb0 | ptr 142E46140(u32[]) | float* trans | agrees | float* trans (0xb0, +0x0, 2, 30) |
+| 0xb8 | ptr 142E46100(u8[]) | unsigned char* partClassification | agrees | unsigned char* partClassification (0xb8, +0x0, 2, 30) |
+| 0xc0 | ptr 142E7B540(array(element 0x20)) | DObjAnimMat* baseMat | agrees | DObjAnimMat* baseMat (0xc0, +0x0, 3, 30) |
+| 0xc8 | ptr 142E463F0(array(element 0xc)) | vec3_t* ikHingeAxis | agrees | vec3_t* ikHingeAxis (0xc8, +0x0, 3, 30) |
+| 0xd0 | ptr 142EA46A0#0(xmodel+0xd0) | ReactiveMotionModelInfo* reactiveMotionInfo | agrees | ReactiveMotionModelInfo* reactiveMotionInfo (0xd0, +0x0, 1, 30) |
+| 0xd8 | ptr 142E84BB0#0(u64[]) | Material** materialHandles | agrees |  |
+| 0xe0 | asset xmodelsurfs | XModelSurfs* lodInfo[0].modelSurfsStaging | agrees | XModelSurfs* lodInfo[0].modelSurfsStaging (0xe0, +0x0, 3, 30) |
+| 0xe8 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[0].surfs | agrees | XSurface* lodInfo[0].surfs (0xe8, +0x0, 1, 30) |
+| 0x120 | asset xmodelsurfs | XModelSurfs* lodInfo[1].modelSurfsStaging | agrees | XModelSurfs* lodInfo[1].modelSurfsStaging (0x120, +0x0, 3, 30) |
+| 0x128 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[1].surfs | agrees | XSurface* lodInfo[1].surfs (0x128, +0x0, 1, 30) |
+| 0x160 | asset xmodelsurfs | XModelSurfs* lodInfo[2].modelSurfsStaging | agrees | XModelSurfs* lodInfo[2].modelSurfsStaging (0x160, +0x0, 3, 30) |
+| 0x168 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[2].surfs | agrees | XSurface* lodInfo[2].surfs (0x168, +0x0, 1, 30) |
+| 0x1a0 | asset xmodelsurfs | XModelSurfs* lodInfo[3].modelSurfsStaging | agrees | XModelSurfs* lodInfo[3].modelSurfsStaging (0x1a0, +0x0, 3, 30) |
+| 0x1a8 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[3].surfs | agrees | XSurface* lodInfo[3].surfs (0x1a8, +0x0, 1, 30) |
+| 0x1e0 | asset xmodelsurfs | XModelSurfs* lodInfo[4].modelSurfsStaging | agrees | XModelSurfs* lodInfo[4].modelSurfsStaging (0x1e0, +0x0, 3, 30) |
+| 0x1e8 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[4].surfs | agrees | XSurface* lodInfo[4].surfs (0x1e8, +0x0, 1, 30) |
+| 0x220 | asset xmodelsurfs | XModelSurfs* lodInfo[5].modelSurfsStaging | agrees | XModelSurfs* lodInfo[5].modelSurfsStaging (0x220, +0x0, 3, 30) |
+| 0x228 | shared 142EA58B0#1(array(element 0xd0)) 142EA5CF0#0 | XSurface* lodInfo[5].surfs | agrees | XSurface* lodInfo[5].surfs (0x228, +0x0, 1, 30) |
+| 0x260 | shared 142E7CF40(array(element 0x1c)) | XBoneInfo* boneInfo | agrees | XBoneInfo* boneInfo (0x260, +0x0, 3, 30) |
+| 0x268 | shared 142E46140(u32[]) | float* himipRadiusInvSq | agrees | float* himipRadiusInvSq (0x268, +0x0, 2, 30) |
+| 0x270 | asset physicsasset | PhysicsAsset* physicsAsset | agrees | PhysicsAsset* physicsAsset (0x270, +0x0, 3, 30) |
+| 0x280 | asset xmodeldetailcollision | XModelDetailCollision* detailCollision | agrees | XModelDetailCollision* detailCollision (0x280, +0x0, 3, 30) |
+| 0x288 | shared 142E668D0#0(u64[]) 142E668D0#1 | ClothAsset** clothAssets | agrees |  |
+| 0x290 | shared 142EA5180#0 | XModelBlendShapeInfo* blendShapeInfo | agrees | XModelBlendShapeInfo* blendShapeInfo (0x290, +0x0, 1, 30) |
+| 0x2a0 | shared 142EA4830#3(array(element 0x28)) 142EA4830#4 | XModelDecalVolumesInfo* decalVolumesInfo | agrees | MdaoVolume* mdaoVolumes (0x298, +0x8, 3, 2) |
+| 0x2a8 | shared 142EA52B0#0 | XModelDecalVolumesInfo* decalVolumesInfo (+0x8 into it) | **differs** | XModelDecalVolumesInfo* decalVolumesInfo (0x2a0, +0x8, 1, 2) |
 
 ### xmodel+0xd0: ReactiveMotionModelInfo
 
 measured 0x60 bytes, PDB 0x40 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x10 | ptr 142EA46A0#1(array(element 0x20)) | ReactiveMotionModelPartTweaks* modelPartTweaks | agrees |
-| 0x18 | ptr 142EA46A0#2(array(element 0x20)) | ReactiveMotionModelPart* modelParts | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x10 | ptr 142EA46A0#1(array(element 0x20)) | ReactiveMotionModelPartTweaks* modelPartTweaks | agrees | ReactiveMotionModelPartTweaks* modelPartTweaks (0x10, +0x0, 3, 2) |
+| 0x18 | ptr 142EA46A0#2(array(element 0x20)) | ReactiveMotionModelPart* modelParts | agrees | ReactiveMotionModelPart* modelParts (0x18, +0x0, 3, 2) |
 
 ## material
 
@@ -377,19 +377,19 @@ measured 0x60 bytes, PDB 0x40 (**differs**)
 
 measured 0x78 bytes, PDB 0x78
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x40 | asset techset | MaterialTechniqueSet* techniqueSet | agrees |
-| 0x48 | ptr 142E84320#1(array(element 0x10)) | MaterialTextureDef* textureTable | agrees |
-| 0x50 | shared 142E84320#3(array(element 0x14)) | MaterialConstantDef* constantTable | agrees |
-| 0x50 | ptr 142E84320#3(array(element 0x14)) | MaterialConstantDef* constantTable | agrees |
-| 0x58 | asset decalvolumematerial | GfxDecalVolumeMaterial* decalVolumeMaterial | agrees |
-| 0x60 | shared 142E46100(u8[]) | unsigned char* constantBufferIndex | agrees |
-| 0x60 | ptr 142E46100(u8[]) | unsigned char* constantBufferIndex | agrees |
-| 0x68 | shared 142E84320#4(array(element 0x110)) 142E84770 | MaterialConstantBufferDef* constantBufferTable | agrees |
-| 0x68 | ptr 142E84320#4(array(element 0x110)) | MaterialConstantBufferDef* constantBufferTable | agrees |
-| 0x70 | shared 142E45D90#0(u64[]) 142E45D90#1 | const char** subMaterials | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 8) |
+| 0x40 | asset techset | MaterialTechniqueSet* techniqueSet | agrees | MaterialTechniqueSet* techniqueSet (0x40, +0x0, 3, 8) |
+| 0x48 | ptr 142E84320#1(array(element 0x10)) | MaterialTextureDef* textureTable | agrees | MaterialTextureDef* textureTable (0x48, +0x0, 3, 8) |
+| 0x50 | shared 142E84320#3(array(element 0x14)) | MaterialConstantDef* constantTable | agrees | MaterialConstantDef* constantTable (0x50, +0x0, 3, 8) |
+| 0x50 | ptr 142E84320#3(array(element 0x14)) | MaterialConstantDef* constantTable | agrees | MaterialConstantDef* constantTable (0x50, +0x0, 3, 8) |
+| 0x58 | asset decalvolumematerial | GfxDecalVolumeMaterial* decalVolumeMaterial | agrees | GfxDecalVolumeMaterial* decalVolumeMaterial (0x58, +0x0, 3, 8) |
+| 0x60 | shared 142E46100(u8[]) | unsigned char* constantBufferIndex | agrees | unsigned char* constantBufferIndex (0x60, +0x0, 2, 8) |
+| 0x60 | ptr 142E46100(u8[]) | unsigned char* constantBufferIndex | agrees | unsigned char* constantBufferIndex (0x60, +0x0, 2, 8) |
+| 0x68 | shared 142E84320#4(array(element 0x110)) 142E84770 | MaterialConstantBufferDef* constantBufferTable | agrees | MaterialConstantBufferDef* constantBufferTable (0x68, +0x0, 1, 8) |
+| 0x68 | ptr 142E84320#4(array(element 0x110)) | MaterialConstantBufferDef* constantBufferTable | agrees | MaterialConstantBufferDef* constantBufferTable (0x68, +0x0, 1, 8) |
+| 0x70 | shared 142E45D90#0(u64[]) 142E45D90#1 | const char** subMaterials | agrees | const char** subMaterials (0x70, +0x0, 2, 8) |
 
 ## techset
 
@@ -397,10 +397,10 @@ measured 0x78 bytes, PDB 0x78
 
 measured 0x40 bytes, PDB 0x40
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x38 | ptr 142E85510#1(u64[]) | MaterialTechnique** maskedTechniques | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x38 | ptr 142E85510#1(u64[]) | MaterialTechnique** maskedTechniques | agrees | MaterialTechnique** maskedTechniques (0x38, +0x0, 2, 2) |
 
 ## image
 
@@ -408,12 +408,12 @@ measured 0x40 bytes, PDB 0x40
 
 measured 0xe8 bytes, PDB 0xe8
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x18 | ptr 142EAAFC0(image) | GfxImageFlags flags | **differs** |
-| 0xd8 | shared 142EAB0C0#0 | GfxImageFallback* fallback | agrees |
-| 0xe0 | ptr 142EAB290(u8[]) | streamer_handle_t pixels.streamedDataHandle; unsigned char* pixels.residentData | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x18 | ptr 142EAAFC0(image) | GfxImageFlags flags | **differs** |  |
+| 0xd8 | shared 142EAB0C0#0 | GfxImageFallback* fallback | agrees | GfxImageFallback* fallback (0xd8, +0x0, 1, 3) |
+| 0xe0 | ptr 142EAB290(u8[]) | streamer_handle_t pixels.streamedDataHandle; unsigned char* pixels.residentData | agrees | unsigned char* pixels.residentData (0xe0, +0x0, 2, 3) |
 
 ## soundbank
 
@@ -421,38 +421,38 @@ measured 0xe8 bytes, PDB 0xe8
 
 measured 0x200 bytes, PDB 0x200
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* bank.name | agrees |
-| 0x8 | string  | const char* bank.zone | agrees |
-| 0x10 | string  | const char* bank.gameLanguage | agrees |
-| 0x18 | string  | const char* bank.soundLanguage | agrees |
-| 0x28 | shared 142E45CC0 142E68EC0#0(array(element 0x20)) 142E68EC0#1 | SndAliasList* bank.alias | agrees |
-| 0x30 | shared 142EB5E30#1(u32[]) | SndIndexEntry* bank.aliasIndex | agrees |
-| 0x40 | shared 142E447C0(array(element 0xec)) | SndSendEffectParams* bank.sendEffects | agrees |
-| 0x60 | shared 142E447E0#1(array(element 0x18)) 142E447E0#2 142E45CC0 | AmbientDef* bank.soundTable.ambientDefs | agrees |
-| 0x70 | shared 142E447E0#3(array(element 0xc)) | AmbientEvent* bank.soundTable.ambientEvents | agrees |
-| 0x80 | shared 142E447E0#4(array(element 0x28)) 142E447E0#5 | AmbientElement* bank.soundTable.ambientElements | agrees |
-| 0x90 | shared 142E447E0#6(array(element 0x18)) | FilterDef* bank.soundTable.filters | agrees |
-| 0xa0 | shared 142E447E0#7(array(element 0x10)) | MixDef* bank.soundTable.mixes | agrees |
-| 0xc0 | shared 142E447E0#8(array(element 0x28)) | OccludeDef* bank.soundTable.occlusionFilters | agrees |
-| 0xe0 | shared 142E447E0#9(array(element 0x54)) | ReverbDef* bank.soundTable.reverbs | agrees |
-| 0xf0 | shared 142E447E0#10(array(element 0x10)) | TimescaleEntry* bank.soundTable.timeScaleSettings | agrees |
-| 0x100 | shared 142E447E0#11(array(element 0xc8)) 142E45EA0 | ZoneDef* bank.soundTable.zones | agrees |
-| 0x110 | shared 142E447E0#13(array(element 0x20)) 142E447E0#14 | FullOcclusionDef* bank.soundTable.fullOcclusionDefs | agrees |
-| 0x120 | shared 142E447E0#13(array(element 0x20)) 142E447E0#14 | PlayerBreathStateDef* bank.soundTable.plrBreathStateDefs | agrees |
-| 0x138 | shared 142E445C0#0(array(element 0xa8)) 142E445C0#1 | SndDuck* bank.ducks | agrees |
-| 0x158 | shared 142E451F0#0(array(element 0x90)) 142E451F0#1 142E45CC0 | WeaponReflectionDef* bank.weapReflections | agrees |
-| 0x168 | shared 142E43B60(array(element 0x58)) | DopplerPreset* bank.dopplerPresets | agrees |
-| 0x178 | shared 142E43E40(array(element 0x64)) | OcclusionShape* bank.occlusionShapes | agrees |
-| 0x188 | shared 142E445A0(array(element 0xc8)) | FocusCone* bank.focusCones | agrees |
-| 0x198 | shared 142E445A0(array(element 0xc8)) | SndCurve* bank.vfCurves | agrees |
-| 0x1a8 | shared 142E445A0(array(element 0xc8)) | SndCurve* bank.lpfCurves | agrees |
-| 0x1b8 | shared 142E445A0(array(element 0xc8)) | SndCurve* bank.hpfCurves | agrees |
-| 0x1c8 | shared 142E445A0(array(element 0xc8)) | SndCurve* bank.rvbCurves | agrees |
-| 0x1d8 | shared 142E44EF0(array(element 0x1c4)) | SpeakerMap* bank.speakerMaps | agrees |
-| 0x1e8 | string  | SndFutz* bank.futzs | agrees |
-| 0x1f0 | asset streamkey | StreamKey* bank.streamInfo.loadedStreamKey | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* bank.name | agrees | const char* bank.name (0x0, +0x0, 3, 29) |
+| 0x8 | string  | const char* bank.zone | agrees | const char* bank.zone (0x8, +0x0, 3, 29) |
+| 0x10 | string  | const char* bank.gameLanguage | agrees | const char* bank.gameLanguage (0x10, +0x0, 3, 29) |
+| 0x18 | string  | const char* bank.soundLanguage | agrees | const char* bank.soundLanguage (0x18, +0x0, 3, 29) |
+| 0x28 | shared 142E45CC0 142E68EC0#0(array(element 0x20)) 142E68EC0#1 | SndAliasList* bank.alias | agrees | SndAliasList* bank.alias (0x28, +0x0, 3, 29) |
+| 0x30 | shared 142EB5E30#1(u32[]) | SndIndexEntry* bank.aliasIndex | agrees | SndIndexEntry* bank.aliasIndex (0x30, +0x0, 1, 29) |
+| 0x40 | shared 142E447C0(array(element 0xec)) | SndSendEffectParams* bank.sendEffects | agrees | SndSendEffectParams* bank.sendEffects (0x40, +0x0, 3, 29) |
+| 0x60 | shared 142E447E0#1(array(element 0x18)) 142E447E0#2 142E45CC0 | AmbientDef* bank.soundTable.ambientDefs | agrees | AmbientDef* bank.soundTable.ambientDefs (0x60, +0x0, 3, 29) |
+| 0x70 | shared 142E447E0#3(array(element 0xc)) | AmbientEvent* bank.soundTable.ambientEvents | agrees | AmbientEvent* bank.soundTable.ambientEvents (0x70, +0x0, 3, 29) |
+| 0x80 | shared 142E447E0#4(array(element 0x28)) 142E447E0#5 | AmbientElement* bank.soundTable.ambientElements | agrees | AmbientElement* bank.soundTable.ambientElements (0x80, +0x0, 3, 29) |
+| 0x90 | shared 142E447E0#6(array(element 0x18)) | FilterDef* bank.soundTable.filters | agrees | FilterDef* bank.soundTable.filters (0x90, +0x0, 3, 29) |
+| 0xa0 | shared 142E447E0#7(array(element 0x10)) | MixDef* bank.soundTable.mixes | agrees | MixDef* bank.soundTable.mixes (0xa0, +0x0, 3, 29) |
+| 0xc0 | shared 142E447E0#8(array(element 0x28)) | OccludeDef* bank.soundTable.occlusionFilters | agrees | OccludeDef* bank.soundTable.occlusionFilters (0xc0, +0x0, 3, 29) |
+| 0xe0 | shared 142E447E0#9(array(element 0x54)) | ReverbDef* bank.soundTable.reverbs | agrees | ReverbDef* bank.soundTable.reverbs (0xe0, +0x0, 3, 29) |
+| 0xf0 | shared 142E447E0#10(array(element 0x10)) | TimescaleEntry* bank.soundTable.timeScaleSettings | agrees | TimescaleEntry* bank.soundTable.timeScaleSettings (0xf0, +0x0, 3, 29) |
+| 0x100 | shared 142E447E0#11(array(element 0xc8)) 142E45EA0 | ZoneDef* bank.soundTable.zones | agrees | ZoneDef* bank.soundTable.zones (0x100, +0x0, 3, 29) |
+| 0x110 | shared 142E447E0#13(array(element 0x20)) 142E447E0#14 | FullOcclusionDef* bank.soundTable.fullOcclusionDefs | agrees | FullOcclusionDef* bank.soundTable.fullOcclusionDefs (0x110, +0x0, 1, 29) |
+| 0x120 | shared 142E447E0#13(array(element 0x20)) 142E447E0#14 | PlayerBreathStateDef* bank.soundTable.plrBreathStateDefs | agrees | PlayerBreathStateDef* bank.soundTable.plrBreathStateDefs (0x120, +0x0, 3, 29) |
+| 0x138 | shared 142E445C0#0(array(element 0xa8)) 142E445C0#1 | SndDuck* bank.ducks | agrees | SndDuck* bank.ducks (0x138, +0x0, 3, 29) |
+| 0x158 | shared 142E451F0#0(array(element 0x90)) 142E451F0#1 142E45CC0 | WeaponReflectionDef* bank.weapReflections | agrees | WeaponReflectionDef* bank.weapReflections (0x158, +0x0, 3, 29) |
+| 0x168 | shared 142E43B60(array(element 0x58)) | DopplerPreset* bank.dopplerPresets | agrees | DopplerPreset* bank.dopplerPresets (0x168, +0x0, 3, 29) |
+| 0x178 | shared 142E43E40(array(element 0x64)) | OcclusionShape* bank.occlusionShapes | agrees | OcclusionShape* bank.occlusionShapes (0x178, +0x0, 3, 29) |
+| 0x188 | shared 142E445A0(array(element 0xc8)) | FocusCone* bank.focusCones | agrees | FocusCone* bank.focusCones (0x188, +0x0, 1, 29) |
+| 0x198 | shared 142E445A0(array(element 0xc8)) | SndCurve* bank.vfCurves | agrees | SndCurve* bank.vfCurves (0x198, +0x0, 3, 29) |
+| 0x1a8 | shared 142E445A0(array(element 0xc8)) | SndCurve* bank.lpfCurves | agrees | SndCurve* bank.lpfCurves (0x1a8, +0x0, 3, 29) |
+| 0x1b8 | shared 142E445A0(array(element 0xc8)) | SndCurve* bank.hpfCurves | agrees | SndCurve* bank.hpfCurves (0x1b8, +0x0, 3, 29) |
+| 0x1c8 | shared 142E445A0(array(element 0xc8)) | SndCurve* bank.rvbCurves | agrees | SndCurve* bank.rvbCurves (0x1c8, +0x0, 3, 29) |
+| 0x1d8 | shared 142E44EF0(array(element 0x1c4)) | SpeakerMap* bank.speakerMaps | agrees | SpeakerMap* bank.speakerMaps (0x1d8, +0x0, 3, 29) |
+| 0x1e8 | string  | SndFutz* bank.futzs | agrees |  |
+| 0x1f0 | asset streamkey | StreamKey* bank.streamInfo.loadedStreamKey | agrees | StreamKey* bank.streamInfo.loadedStreamKey (0x1f0, +0x0, 3, 29) |
 
 ## soundbanktransient
 
@@ -460,9 +460,9 @@ measured 0x200 bytes, PDB 0x200
 
 measured 0x200 bytes, PDB 0x200
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* bank.name | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* bank.name | agrees | const char* bank.name (0x0, +0x0, 3, 1) |
 
 ## col_map
 
@@ -470,17 +470,17 @@ measured 0x200 bytes, PDB 0x200
 
 measured 0xf8 bytes, PDB 0xf8
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x10 | ptr 142E88750#1(array(element 0x18)) | StaticModelCollisionModelList* staticModelCollisionModelLists | agrees |
-| 0x18 | asset map_ents | MapEnts* mapEnts | agrees |
-| 0x20 | ptr 142E7C9C0#0(array(element 0x28)) | Stage* stages | agrees |
-| 0x38 | shared 142E83FE0#1(array(element 0x20)) 142E83FE0#2 | TriggerModel* stageTrigger.models | agrees |
-| 0x48 | shared 142E83FE0#3(array(element 0x20)) | TriggerHull* stageTrigger.hulls | agrees |
-| 0x58 | shared 142E83FE0#4(array(element 0x14)) | TriggerSlab* stageTrigger.slabs | agrees |
-| 0xc0 | ptr 142E88750#2(u8[]) | char* havokWorldShapeData | agrees |
-| 0xd0 | ptr 142E88750#3(array(element 0x20)) | CollisionHeatmapEntry* collisionHeatmap | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 9) |
+| 0x10 | ptr 142E88750#1(array(element 0x18)) | StaticModelCollisionModelList* staticModelCollisionModelLists | agrees | StaticModelCollisionModelList* staticModelCollisionModelLists (0x10, +0x0, 3, 9) |
+| 0x18 | asset map_ents | MapEnts* mapEnts | agrees | MapEnts* mapEnts (0x18, +0x0, 3, 9) |
+| 0x20 | ptr 142E7C9C0#0(array(element 0x28)) | Stage* stages | agrees | Stage* stages (0x20, +0x0, 3, 9) |
+| 0x38 | shared 142E83FE0#1(array(element 0x20)) 142E83FE0#2 | TriggerModel* stageTrigger.models | agrees | TriggerModel* stageTrigger.models (0x38, +0x0, 3, 9) |
+| 0x48 | shared 142E83FE0#3(array(element 0x20)) | TriggerHull* stageTrigger.hulls | agrees | TriggerHull* stageTrigger.hulls (0x48, +0x0, 3, 9) |
+| 0x58 | shared 142E83FE0#4(array(element 0x14)) | TriggerSlab* stageTrigger.slabs | agrees | TriggerSlab* stageTrigger.slabs (0x58, +0x0, 3, 9) |
+| 0xc0 | ptr 142E88750#2(u8[]) | char* havokWorldShapeData | agrees | char* havokWorldShapeData (0xc0, +0x0, 2, 9) |
+| 0xd0 | ptr 142E88750#3(array(element 0x20)) | CollisionHeatmapEntry* collisionHeatmap | agrees | CollisionHeatmapEntry* collisionHeatmap (0xd0, +0x0, 3, 9) |
 
 ## com_map
 
@@ -488,12 +488,12 @@ measured 0xf8 bytes, PDB 0xf8
 
 measured 0xa8 bytes, PDB 0xa8
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x38 | ptr 142E66A50#1(array(element 0xa0)) | ComPrimaryLight* primaryLights | agrees |
-| 0x50 | shared 142E463A0(u16[]) | uint16_t* transientTable | agrees |
-| 0x60 | string  | const char* changeListInfo.userName | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 4) |
+| 0x38 | ptr 142E66A50#1(array(element 0xa0)) | ComPrimaryLight* primaryLights | agrees | ComPrimaryLight* primaryLights (0x38, +0x0, 3, 4) |
+| 0x50 | shared 142E463A0(u16[]) | uint16_t* transientTable | agrees | uint16_t* transientTable (0x50, +0x0, 2, 4) |
+| 0x60 | string  | const char* changeListInfo.userName | agrees | const char* changeListInfo.userName (0x60, +0x0, 3, 4) |
 
 ## glass_map
 
@@ -501,17 +501,17 @@ measured 0xa8 bytes, PDB 0xa8
 
 measured 0x10 bytes, PDB 0x10
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | ptr 142E73140(glass_map+0x8) | G_GlassData* g_glassData | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x8 | ptr 142E73140(glass_map+0x8) | G_GlassData* g_glassData | agrees | G_GlassData* g_glassData (0x8, +0x0, 1, 2) |
 
 ### glass_map+0x8: G_GlassData
 
 measured 0x28 bytes, PDB 0x28
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
 
 ## aipaths
 
@@ -519,10 +519,10 @@ measured 0x28 bytes, PDB 0x28
 
 measured 0x98 bytes, PDB 0x98
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x10 | ptr 142E67E30#1(array(element 0xc0)) | pathnode_t* nodes | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x10 | ptr 142E67E30#1(array(element 0xc0)) | pathnode_t* nodes | agrees | pathnode_t* nodes (0x10, +0x0, 3, 2) |
 
 ## navmesh
 
@@ -530,9 +530,9 @@ measured 0x98 bytes, PDB 0x98
 
 measured 0xa8 bytes, PDB 0xa8
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 1) |
 
 ## tacgraph
 
@@ -540,9 +540,9 @@ measured 0xa8 bytes, PDB 0xa8
 
 measured 0x18 bytes, PDB 0x18
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* m_Name | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* m_Name | agrees | const char* m_Name (0x0, +0x0, 3, 1) |
 
 ## map_ents
 
@@ -550,48 +550,48 @@ measured 0x18 bytes, PDB 0x18
 
 measured 0x470 bytes, PDB 0x428 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | ptr 142E46130(u8[]) | char* entityString | agrees |
-| 0x20 | shared 142E83FE0#1(array(element 0x20)) 142E83FE0#2 | TriggerModel* trigger.models | agrees |
-| 0x30 | ptr 142E83FE0#3(array(element 0x20)) | TriggerHull* trigger.hulls | agrees |
-| 0x40 | ptr 142E83FE0#4(array(element 0x14)) | TriggerSlab* trigger.slabs | agrees |
-| 0x70 | shared 142E811E0#1(array(element 0xc)) | ClientTriggerModel* clientTrigger.trigger.models | agrees |
-| 0x80 | shared 142E811E0#2(array(element 0x20)) | ClientTriggerHull* clientTrigger.trigger.hulls | agrees |
-| 0xa0 | shared 142E46130(u8[]) | char* clientTrigger.triggerString | agrees |
-| 0xa8 | shared 142E463A0(u16[]) | int16_t* clientTrigger.visionSetTriggers | agrees |
-| 0xb0 | shared 142E46300(u16[]) | uint16_t* clientTrigger.triggerType | agrees |
-| 0xb8 | shared 142E463F0(array(element 0xc)) | vec3_t* clientTrigger.origins | agrees |
-| 0xc0 | shared 142E46140(u32[]) | float* clientTrigger.scriptDelay | agrees |
-| 0xc8 | shared 142E46140(u32[]) | float* clientTrigger.priority | agrees |
-| 0xd0 | shared 142E463A0(u16[]) | int16_t* clientTrigger.audioTriggers | agrees |
-| 0xd8 | shared 142E463A0(u16[]) | int16_t* clientTrigger.blendLookup | agrees |
-| 0xe0 | shared 142E463A0(u16[]) | int16_t* clientTrigger.npcTriggers | agrees |
-| 0xe8 | shared 142E463A0(u16[]) | int16_t* clientTrigger.audioStateIds | agrees |
-| 0xf0 | shared 142EB6680#0(u64[]) 142EB6680#1 | SndBankTransient** clientTrigger.detailSoundBank | agrees |
-| 0xf8 | shared 142E81C60#1(array(element 0x18)) | CTAudRvbPanInfo* clientTrigger.audioRvbPanInfo | agrees |
-| 0x100 | shared 142E81C60#2(u32[]) | int16_t* clientTrigger.parent | agrees |
-| 0x108 | shared 142E463A0(u16[]) | ClientEntityLinkToDef** clientTrigger.linkTo | agrees |
-| 0x110 | shared 142E81040 142E81C60#3(u64[]) | SpatialPartition_Tree* clientTrigger.spatialTree | agrees |
-| 0x118 | shared 142E7C8B0 | uint16_t clientTriggerBlend.numClientTriggerBlendNodes | **differs** |
-| 0x128 | shared 142E83600#2(array(element 0x1c)) | uint16_t spawnList.spawnsCount | **differs** |
-| 0x158 | shared 142E83600#3(u8[]) | uint32_t numSubModels | **differs** |
-| 0x168 | shared 142E88A60#0(array(element 0x38)) 142E88A60#1 | uint32_t edgeListUsedQueryTypes | **differs** |
-| 0x178 | shared 142E834E0 142E83600#4(u64[]) | SpatialPartition_Tree* edgeListSpatialTree | agrees |
-| 0x180 | shared 142E7C8B0 | uint32_t numClientModels | **differs** |
-| 0x190 | shared 142E3FD50#0(array(element 0x38)) 142E3FD50#1 | uint32_t dynEntCount[2] | **differs** |
-| 0x1a8 | shared 142EB5410(u16[]) | uint16_t dynEntPhysicsSetupHead[2][2] | **differs** |
-| 0x1d0 | shared 142E53000#0 | SpatialPartition_Population* dynEntSpatialPopulation[2] (element 1) | agrees |
-| 0x1d8 | shared 142E53000#0 | SpatialPartition_Population_TransientMap* dynEntSpatialTransientMap[2] | agrees |
-| 0x238 | shared 142E29840 142E2DE60 142E2DF60#1(array(element 0x48)) | int32_t scriptableMapEnts.sunClientDatas[0].startTime | **differs** |
-| 0x2b0 | shared 142E2E570#1(u64[]) | int16_t scriptableMapEnts.reservedDynents[1].freeHead | **differs** |
-| 0x2c0 | shared 142E2E570#1(u64[]) | SpatialPartition_Population_Tree* scriptableMapEnts.spatialPopulationTree | agrees |
-| 0x2c8 | shared 142E53390#0 | uint32_t scriptableMapEnts.ffMemCost | **differs** |
-| 0x330 | shared 142E81450#1(array(element 0x38)) 142E81450#2 | ClientExploderDef* clientSideEffects.exploders | agrees |
-| 0x348 | shared 142E46360(u32[]) | uint32_t clientSideEffects.loopSoundCount | **differs** |
-| 0x3e8 | shared 142E46250 142E825A0#1(array(element 0xc)) 142E825A0#2 | uint32_t audioPASpeakerCount | **differs** |
-| 0x448 | shared 142E83600#5(array(element 0x14)) | CollMapLookupEntry* collmapLookups (+0x28 into it) | **differs** |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 18) |
+| 0x8 | ptr 142E46130(u8[]) | char* entityString | agrees | char* entityString (0x8, +0x0, 2, 18) |
+| 0x20 | shared 142E83FE0#1(array(element 0x20)) 142E83FE0#2 | TriggerModel* trigger.models | agrees | TriggerModel* trigger.models (0x20, +0x0, 3, 18) |
+| 0x30 | ptr 142E83FE0#3(array(element 0x20)) | TriggerHull* trigger.hulls | agrees | TriggerHull* trigger.hulls (0x30, +0x0, 3, 18) |
+| 0x40 | ptr 142E83FE0#4(array(element 0x14)) | TriggerSlab* trigger.slabs | agrees | TriggerSlab* trigger.slabs (0x40, +0x0, 3, 18) |
+| 0x70 | shared 142E811E0#1(array(element 0xc)) | ClientTriggerModel* clientTrigger.trigger.models | agrees | ClientTriggerModel* clientTrigger.trigger.models (0x70, +0x0, 3, 18) |
+| 0x80 | shared 142E811E0#2(array(element 0x20)) | ClientTriggerHull* clientTrigger.trigger.hulls | agrees | ClientTriggerHull* clientTrigger.trigger.hulls (0x80, +0x0, 3, 18) |
+| 0xa0 | shared 142E46130(u8[]) | char* clientTrigger.triggerString | agrees | char* clientTrigger.triggerString (0xa0, +0x0, 2, 18) |
+| 0xa8 | shared 142E463A0(u16[]) | int16_t* clientTrigger.visionSetTriggers | agrees | int16_t* clientTrigger.visionSetTriggers (0xa8, +0x0, 2, 18) |
+| 0xb0 | shared 142E46300(u16[]) | uint16_t* clientTrigger.triggerType | agrees | uint16_t* clientTrigger.triggerType (0xb0, +0x0, 2, 18) |
+| 0xb8 | shared 142E463F0(array(element 0xc)) | vec3_t* clientTrigger.origins | agrees | vec3_t* clientTrigger.origins (0xb8, +0x0, 3, 18) |
+| 0xc0 | shared 142E46140(u32[]) | float* clientTrigger.scriptDelay | agrees | float* clientTrigger.scriptDelay (0xc0, +0x0, 2, 18) |
+| 0xc8 | shared 142E46140(u32[]) | float* clientTrigger.priority | agrees | float* clientTrigger.priority (0xc8, +0x0, 2, 18) |
+| 0xd0 | shared 142E463A0(u16[]) | int16_t* clientTrigger.audioTriggers | agrees | int16_t* clientTrigger.audioTriggers (0xd0, +0x0, 2, 18) |
+| 0xd8 | shared 142E463A0(u16[]) | int16_t* clientTrigger.blendLookup | agrees | int16_t* clientTrigger.blendLookup (0xd8, +0x0, 2, 18) |
+| 0xe0 | shared 142E463A0(u16[]) | int16_t* clientTrigger.npcTriggers | agrees | int16_t* clientTrigger.npcTriggers (0xe0, +0x0, 2, 18) |
+| 0xe8 | shared 142E463A0(u16[]) | int16_t* clientTrigger.audioStateIds | agrees | int16_t* clientTrigger.audioStateIds (0xe8, +0x0, 2, 18) |
+| 0xf0 | shared 142EB6680#0(u64[]) 142EB6680#1 | SndBankTransient** clientTrigger.detailSoundBank | agrees |  |
+| 0xf8 | shared 142E81C60#1(array(element 0x18)) | CTAudRvbPanInfo* clientTrigger.audioRvbPanInfo | agrees | CTAudRvbPanInfo* clientTrigger.audioRvbPanInfo (0xf8, +0x0, 3, 18) |
+| 0x100 | shared 142E81C60#2(u32[]) | int16_t* clientTrigger.parent | agrees |  |
+| 0x108 | shared 142E463A0(u16[]) | ClientEntityLinkToDef** clientTrigger.linkTo | agrees | int16_t* clientTrigger.parent (0x100, +0x8, 2, 15) |
+| 0x110 | shared 142E81040 142E81C60#3(u64[]) | SpatialPartition_Tree* clientTrigger.spatialTree | agrees | ClientEntityLinkToDef** clientTrigger.linkTo (0x108, +0x8, 2, 15) |
+| 0x118 | shared 142E7C8B0 | uint16_t clientTriggerBlend.numClientTriggerBlendNodes | **differs** | SpatialPartition_Tree* clientTrigger.spatialTree (0x110, +0x8, 1, 15) |
+| 0x128 | shared 142E83600#2(array(element 0x1c)) | uint16_t spawnList.spawnsCount | **differs** | ClientTriggerBlendNode* clientTriggerBlend.blendNodes (0x120, +0x8, 3, 15) |
+| 0x158 | shared 142E83600#3(u8[]) | uint32_t numSubModels | **differs** | char* havokEntsShapeData (0x150, +0x8, 2, 15) |
+| 0x168 | shared 142E88A60#0(array(element 0x38)) 142E88A60#1 | uint32_t edgeListUsedQueryTypes | **differs** | cmodel_t* cmodels (0x160, +0x8, 3, 15) |
+| 0x178 | shared 142E834E0 142E83600#4(u64[]) | SpatialPartition_Tree* edgeListSpatialTree | agrees |  |
+| 0x180 | shared 142E7C8B0 | uint32_t numClientModels | **differs** | SpatialPartition_Tree* edgeListSpatialTree (0x178, +0x8, 1, 15) |
+| 0x190 | shared 142E3FD50#0(array(element 0x38)) 142E3FD50#1 | uint32_t dynEntCount[2] | **differs** | CM_ClientModel* clientModels (0x188, +0x8, 3, 15) |
+| 0x1a8 | shared 142EB5410(u16[]) | uint16_t dynEntPhysicsSetupHead[2][2] | **differs** | DynEntityListId* dynEntListIds (0x1a0, +0x8, 1, 15) |
+| 0x1d0 | shared 142E53000#0 | SpatialPartition_Population* dynEntSpatialPopulation[2] (element 1) | agrees | SpatialPartition_Population* dynEntSpatialPopulation[0] (0x1c8, +0x8, 1, 15) |
+| 0x1d8 | shared 142E53000#0 | SpatialPartition_Population_TransientMap* dynEntSpatialTransientMap[2] | agrees | SpatialPartition_Population* dynEntSpatialPopulation[1] (0x1d0, +0x8, 1, 15) |
+| 0x238 | shared 142E29840 142E2DE60 142E2DF60#1(array(element 0x48)) | int32_t scriptableMapEnts.sunClientDatas[0].startTime | **differs** | ScriptableInstance* scriptableMapEnts.mapInstances (0x230, +0x8, 3, 15) |
+| 0x2b0 | shared 142E2E570#1(u64[]) | int16_t scriptableMapEnts.reservedDynents[1].freeHead | **differs** | ScriptableReservedDynent* scriptableMapEnts.reservedDynents[0].reservedDynents (0x2a8, +0x8, 1, 15) |
+| 0x2c0 | shared 142E2E570#1(u64[]) | SpatialPartition_Population_Tree* scriptableMapEnts.spatialPopulationTree | agrees | ScriptableReservedDynent* scriptableMapEnts.reservedDynents[1].reservedDynents (0x2b8, +0x8, 1, 15) |
+| 0x2c8 | shared 142E53390#0 | uint32_t scriptableMapEnts.ffMemCost | **differs** | SpatialPartition_Population_Tree* scriptableMapEnts.spatialPopulationTree (0x2c0, +0x8, 1, 15) |
+| 0x330 | shared 142E81450#1(array(element 0x38)) 142E81450#2 | ClientExploderDef* clientSideEffects.exploders | agrees | ClientOneshotEffectDef* clientSideEffects.oneshotEffects (0x308, +0x28, 3, 2) |
+| 0x348 | shared 142E46360(u32[]) | uint32_t clientSideEffects.loopSoundCount | **differs** | uint32_t* clientSideEffects.oneshotSoundIndices (0x320, +0x28, 2, 2) |
+| 0x3e8 | shared 142E46250 142E825A0#1(array(element 0xc)) 142E825A0#2 | uint32_t audioPASpeakerCount | **differs** | CreateFxPaletteDef* createFxAssetData.fxPalette (0x3a0, +0x48, 3, 2) |
+| 0x448 | shared 142E83600#5(array(element 0x14)) | CollMapLookupEntry* collmapLookups (+0x28 into it) | **differs** | AudioPropagationNode* audioPropNodes (0x400, +0x48, 3, 2) |
 
 ## fx_map
 
@@ -599,10 +599,10 @@ measured 0x470 bytes, PDB 0x428 (**differs**)
 
 measured 0x3cd0 bytes, PDB 0x3cd0
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0xc8 | asset fx_map_trzone | FxWorldTransientZone* transientZones[1536] | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0xc8 | asset fx_map_trzone | FxWorldTransientZone* transientZones[1536] | agrees | FxWorldTransientZone* transientZones[0] (0xc8, +0x0, 3, 2) |
 
 ## gfx_map
 
@@ -610,174 +610,174 @@ measured 0x3cd0 bytes, PDB 0x3cd0
 
 measured 0x4610 bytes, PDB 0x41e0 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | string  | const char* baseName | agrees |
-| 0x98 | shared 142E03980#1(array(element 0x14)) | GfxWorldDpvsPlane* dpvsPlanes.planes | agrees |
-| 0xa8 | shared 142E463A0(u16[]) | uint16_t* dpvsPlanes.nodes | agrees |
-| 0xb0 | shared 142E46200(u32[]) | uint32_t* dpvsPlanes.sceneEntCellBits | agrees |
-| 0xb8 | ptr 142E018F0#2(array(element 0x28)) | GfxCell* cells | agrees |
-| 0xc0 | ptr 142E018F0#1(u32[]) | GfxCellTransientInfo* cellTransientInfos | agrees |
-| 0x100 | shared 142EAB8E0#1(array(element 0x28)) 142EAB8E0#2 | GfxSurface* surfaces.surfaces | agrees |
-| 0x108 | ptr 142E46300(u16[]) | uint16_t* surfaces.surfacesTransientZone | agrees |
-| 0x110 | ptr 142EAB8E0#3(array(element 0x18)) | GfxSurfaceBounds* surfaces.surfaceBounds | agrees |
-| 0x128 | ptr 142E46360(u32[]) | uint32_t* surfaces.himipRadiusInvSqBmodelIndirection | agrees |
-| 0x130 | ptr 142E46360(u32[]) | uint32_t* surfaces.himipRadiusInvSqBmodelSurfaceIndirection | agrees |
-| 0x138 | ptr 142E46140(u32[]) | float* surfaces.himipRadiusInvSqBModelCompacted | agrees |
-| 0x140 | ptr 142DFF780(array(element 0x10)) | GfxDrawSurf* surfaces.surfaceMaterials | agrees |
-| 0x148 | ptr 142EAB8E0#4(array(element 0x58)) | GfxWorldSurfData* surfaces.surfData | agrees |
-| 0x1c8 | shared 142EA37B0#1(u32[]) | GfxStaticModelInstance* smodels.instances | agrees |
-| 0x1d0 | shared 142EA37B0#2(array(element 0x10)) 142EA37B0#3 142EA5610 | unsigned char* smodels.instanceFlags | agrees |
-| 0x1e0 | ptr 142EA37B0#4(array(element 0x10)) | Material** smodels.materials | agrees |
-| 0x1f0 | ptr 142E46350(u8[]) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer | **differs** |
-| 0x1f8 | ptr 142E43B30(array(element 0x18)) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer (+0x8 into it) | **differs** |
-| 0x200 | ptr 142E84BB0#0(u64[]) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer (+0x10 into it) | **differs** |
-| 0x208 | ptr 142EA37B0#5(u64[]) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer (+0x18 into it) | **differs** |
-| 0x250 | ptr 142EA37B0#6(u64[]) | GfxWrappedBuffer smodels.smodelSurfDataBuffer (+0x10 into it) | **differs** |
-| 0x298 | ptr 142EA37B0#7(array(element 0x20)) | GfxWrappedRWBuffer smodels.smodelInstanceDataBuffer (+0x30 into it) | **differs** |
-| 0x2e0 | ptr 142EA37B0#8(array(element 0x18)) | vec3_t* smodels.clutterTintData | agrees |
-| 0x418 | ptr 142EA37B0#9(array(element 0x40)) | HLSL::GpuSplineSegment* smodels.splineSegmentData | agrees |
-| 0x460 | ptr 142EA37B0#10(u32[]) | GfxWrappedBuffer smodels.splinedModelInstanceBoundsBuffer (+0x18 into it) | **differs** |
-| 0x528 | ptr 142E46360(u32[]) | GfxWrappedRWBuffer draw.reflectionProbeData.reflectionProbeSHBuffer (+0x30 into it) | **differs** |
-| 0x590 | ptr 142EA37B0#11(array(element 0x30)) | uint32_t* draw.materialAndMaskIndirection | agrees |
-| 0x5d8 | ptr 142EA37B0#12(array(element 0xc0)) | GfxWorldTransientZone* draw.transientZones[1536] (element 2) | agrees |
-| 0x620 | ptr 142E43B30(array(element 0x18)) | GfxWorldTransientZone* draw.transientZones[1536] (element 11) | agrees |
-| 0x6c0 | shared 142E45CC0 142EAF290 142EAF490#1(array(element 0x30)) | GfxWorldTransientZone* draw.transientZones[1536] (element 31) | agrees |
-| 0x6d0 | asset image | GfxWorldTransientZone* draw.transientZones[1536] (element 33) | agrees |
-| 0x708 | shared 142E45CC0 142EAF490#2(array(element 0x90)) 142EAF490#3 | GfxWorldTransientZone* draw.transientZones[1536] (element 40) | agrees |
-| 0x710 | shared 142EAF490#4(array(element 0x24)) | GfxWorldTransientZone* draw.transientZones[1536] (element 41) | agrees |
-| 0x780 | shared 142E05690#1(array(element 0x14)) | GfxWorldTransientZone* draw.transientZones[1536] (element 55) | agrees |
-| 0x790 | shared 142E05690#2(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 57) | agrees |
-| 0x798 | asset image | GfxWorldTransientZone* draw.transientZones[1536] (element 58) | agrees |
-| 0x7c0 | shared 142E050E0#1(u64[]) 142E050E0#2 142E84A90 | GfxWorldTransientZone* draw.transientZones[1536] (element 63) | agrees |
-| 0x7c8 | ptr 142E050E0#3(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 64) | agrees |
-| 0x7d0 | ptr 142E050E0#5(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 65) | agrees |
-| 0x7d8 | ptr 142E46360(u32[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 66) | agrees |
-| 0x830 | asset gfx_map_trzone | GfxWorldTransientZone* draw.transientZones[1536] (element 77) | agrees |
-| 0x3830 | ptr 142E46360(u32[]) | uint32_t dynamicLightset.lgProbeData.numBFProbes | **differs** |
-| 0x3840 | shared 142E45CC0 142EBE360#0 142EBE460#1(array(element 0x108)) | GfxWrappedBuffer dynamicLightset.lgProbeData.bfProbesBuffer | **differs** |
-| 0x3858 | ptr 142E46100(u8[]) | GfxWrappedBuffer dynamicLightset.lgProbeData.bfProbesBuffer (+0x18 into it) | **differs** |
-| 0x3d10 | shared 142E46360(u32[]) | uint32_t* dpvs.surfaceVisData[33] (element 1) | agrees |
-| 0x3d18 | shared 142E46360(u32[]) | uint32_t* dpvs.surfaceVisData[33] (element 2) | agrees |
-| 0x3d20 | shared 142E463A0(u16[]) | uint32_t* dpvs.surfaceVisData[33] (element 3) | agrees |
-| 0x3d28 | shared 142E463A0(u16[]) | uint32_t* dpvs.surfaceVisData[33] (element 4) | agrees |
-| 0x3d30 | shared 142E46090(u16[]) | uint32_t* dpvs.surfaceVisData[33] (element 5) | agrees |
-| 0x3d38 | shared 142E460A0(u8[]) | uint32_t* dpvs.surfaceVisData[33] (element 6) | agrees |
-| 0x3dc0 | ptr 142E018F0#3(array(element 0x20)) | uint32_t* dpvs.surfaceVisData[33] (element 23) | agrees |
-| 0x3dc8 | ptr 142E7B560(array(element 0x98)) | uint32_t* dpvs.surfaceVisData[33] (element 24) | agrees |
-| 0x3dd8 | ptr 142E01690#0(array(element 0x70)) | uint32_t* dpvs.surfaceVisData[33] (element 26) | agrees |
-| 0x3de8 | ptr 142E018F0#4(array(element 0x60)) | uint32_t* dpvs.surfaceVisData[33] (element 28) | agrees |
-| 0x3df0 | asset image | uint32_t* dpvs.surfaceVisData[33] (element 29) | agrees |
-| 0x3df8 | asset image | uint32_t* dpvs.surfaceVisData[33] (element 30) | agrees |
-| 0x3e00 | asset image | uint32_t* dpvs.surfaceVisData[33] (element 31) | agrees |
-| 0x3e08 | asset image | uint32_t* dpvs.surfaceVisData[33] (element 32) | agrees |
-| 0x3e78 | shared 142E43D80(array(element 0x60)) | uint32_t* dpvsDyn.dynEntCellBits[2] (element 1) | agrees |
-| 0x3e88 | shared 142E018F0#6(array(element 0x14)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 1) | agrees |
-| 0x3e98 | shared 142E018F0#7(array(element 0x1c)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 3) | agrees |
-| 0x3eb0 | asset material | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 6) | agrees |
-| 0x3eb8 | asset material | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 7) | agrees |
-| 0x3f58 | asset image | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 27) | agrees |
-| 0x3f70 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 30) | agrees |
-| 0x3f80 | shared 142E018F0#8(array(element 0xc)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 32) | agrees |
-| 0x3f88 | shared 142E018F0#9(array(element 0xc)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 33) | agrees |
-| 0x3f98 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 35) | agrees |
-| 0x3fa8 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 37) | agrees |
-| 0x3fc0 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 40) | agrees |
-| 0x3fd0 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 42) | agrees |
-| 0x3fd8 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 43) | agrees |
-| 0x3fe8 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 45) | agrees |
-| 0x3ff0 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 46) | agrees |
-| 0x3ff8 | shared 142E015E0 142E018F0#10(array(element 0x18)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 47) | agrees |
-| 0x4008 | shared 142E00EF0#1(array(element 0x1c)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 49) | agrees |
-| 0x4010 | shared 142E463A0(u16[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 50) | agrees |
-| 0x4030 | shared 142E461C0(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 54) | agrees |
-| 0x4038 | shared 142E461C0(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 55) | agrees |
-| 0x4040 | shared 142E461C0(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 56) | agrees |
-| 0x4048 | shared 142E461C0(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 57) | agrees |
-| 0x4090 | shared 142E461C0(u32[]) | uint32_t numUmbraGates | **differs** |
-| 0x4098 | shared 142E461C0(u32[]) | UmbraGate* umbraGates | agrees |
-| 0x40a0 | shared 142E461C0(u32[]) | uint32_t umbraTomeSize | **differs** |
-| 0x40a8 | shared 142E461C0(u32[]) | unsigned char* umbraTomeData | agrees |
-| 0x40b0 | shared 142E461C0(u32[]) | Umbra::Tome* umbraTome | agrees |
-| 0x40b8 | shared 142E461C0(u32[]) | uint32_t mdaoVolumeCount | **differs** |
-| 0x40c0 | shared 142E461C0(u32[]) | MdaoVolume* mdaoVolumes | agrees |
-| 0x40c8 | shared 142E461C0(u32[]) | bool enableMdao | **differs** |
-| 0x40d0 | shared 142E461C0(u32[]) | StreamTreeNode* streamTree.nodes | agrees |
-| 0x40d8 | shared 142E461C0(u32[]) | const Material** streamTree.materials | agrees |
-| 0x40e0 | shared 142E461C0(u32[]) | const GfxImage** streamTree.images | agrees |
-| 0x40e8 | shared 142E461C0(u32[]) | uint32_t streamTree.nodeCount | **differs** |
-| 0x40f0 | shared 142E461C0(u32[]) | uint32_t streamTree.imageCount | **differs** |
-| 0x40f8 | shared 142E461C0(u32[]) | StreamKey* streamTree.largeMtlGroup.volumesKey | agrees |
-| 0x4100 | shared 142E461C0(u32[]) | StreamMtlImgInfo* streamTree.largeMtlGroup.infos | agrees |
-| 0x4108 | shared 142E461C0(u32[]) | uint16_t streamTree.largeMtlGroup.mtlInfoCount | **differs** |
-| 0x4110 | shared 142E461C0(u32[]) | uint32_t streamTree.memorySize | **differs** |
-| 0x4118 | shared 142E461C0(u32[]) | float streamTree.mins.y | **differs** |
-| 0x4120 | shared 142E461C0(u32[]) | float streamTree.maxs.v[3]; float streamTree.maxs.x | **differs** |
-| 0x4128 | shared 142E461C0(u32[]) | float streamTree.maxs.z | **differs** |
-| 0x4138 | shared 142E461C0(u32[]) | const Material** materialStreamTreeGrid.materials | agrees |
-| 0x4140 | shared 142E461C0(u32[]) | const GfxImage** materialStreamTreeGrid.images | agrees |
-| 0x4148 | shared 142E461C0(u32[]) | const XModel** materialStreamTreeGrid.xmodels | agrees |
-| 0x4150 | shared 142E461C0(u32[]) | uint16_t* materialStreamTreeGrid.smodelCollectionIndices | agrees |
-| 0x4198 | shared 142E461C0(u32[]) | const GfxImage** xmodelStreamTreeGrid.images | agrees |
-| 0x41a0 | shared 142E461C0(u32[]) | const XModel** xmodelStreamTreeGrid.xmodels | agrees |
-| 0x41a8 | shared 142E461C0(u32[]) | uint16_t* xmodelStreamTreeGrid.smodelCollectionIndices | agrees |
-| 0x41b0 | shared 142E461C0(u32[]) | float xmodelStreamTreeGrid.bounds.mins.v[3]; float xmodelStreamTreeGrid.bounds.mins.x | **differs** |
-| 0x41b8 | shared 142E461C0(u32[]) | float xmodelStreamTreeGrid.bounds.mins.z | **differs** |
-| 0x41c0 | shared 142E461C0(u32[]) | float xmodelStreamTreeGrid.bounds.maxs.y | **differs** |
-| 0x41c8 | shared 142E461C0(u32[]) | uint32_t xmodelStreamTreeGrid.version | **differs** |
-| 0x41d0 | shared 142E461C0(u32[]) | uint32_t xmodelStreamTreeGrid.materialCount | **differs** |
-| 0x41d8 | shared 142E461C0(u32[]) | uint32_t xmodelStreamTreeGrid.xmodelCount | **differs** |
-| 0x41e0 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x58 into it) | **differs** |
-| 0x41e8 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x60 into it) | **differs** |
-| 0x41f0 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x68 into it) | **differs** |
-| 0x41f8 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x70 into it) | **differs** |
-| 0x4200 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x78 into it) | **differs** |
-| 0x4208 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x80 into it) | **differs** |
-| 0x4210 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x88 into it) | **differs** |
-| 0x4218 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x90 into it) | **differs** |
-| 0x4220 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x98 into it) | **differs** |
-| 0x4228 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xa0 into it) | **differs** |
-| 0x4230 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xa8 into it) | **differs** |
-| 0x4240 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xb8 into it) | **differs** |
-| 0x4248 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xc0 into it) | **differs** |
-| 0x4250 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xc8 into it) | **differs** |
-| 0x4258 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xd0 into it) | **differs** |
-| 0x4260 | shared 142E43B10(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xd8 into it) | **differs** |
-| 0x4270 | shared 142E463A0(u16[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xe8 into it) | **differs** |
-| 0x4278 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xf0 into it) | **differs** |
-| 0x4288 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x100 into it) | **differs** |
-| 0x42a0 | shared 142E46200(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x118 into it) | **differs** |
-| 0x42a8 | shared 142E46200(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x120 into it) | **differs** |
-| 0x42b0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x128 into it) | **differs** |
-| 0x42b8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x130 into it) | **differs** |
-| 0x42c0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x138 into it) | **differs** |
-| 0x42d0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x148 into it) | **differs** |
-| 0x42d8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x150 into it) | **differs** |
-| 0x42e0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x158 into it) | **differs** |
-| 0x42e8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x160 into it) | **differs** |
-| 0x42f0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x168 into it) | **differs** |
-| 0x42f8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x170 into it) | **differs** |
-| 0x4300 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x178 into it) | **differs** |
-| 0x4308 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x180 into it) | **differs** |
-| 0x43b8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x230 into it) | **differs** |
-| 0x43c0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x238 into it) | **differs** |
-| 0x43c8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x240 into it) | **differs** |
-| 0x43d8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x250 into it) | **differs** |
-| 0x43e0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x258 into it) | **differs** |
-| 0x43e8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x260 into it) | **differs** |
-| 0x43f0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x268 into it) | **differs** |
-| 0x43f8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x270 into it) | **differs** |
-| 0x4400 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x278 into it) | **differs** |
-| 0x4408 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x280 into it) | **differs** |
-| 0x4410 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x288 into it) | **differs** |
-| 0x44d8 | shared 142E460E0(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x350 into it) | **differs** |
-| 0x44e0 | shared 142E460E0(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x358 into it) | **differs** |
-| 0x4500 | shared 142EAFA80 142EAFDD0#1(array(element 0x38)) 142EB00F0#0 | StreamTreeGrid xmodelStreamTreeGrid (+0x378 into it) | **differs** |
-| 0x4508 | shared 142E84BB0#0(u64[]) 142E84BB0#1 | StreamTreeGrid xmodelStreamTreeGrid (+0x380 into it) | **differs** |
-| 0x4510 | shared 142EAB480#0(u64[]) 142EAB480#1 | StreamTreeGrid xmodelStreamTreeGrid (+0x388 into it) | **differs** |
-| 0x4528 | asset streamkey | StreamTreeGrid xmodelStreamTreeGrid (+0x3a0 into it) | **differs** |
-| 0x4530 | shared 142EAFD20#1(u64[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x3a8 into it) | **differs** |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 15) |
+| 0x8 | string  | const char* baseName | agrees | const char* baseName (0x8, +0x0, 3, 15) |
+| 0x98 | shared 142E03980#1(array(element 0x14)) | GfxWorldDpvsPlane* dpvsPlanes.planes | agrees | GfxWorldDpvsPlane* dpvsPlanes.planes (0x98, +0x0, 3, 15) |
+| 0xa8 | shared 142E463A0(u16[]) | uint16_t* dpvsPlanes.nodes | agrees | uint16_t* dpvsPlanes.nodes (0xa8, +0x0, 2, 15) |
+| 0xb0 | shared 142E46200(u32[]) | uint32_t* dpvsPlanes.sceneEntCellBits | agrees | uint32_t* dpvsPlanes.sceneEntCellBits (0xb0, +0x0, 2, 15) |
+| 0xb8 | ptr 142E018F0#2(array(element 0x28)) | GfxCell* cells | agrees | GfxCell* cells (0xb8, +0x0, 3, 15) |
+| 0xc0 | ptr 142E018F0#1(u32[]) | GfxCellTransientInfo* cellTransientInfos | agrees | GfxCellTransientInfo* cellTransientInfos (0xc0, +0x0, 1, 15) |
+| 0x100 | shared 142EAB8E0#1(array(element 0x28)) 142EAB8E0#2 | GfxSurface* surfaces.surfaces | agrees | GfxSurface* surfaces.surfaces (0x100, +0x0, 3, 15) |
+| 0x108 | ptr 142E46300(u16[]) | uint16_t* surfaces.surfacesTransientZone | agrees | uint16_t* surfaces.surfacesTransientZone (0x108, +0x0, 2, 15) |
+| 0x110 | ptr 142EAB8E0#3(array(element 0x18)) | GfxSurfaceBounds* surfaces.surfaceBounds | agrees | GfxSurfaceBounds* surfaces.surfaceBounds (0x110, +0x0, 3, 15) |
+| 0x128 | ptr 142E46360(u32[]) | uint32_t* surfaces.himipRadiusInvSqBmodelIndirection | agrees | uint32_t* surfaces.himipRadiusInvSqBmodelIndirection (0x128, +0x0, 2, 15) |
+| 0x130 | ptr 142E46360(u32[]) | uint32_t* surfaces.himipRadiusInvSqBmodelSurfaceIndirection | agrees | uint32_t* surfaces.himipRadiusInvSqBmodelSurfaceIndirection (0x130, +0x0, 2, 15) |
+| 0x138 | ptr 142E46140(u32[]) | float* surfaces.himipRadiusInvSqBModelCompacted | agrees | float* surfaces.himipRadiusInvSqBModelCompacted (0x138, +0x0, 2, 15) |
+| 0x140 | ptr 142DFF780(array(element 0x10)) | GfxDrawSurf* surfaces.surfaceMaterials | agrees | GfxDrawSurf* surfaces.surfaceMaterials (0x140, +0x0, 3, 15) |
+| 0x148 | ptr 142EAB8E0#4(array(element 0x58)) | GfxWorldSurfData* surfaces.surfData | agrees | GfxWorldSurfData* surfaces.surfData (0x148, +0x0, 3, 15) |
+| 0x1c8 | shared 142EA37B0#1(u32[]) | GfxStaticModelInstance* smodels.instances | agrees | GfxStaticModelSurface* smodels.surfaces (0x1a8, +0x20, 1, 6) |
+| 0x1d0 | shared 142EA37B0#2(array(element 0x10)) 142EA37B0#3 142EA5610 | unsigned char* smodels.instanceFlags | agrees | GfxStaticModel* smodels.models (0x1b0, +0x20, 3, 6) |
+| 0x1e0 | ptr 142EA37B0#4(array(element 0x10)) | Material** smodels.materials | agrees | GfxStaticModelCollection* smodels.collections (0x1c0, +0x20, 3, 6) |
+| 0x1f0 | ptr 142E46350(u8[]) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer | **differs** | unsigned char* smodels.instanceFlags (0x1d0, +0x20, 2, 6) |
+| 0x1f8 | ptr 142E43B30(array(element 0x18)) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer (+0x8 into it) | **differs** | Bounds* smodels.collectionBounds (0x1d8, +0x20, 3, 6) |
+| 0x200 | ptr 142E84BB0#0(u64[]) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer (+0x10 into it) | **differs** |  |
+| 0x208 | ptr 142EA37B0#5(u64[]) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer (+0x18 into it) | **differs** | GfxModelStaticIndirection* smodels.modelStaticIndirection (0x1e8, +0x20, 1, 6) |
+| 0x250 | ptr 142EA37B0#6(u64[]) | GfxWrappedBuffer smodels.smodelSurfDataBuffer (+0x10 into it) | **differs** |  |
+| 0x298 | ptr 142EA37B0#7(array(element 0x20)) | GfxWrappedRWBuffer smodels.smodelInstanceDataBuffer (+0x30 into it) | **differs** |  |
+| 0x2e0 | ptr 142EA37B0#8(array(element 0x18)) | vec3_t* smodels.clutterTintData | agrees |  |
+| 0x418 | ptr 142EA37B0#9(array(element 0x40)) | HLSL::GpuSplineSegment* smodels.splineSegmentData | agrees | GfxBaseSModelSurfData* smodels.smodelSurfData (0x238, +0x1e0, 1, 4) |
+| 0x460 | ptr 142EA37B0#10(u32[]) | GfxWrappedBuffer smodels.splinedModelInstanceBoundsBuffer (+0x18 into it) | **differs** |  |
+| 0x528 | ptr 142E46360(u32[]) | GfxWrappedRWBuffer draw.reflectionProbeData.reflectionProbeSHBuffer (+0x30 into it) | **differs** | GfxSModelSurfMatIndirection* smodels.smodelSurfMatIndirection (0x348, +0x1e0, 1, 4) |
+| 0x590 | ptr 142EA37B0#11(array(element 0x30)) | uint32_t* draw.materialAndMaskIndirection | agrees | uint32_t* smodels.smodelSurfUGBIndirection (0x3b0, +0x1e0, 1, 4) |
+| 0x5d8 | ptr 142EA37B0#12(array(element 0xc0)) | GfxWorldTransientZone* draw.transientZones[1536] (element 2) | agrees |  |
+| 0x620 | ptr 142E43B30(array(element 0x18)) | GfxWorldTransientZone* draw.transientZones[1536] (element 11) | agrees | Bounds* smodels.splinedModelInstanceBounds (0x440, +0x1e0, 3, 4) |
+| 0x6c0 | shared 142E45CC0 142EAF290 142EAF490#1(array(element 0x30)) | GfxWorldTransientZone* draw.transientZones[1536] (element 31) | agrees | GfxReflectionProbe* draw.reflectionProbeData.reflectionProbes (0x4a0, +0x220, 3, 4) |
+| 0x6d0 | asset image | GfxWorldTransientZone* draw.transientZones[1536] (element 33) | agrees | GfxImage* draw.reflectionProbeData.reflectionProbeArrayImage_octahedron (0x4b0, +0x220, 3, 4) |
+| 0x708 | shared 142E45CC0 142EAF490#2(array(element 0x90)) 142EAF490#3 | GfxWorldTransientZone* draw.transientZones[1536] (element 40) | agrees | GfxReflectionProbeInstance* draw.reflectionProbeData.reflectionProbeInstances (0x4e8, +0x220, 3, 4) |
+| 0x710 | shared 142EAF490#4(array(element 0x24)) | GfxWorldTransientZone* draw.transientZones[1536] (element 41) | agrees | GfxSH3Vec* draw.reflectionProbeData.reflectionProbeSH (0x4f0, +0x220, 3, 4) |
+| 0x780 | shared 142E05690#1(array(element 0x14)) | GfxWorldTransientZone* draw.transientZones[1536] (element 55) | agrees | GfxWorldLightmapReindexDataElement* draw.lightmapReindexData.reindexElement (0x538, +0x248, 3, 7) |
+| 0x790 | shared 142E05690#2(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 57) | agrees | GfxWorldPackedLightmap* draw.lightmapReindexData.packedLightmap (0x548, +0x248, 1, 7) |
+| 0x798 | asset image | GfxWorldTransientZone* draw.transientZones[1536] (element 58) | agrees | GfxImage* draw.iesLookupTexture (0x550, +0x248, 3, 7) |
+| 0x7c0 | shared 142E050E0#1(u64[]) 142E050E0#2 142E84A90 | GfxWorldTransientZone* draw.transientZones[1536] (element 63) | agrees | GfxStaticDecalVolumeMaterial* draw.decalVolumeMaterials (0x578, +0x248, 1, 7) |
+| 0x7c8 | ptr 142E050E0#3(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 64) | agrees | GfxStaticDecalVolumeMask* draw.decalVolumeMasks (0x580, +0x248, 1, 7) |
+| 0x7d0 | ptr 142E050E0#5(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 65) | agrees | GfxDecalVolumeCollection* draw.decalVolumeCollections (0x588, +0x248, 1, 7) |
+| 0x7d8 | ptr 142E46360(u32[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 66) | agrees | uint32_t* draw.materialAndMaskIndirection (0x590, +0x248, 2, 7) |
+| 0x830 | asset gfx_map_trzone | GfxWorldTransientZone* draw.transientZones[1536] (element 77) | agrees | GfxWorldTransientZone* draw.transientZones[5] (0x5f0, +0x240, 3, 3) |
+| 0x3830 | ptr 142E46360(u32[]) | uint32_t dynamicLightset.lgProbeData.numBFProbes | **differs** |  |
+| 0x3840 | shared 142E45CC0 142EBE360#0 142EBE460#1(array(element 0x108)) | GfxWrappedBuffer dynamicLightset.lgProbeData.bfProbesBuffer | **differs** | GfxVolumetric* draw.volumetrics.volumetrics (0x3600, +0x240, 3, 3) |
+| 0x3858 | ptr 142E46100(u8[]) | GfxWrappedBuffer dynamicLightset.lgProbeData.bfProbesBuffer (+0x18 into it) | **differs** | unsigned char* draw.compressedSunShadow (0x3618, +0x240, 2, 3) |
+| 0x3d10 | shared 142E46360(u32[]) | uint32_t* dpvs.surfaceVisData[33] (element 1) | agrees | uint32_t* frustumLights.indicesOffsets (0x3940, +0x3d0, 2, 6) |
+| 0x3d18 | shared 142E46360(u32[]) | uint32_t* dpvs.surfaceVisData[33] (element 2) | agrees | uint32_t* frustumLights.verticesOffsets (0x3948, +0x3d0, 2, 6) |
+| 0x3d20 | shared 142E463A0(u16[]) | uint32_t* dpvs.surfaceVisData[33] (element 3) | agrees | uint16_t* frustumLights.indicesCounts (0x3950, +0x3d0, 2, 6) |
+| 0x3d28 | shared 142E463A0(u16[]) | uint32_t* dpvs.surfaceVisData[33] (element 4) | agrees | uint16_t* frustumLights.verticesCounts (0x3958, +0x3d0, 2, 6) |
+| 0x3d30 | shared 142E46090(u16[]) | uint32_t* dpvs.surfaceVisData[33] (element 5) | agrees | uint16_t* frustumLights.indices (0x3960, +0x3d0, 2, 6) |
+| 0x3d38 | shared 142E460A0(u8[]) | uint32_t* dpvs.surfaceVisData[33] (element 6) | agrees | unsigned char* frustumLights.vertices (0x3968, +0x3d0, 2, 6) |
+| 0x3dc0 | ptr 142E018F0#3(array(element 0x20)) | uint32_t* dpvs.surfaceVisData[33] (element 23) | agrees | GfxLightViewFrustum* lightViewFrustums (0x39b0, +0x410, 3, 8) |
+| 0x3dc8 | ptr 142E7B560(array(element 0x98)) | uint32_t* dpvs.surfaceVisData[33] (element 24) | agrees | GfxLight* primaryLights (0x39b8, +0x410, 3, 8) |
+| 0x3dd8 | ptr 142E01690#0(array(element 0x70)) | uint32_t* dpvs.surfaceVisData[33] (element 26) | agrees | GfxVoxelTree* voxelTree (0x39c8, +0x410, 1, 8) |
+| 0x3de8 | ptr 142E018F0#4(array(element 0x60)) | uint32_t* dpvs.surfaceVisData[33] (element 28) | agrees | GfxHeightfield* heightfields (0x39d8, +0x410, 3, 8) |
+| 0x3df0 | asset image | uint32_t* dpvs.surfaceVisData[33] (element 29) | agrees | GfxImage* precomputedSkyIllumination.detailMask (0x39e0, +0x410, 3, 8) |
+| 0x3df8 | asset image | uint32_t* dpvs.surfaceVisData[33] (element 30) | agrees | GfxImage* precomputedSkyIllumination.heightMap (0x39e8, +0x410, 3, 8) |
+| 0x3e00 | asset image | uint32_t* dpvs.surfaceVisData[33] (element 31) | agrees | GfxImage* precomputedSkyIllumination.SVDCoefficient (0x39f0, +0x410, 3, 8) |
+| 0x3e08 | asset image | uint32_t* dpvs.surfaceVisData[33] (element 32) | agrees | GfxImage* precomputedSkyIllumination.SVDBasis (0x39f8, +0x410, 3, 8) |
+| 0x3e78 | shared 142E43D80(array(element 0x60)) | uint32_t* dpvsDyn.dynEntCellBits[2] (element 1) | agrees | GfxBrushModel* models (0x3a48, +0x430, 3, 104) |
+| 0x3e88 | shared 142E018F0#6(array(element 0x14)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 1) | agrees | GfxModelLightmapInst* lmapLookup (0x3a58, +0x430, 3, 104) |
+| 0x3e98 | shared 142E018F0#7(array(element 0x1c)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 3) | agrees | GfxMapEntLookup* gfxMapEntLookup (0x3a68, +0x430, 3, 104) |
+| 0x3eb0 | asset material | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 6) | agrees | Material* sun.spriteMaterial (0x3a80, +0x430, 3, 104) |
+| 0x3eb8 | asset material | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 7) | agrees | Material* sun.flareMaterial (0x3a88, +0x430, 3, 104) |
+| 0x3f58 | asset image | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 27) | agrees | GfxImage* outdoorImage (0x3b28, +0x430, 3, 104) |
+| 0x3f70 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 30) | agrees | uint32_t* cellCasterBits (0x3b40, +0x430, 2, 104) |
+| 0x3f80 | shared 142E018F0#8(array(element 0xc)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 32) | agrees | GfxSceneDynModel* sceneDynModel (0x3b50, +0x430, 3, 104) |
+| 0x3f88 | shared 142E018F0#9(array(element 0xc)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 33) | agrees | GfxSceneDynBrush* sceneDynBrush (0x3b58, +0x430, 3, 104) |
+| 0x3f98 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 35) | agrees | uint32_t* primaryLightMotionDetectBits (0x3b68, +0x430, 2, 104) |
+| 0x3fa8 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 37) | agrees | uint32_t* entityMotionBits (0x3b78, +0x430, 2, 104) |
+| 0x3fc0 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 40) | agrees | uint32_t* primaryLightEntityShadowVis (0x3b90, +0x430, 2, 104) |
+| 0x3fd0 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 42) | agrees | uint32_t* dynEntMotionBits[0] (0x3ba0, +0x430, 2, 104) |
+| 0x3fd8 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 43) | agrees | uint32_t* dynEntMotionBits[1] (0x3ba8, +0x430, 2, 104) |
+| 0x3fe8 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 45) | agrees | uint32_t* primaryLightDynEntShadowVis[0] (0x3bb8, +0x430, 2, 104) |
+| 0x3ff0 | shared 142E46200(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 46) | agrees | uint32_t* primaryLightDynEntShadowVis[1] (0x3bc0, +0x430, 2, 104) |
+| 0x3ff8 | shared 142E015E0 142E018F0#10(array(element 0x18)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 47) | agrees | GfxShadowGeometry* shadowGeomOptimized (0x3bc8, +0x430, 3, 104) |
+| 0x4008 | shared 142E00EF0#1(array(element 0x1c)) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 49) | agrees | GfxLightAABBNode* lightAABB.nodeArray (0x3bd8, +0x430, 3, 104) |
+| 0x4010 | shared 142E463A0(u16[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 50) | agrees | uint16_t* lightAABB.lightArray (0x3be0, +0x430, 2, 104) |
+| 0x4030 | shared 142E461C0(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 54) | agrees | uint32_t* dpvs.smodelVisData[0] (0x3c00, +0x430, 2, 104) |
+| 0x4038 | shared 142E461C0(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 55) | agrees | uint32_t* dpvs.smodelVisData[1] (0x3c08, +0x430, 2, 104) |
+| 0x4040 | shared 142E461C0(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 56) | agrees | uint32_t* dpvs.smodelVisData[2] (0x3c10, +0x430, 2, 104) |
+| 0x4048 | shared 142E461C0(u32[]) | unsigned char* dpvsDyn.dynEntVisData[2][33] (element 57) | agrees | uint32_t* dpvs.smodelVisData[3] (0x3c18, +0x430, 2, 104) |
+| 0x4090 | shared 142E461C0(u32[]) | uint32_t numUmbraGates | **differs** | uint32_t* dpvs.smodelVisData[12] (0x3c60, +0x430, 2, 104) |
+| 0x4098 | shared 142E461C0(u32[]) | UmbraGate* umbraGates | agrees | uint32_t* dpvs.smodelVisData[13] (0x3c68, +0x430, 2, 104) |
+| 0x40a0 | shared 142E461C0(u32[]) | uint32_t umbraTomeSize | **differs** | uint32_t* dpvs.smodelVisData[14] (0x3c70, +0x430, 2, 104) |
+| 0x40a8 | shared 142E461C0(u32[]) | unsigned char* umbraTomeData | agrees | uint32_t* dpvs.smodelVisData[15] (0x3c78, +0x430, 2, 104) |
+| 0x40b0 | shared 142E461C0(u32[]) | Umbra::Tome* umbraTome | agrees | uint32_t* dpvs.smodelVisData[16] (0x3c80, +0x430, 2, 104) |
+| 0x40b8 | shared 142E461C0(u32[]) | uint32_t mdaoVolumeCount | **differs** | uint32_t* dpvs.smodelVisData[17] (0x3c88, +0x430, 2, 104) |
+| 0x40c0 | shared 142E461C0(u32[]) | MdaoVolume* mdaoVolumes | agrees | uint32_t* dpvs.smodelVisData[18] (0x3c90, +0x430, 2, 104) |
+| 0x40c8 | shared 142E461C0(u32[]) | bool enableMdao | **differs** | uint32_t* dpvs.smodelVisData[19] (0x3c98, +0x430, 2, 104) |
+| 0x40d0 | shared 142E461C0(u32[]) | StreamTreeNode* streamTree.nodes | agrees | uint32_t* dpvs.smodelVisData[20] (0x3ca0, +0x430, 2, 104) |
+| 0x40d8 | shared 142E461C0(u32[]) | const Material** streamTree.materials | agrees | uint32_t* dpvs.smodelVisData[21] (0x3ca8, +0x430, 2, 104) |
+| 0x40e0 | shared 142E461C0(u32[]) | const GfxImage** streamTree.images | agrees | uint32_t* dpvs.smodelVisData[22] (0x3cb0, +0x430, 2, 104) |
+| 0x40e8 | shared 142E461C0(u32[]) | uint32_t streamTree.nodeCount | **differs** | uint32_t* dpvs.smodelVisData[23] (0x3cb8, +0x430, 2, 104) |
+| 0x40f0 | shared 142E461C0(u32[]) | uint32_t streamTree.imageCount | **differs** | uint32_t* dpvs.smodelVisData[24] (0x3cc0, +0x430, 2, 104) |
+| 0x40f8 | shared 142E461C0(u32[]) | StreamKey* streamTree.largeMtlGroup.volumesKey | agrees | uint32_t* dpvs.smodelVisData[25] (0x3cc8, +0x430, 2, 104) |
+| 0x4100 | shared 142E461C0(u32[]) | StreamMtlImgInfo* streamTree.largeMtlGroup.infos | agrees | uint32_t* dpvs.smodelVisData[26] (0x3cd0, +0x430, 2, 104) |
+| 0x4108 | shared 142E461C0(u32[]) | uint16_t streamTree.largeMtlGroup.mtlInfoCount | **differs** | uint32_t* dpvs.smodelVisData[27] (0x3cd8, +0x430, 2, 104) |
+| 0x4110 | shared 142E461C0(u32[]) | uint32_t streamTree.memorySize | **differs** | uint32_t* dpvs.smodelVisData[28] (0x3ce0, +0x430, 2, 104) |
+| 0x4118 | shared 142E461C0(u32[]) | float streamTree.mins.y | **differs** | uint32_t* dpvs.smodelVisData[29] (0x3ce8, +0x430, 2, 104) |
+| 0x4120 | shared 142E461C0(u32[]) | float streamTree.maxs.v[3]; float streamTree.maxs.x | **differs** | uint32_t* dpvs.smodelVisData[30] (0x3cf0, +0x430, 2, 104) |
+| 0x4128 | shared 142E461C0(u32[]) | float streamTree.maxs.z | **differs** | uint32_t* dpvs.smodelVisData[31] (0x3cf8, +0x430, 2, 104) |
+| 0x4138 | shared 142E461C0(u32[]) | const Material** materialStreamTreeGrid.materials | agrees | uint32_t* dpvs.surfaceVisData[0] (0x3d08, +0x430, 2, 104) |
+| 0x4140 | shared 142E461C0(u32[]) | const GfxImage** materialStreamTreeGrid.images | agrees | uint32_t* dpvs.surfaceVisData[1] (0x3d10, +0x430, 2, 104) |
+| 0x4148 | shared 142E461C0(u32[]) | const XModel** materialStreamTreeGrid.xmodels | agrees | uint32_t* dpvs.surfaceVisData[2] (0x3d18, +0x430, 2, 104) |
+| 0x4150 | shared 142E461C0(u32[]) | uint16_t* materialStreamTreeGrid.smodelCollectionIndices | agrees | uint32_t* dpvs.surfaceVisData[3] (0x3d20, +0x430, 2, 104) |
+| 0x4198 | shared 142E461C0(u32[]) | const GfxImage** xmodelStreamTreeGrid.images | agrees | uint32_t* dpvs.surfaceVisData[12] (0x3d68, +0x430, 2, 104) |
+| 0x41a0 | shared 142E461C0(u32[]) | const XModel** xmodelStreamTreeGrid.xmodels | agrees | uint32_t* dpvs.surfaceVisData[13] (0x3d70, +0x430, 2, 104) |
+| 0x41a8 | shared 142E461C0(u32[]) | uint16_t* xmodelStreamTreeGrid.smodelCollectionIndices | agrees | uint32_t* dpvs.surfaceVisData[14] (0x3d78, +0x430, 2, 104) |
+| 0x41b0 | shared 142E461C0(u32[]) | float xmodelStreamTreeGrid.bounds.mins.v[3]; float xmodelStreamTreeGrid.bounds.mins.x | **differs** | uint32_t* dpvs.surfaceVisData[15] (0x3d80, +0x430, 2, 104) |
+| 0x41b8 | shared 142E461C0(u32[]) | float xmodelStreamTreeGrid.bounds.mins.z | **differs** | uint32_t* dpvs.surfaceVisData[16] (0x3d88, +0x430, 2, 104) |
+| 0x41c0 | shared 142E461C0(u32[]) | float xmodelStreamTreeGrid.bounds.maxs.y | **differs** | uint32_t* dpvs.surfaceVisData[17] (0x3d90, +0x430, 2, 104) |
+| 0x41c8 | shared 142E461C0(u32[]) | uint32_t xmodelStreamTreeGrid.version | **differs** | uint32_t* dpvs.surfaceVisData[18] (0x3d98, +0x430, 2, 104) |
+| 0x41d0 | shared 142E461C0(u32[]) | uint32_t xmodelStreamTreeGrid.materialCount | **differs** | uint32_t* dpvs.surfaceVisData[19] (0x3da0, +0x430, 2, 104) |
+| 0x41d8 | shared 142E461C0(u32[]) | uint32_t xmodelStreamTreeGrid.xmodelCount | **differs** | uint32_t* dpvs.surfaceVisData[20] (0x3da8, +0x430, 2, 104) |
+| 0x41e0 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x58 into it) | **differs** | uint32_t* dpvs.surfaceVisData[21] (0x3db0, +0x430, 2, 104) |
+| 0x41e8 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x60 into it) | **differs** | uint32_t* dpvs.surfaceVisData[22] (0x3db8, +0x430, 2, 104) |
+| 0x41f0 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x68 into it) | **differs** | uint32_t* dpvs.surfaceVisData[23] (0x3dc0, +0x430, 2, 104) |
+| 0x41f8 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x70 into it) | **differs** | uint32_t* dpvs.surfaceVisData[24] (0x3dc8, +0x430, 2, 104) |
+| 0x4200 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x78 into it) | **differs** | uint32_t* dpvs.surfaceVisData[25] (0x3dd0, +0x430, 2, 104) |
+| 0x4208 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x80 into it) | **differs** | uint32_t* dpvs.surfaceVisData[26] (0x3dd8, +0x430, 2, 104) |
+| 0x4210 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x88 into it) | **differs** | uint32_t* dpvs.surfaceVisData[27] (0x3de0, +0x430, 2, 104) |
+| 0x4218 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x90 into it) | **differs** | uint32_t* dpvs.surfaceVisData[28] (0x3de8, +0x430, 2, 104) |
+| 0x4220 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x98 into it) | **differs** | uint32_t* dpvs.surfaceVisData[29] (0x3df0, +0x430, 2, 104) |
+| 0x4228 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xa0 into it) | **differs** | uint32_t* dpvs.surfaceVisData[30] (0x3df8, +0x430, 2, 104) |
+| 0x4230 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xa8 into it) | **differs** | uint32_t* dpvs.surfaceVisData[31] (0x3e00, +0x430, 2, 104) |
+| 0x4240 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xb8 into it) | **differs** | uint32_t* dpvs.primaryLightVisData (0x3e10, +0x430, 2, 104) |
+| 0x4248 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xc0 into it) | **differs** | uint32_t* dpvs.reflectionProbeVisData (0x3e18, +0x430, 2, 104) |
+| 0x4250 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xc8 into it) | **differs** | uint32_t* dpvs.volumetricVisData (0x3e20, +0x430, 2, 104) |
+| 0x4258 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xd0 into it) | **differs** | uint32_t* dpvs.decalVisData (0x3e28, +0x430, 2, 104) |
+| 0x4260 | shared 142E43B10(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xd8 into it) | **differs** | uint32_t* dpvs.sortedSurfIndex (0x3e30, +0x430, 2, 104) |
+| 0x4270 | shared 142E463A0(u16[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xe8 into it) | **differs** | uint16_t* dpvs.sortedSmodelIndices (0x3e40, +0x430, 2, 104) |
+| 0x4278 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0xf0 into it) | **differs** | uint32_t* dpvs.surfaceCastsSunShadow (0x3e48, +0x430, 2, 104) |
+| 0x4288 | shared 142E461C0(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x100 into it) | **differs** | uint32_t* dpvs.surfaceCastsSunShadowOpt (0x3e58, +0x430, 2, 104) |
+| 0x42a0 | shared 142E46200(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x118 into it) | **differs** | uint32_t* dpvsDyn.dynEntCellBits[0] (0x3e70, +0x430, 2, 104) |
+| 0x42a8 | shared 142E46200(u32[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x120 into it) | **differs** | uint32_t* dpvsDyn.dynEntCellBits[1] (0x3e78, +0x430, 2, 104) |
+| 0x42b0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x128 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[0] (0x3e80, +0x430, 2, 104) |
+| 0x42b8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x130 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[1] (0x3e88, +0x430, 2, 104) |
+| 0x42c0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x138 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[2] (0x3e90, +0x430, 2, 104) |
+| 0x42d0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x148 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[4] (0x3ea0, +0x430, 2, 104) |
+| 0x42d8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x150 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[5] (0x3ea8, +0x430, 2, 104) |
+| 0x42e0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x158 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[6] (0x3eb0, +0x430, 2, 104) |
+| 0x42e8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x160 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[7] (0x3eb8, +0x430, 2, 104) |
+| 0x42f0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x168 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[8] (0x3ec0, +0x430, 2, 104) |
+| 0x42f8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x170 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[9] (0x3ec8, +0x430, 2, 104) |
+| 0x4300 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x178 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[10] (0x3ed0, +0x430, 2, 104) |
+| 0x4308 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x180 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[11] (0x3ed8, +0x430, 2, 104) |
+| 0x43b8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x230 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[33] (0x3f88, +0x430, 2, 104) |
+| 0x43c0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x238 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[34] (0x3f90, +0x430, 2, 104) |
+| 0x43c8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x240 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[35] (0x3f98, +0x430, 2, 104) |
+| 0x43d8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x250 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[37] (0x3fa8, +0x430, 2, 104) |
+| 0x43e0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x258 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[38] (0x3fb0, +0x430, 2, 104) |
+| 0x43e8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x260 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[39] (0x3fb8, +0x430, 2, 104) |
+| 0x43f0 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x268 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[40] (0x3fc0, +0x430, 2, 104) |
+| 0x43f8 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x270 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[41] (0x3fc8, +0x430, 2, 104) |
+| 0x4400 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x278 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[42] (0x3fd0, +0x430, 2, 104) |
+| 0x4408 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x280 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[43] (0x3fd8, +0x430, 2, 104) |
+| 0x4410 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x288 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[44] (0x3fe0, +0x430, 2, 104) |
+| 0x44d8 | shared 142E460E0(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x350 into it) | **differs** | unsigned char* umbraTomeData (0x40a8, +0x430, 2, 104) |
+| 0x44e0 | shared 142E460E0(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x358 into it) | **differs** | Umbra::Tome* umbraTome (0x40b0, +0x430, 1, 104) |
+| 0x4500 | shared 142EAFA80 142EAFDD0#1(array(element 0x38)) 142EB00F0#0 | StreamTreeGrid xmodelStreamTreeGrid (+0x378 into it) | **differs** | StreamTreeNode* streamTree.nodes (0x40d0, +0x430, 3, 104) |
+| 0x4508 | shared 142E84BB0#0(u64[]) 142E84BB0#1 | StreamTreeGrid xmodelStreamTreeGrid (+0x380 into it) | **differs** |  |
+| 0x4510 | shared 142EAB480#0(u64[]) 142EAB480#1 | StreamTreeGrid xmodelStreamTreeGrid (+0x388 into it) | **differs** |  |
+| 0x4528 | asset streamkey | StreamTreeGrid xmodelStreamTreeGrid (+0x3a0 into it) | **differs** | StreamKey* streamTree.largeMtlGroup.volumesKey (0x40f8, +0x430, 3, 104) |
+| 0x4530 | shared 142EAFD20#1(u64[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x3a8 into it) | **differs** | StreamMtlImgInfo* streamTree.largeMtlGroup.infos (0x4100, +0x430, 1, 104) |
 
 ## gfx_map_trzone
 
@@ -785,20 +785,20 @@ measured 0x4610 bytes, PDB 0x41e0 (**differs**)
 
 measured 0x148 bytes, PDB 0x100 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x18 | shared 142E460A0(u8[]) | unsigned char* drawVerts.posData | agrees |
-| 0x20 | shared 142E460A0(u8[]) | unsigned char* drawVerts.auxData | agrees |
-| 0xb0 | shared 142E46090(u16[]) | GfxGpuLightGrid* gpuLightGrid.gpuLightGrid | agrees |
-| 0xe0 | shared 142E05580#1(u32[]) | uint32_t collectionCount | **differs** |
-| 0xe8 | shared 142DFF350#0 142E05580#2(u64[]) | uint16_t* collections | agrees |
-| 0xf8 | shared 142E005B0#0 | GfxCompressedSunShadowDataTemp* compressedSunShadow | agrees |
-| 0x108 | shared 142E00B10#1(array(element 0x40)) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x10 into it) | **differs** |
-| 0x110 | shared 142DFF980#0 | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x18 into it) | **differs** |
-| 0x120 | ptr 142EAF320#0(gfx_map_trzone+0x120) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x28 into it) | **differs** |
-| 0x130 | ptr 142E463A0(u16[]) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x38 into it) | **differs** |
-| 0x138 | ptr 142DFF600#0(gfx_map_trzone+0x138) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x40 into it) | **differs** |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x18 | shared 142E460A0(u8[]) | unsigned char* drawVerts.posData | agrees | unsigned char* drawVerts.posData (0x18, +0x0, 2, 3) |
+| 0x20 | shared 142E460A0(u8[]) | unsigned char* drawVerts.auxData | agrees | unsigned char* drawVerts.auxData (0x20, +0x0, 2, 3) |
+| 0xb0 | shared 142E46090(u16[]) | GfxGpuLightGrid* gpuLightGrid.gpuLightGrid | agrees |  |
+| 0xe0 | shared 142E05580#1(u32[]) | uint32_t collectionCount | **differs** | GfxCellTreeCount* drawCells.aabbTreeCounts (0x98, +0x48, 1, 8) |
+| 0xe8 | shared 142DFF350#0 142E05580#2(u64[]) | uint16_t* collections | agrees | GfxCellTree* drawCells.aabbTrees (0xa0, +0x48, 1, 8) |
+| 0xf8 | shared 142E005B0#0 | GfxCompressedSunShadowDataTemp* compressedSunShadow | agrees | GfxGpuLightGrid* gpuLightGrid.gpuLightGrid (0xb0, +0x48, 1, 8) |
+| 0x108 | shared 142E00B10#1(array(element 0x40)) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x10 into it) | **differs** | GfxStaticModelLightGridVolume* gpuLightGrid.staticModelVolumes (0xc0, +0x48, 3, 8) |
+| 0x110 | shared 142DFF980#0 | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x18 into it) | **differs** | GfxDynamicLightsetLGppZoneInfo* gpuLightGrid.SMLGppZone (0xc8, +0x48, 1, 8) |
+| 0x120 | ptr 142EAF320#0(gfx_map_trzone+0x120) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x28 into it) | **differs** | GfxReflectionProbeTransientData* reflectionProbes (0xd8, +0x48, 1, 8) |
+| 0x130 | ptr 142E463A0(u16[]) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x38 into it) | **differs** | uint16_t* collections (0xe8, +0x48, 2, 8) |
+| 0x138 | ptr 142DFF600#0(gfx_map_trzone+0x138) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x40 into it) | **differs** | GfxDecalVolumeTransientData* decalVolumes (0xf0, +0x48, 1, 8) |
 
 ## lightdef
 
@@ -806,10 +806,10 @@ measured 0x148 bytes, PDB 0x100 (**differs**)
 
 measured 0x20 bytes, PDB 0x20
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | string  | const char* iesProfile | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x8 | string  | const char* iesProfile | agrees | const char* iesProfile (0x8, +0x0, 3, 2) |
 
 ## gradingclut
 
@@ -817,10 +817,10 @@ measured 0x20 bytes, PDB 0x20
 
 measured 0x18 bytes, PDB 0x18
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x10 | asset image | GfxImage* hdrClutImage | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x10 | asset image | GfxImage* hdrClutImage | agrees | GfxImage* hdrClutImage (0x10, +0x0, 3, 2) |
 
 ## fogspline
 
@@ -828,9 +828,9 @@ measured 0x18 bytes, PDB 0x18
 
 measured 0x20 bytes, PDB 0x20
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 1) |
 
 ## localize
 
@@ -838,9 +838,9 @@ measured 0x20 bytes, PDB 0x20
 
 measured 0x10 bytes, PDB 0x10
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 1) |
 
 ## weapon
 
@@ -848,69 +848,69 @@ measured 0x10 bytes, PDB 0x10
 
 measured 0x290 bytes, PDB 0x270 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* szInternalName | agrees |
-| 0x8 | ptr 142E09350#0(weapon+0x8) | WeaponDef* weapDef | agrees |
-| 0x10 | ptr 142E089E0#1(weapon+0x10) | const char* szDisplayName | agrees |
-| 0x18 | string  | const char* szLootTable | agrees |
-| 0x28 | shared 142E46280#0(u32[]) 142E46280#1 | uint32_t attachments[0].attachmentCount | **differs** |
-| 0x38 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[1].attachmentCount | **differs** |
-| 0x48 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[2].attachmentCount | **differs** |
-| 0x58 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[3].attachmentCount | **differs** |
-| 0x68 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[4].attachmentCount | **differs** |
-| 0x78 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[5].attachmentCount | **differs** |
-| 0x88 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[6].attachmentCount | **differs** |
-| 0x98 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[7].attachmentCount | **differs** |
-| 0xa8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[8].attachmentCount | **differs** |
-| 0xb8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[9].attachmentCount | **differs** |
-| 0xc8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[10].attachmentCount | **differs** |
-| 0xd8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[11].attachmentCount | **differs** |
-| 0xe8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[12].attachmentCount | **differs** |
-| 0xf8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[13].attachmentCount | **differs** |
-| 0x108 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t numLootVariants | **differs** |
-| 0x118 | shared 142E09350#0(weapon+0x8) 142E45CC0 | scr_string_t* notetrackSoundMapValues | agrees |
-| 0x128 | shared 142E09350#0(weapon+0x8) 142E45CC0 | NoteTrackToSoundEntry* notetrackOverrides | agrees |
-| 0x130 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t numNotetrackSuitEntries | **differs** |
-| 0x140 | shared 142E09350#0(weapon+0x8) 142E45CC0 | int32_t zoomSettings.scene.adsZoomCount | **differs** |
-| 0x150 | shared 142E09350#0(weapon+0x8) 142E45CC0 | float zoomSettings.scene.adsReloadFov[3] | **differs** |
-| 0x1f8 | asset material | GfxImage* dpadIconImg | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* szInternalName | agrees | const char* szInternalName (0x0, +0x0, 3, 4) |
+| 0x8 | ptr 142E09350#0(weapon+0x8) | WeaponDef* weapDef | agrees | WeaponDef* weapDef (0x8, +0x0, 1, 4) |
+| 0x10 | ptr 142E089E0#1(weapon+0x10) | const char* szDisplayName | agrees | const char* szDisplayName (0x10, +0x0, 1, 4) |
+| 0x18 | string  | const char* szLootTable | agrees | const char* szLootTable (0x18, +0x0, 3, 4) |
+| 0x28 | shared 142E46280#0(u32[]) 142E46280#1 | uint32_t attachments[0].attachmentCount | **differs** |  |
+| 0x38 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[1].attachmentCount | **differs** | scr_string_t* hideTags (0x20, +0x18, 1, 6) |
+| 0x48 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[2].attachmentCount | **differs** |  |
+| 0x58 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[3].attachmentCount | **differs** |  |
+| 0x68 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[4].attachmentCount | **differs** |  |
+| 0x78 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[5].attachmentCount | **differs** |  |
+| 0x88 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[6].attachmentCount | **differs** |  |
+| 0x98 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[7].attachmentCount | **differs** |  |
+| 0xa8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[8].attachmentCount | **differs** |  |
+| 0xb8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[9].attachmentCount | **differs** |  |
+| 0xc8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[10].attachmentCount | **differs** |  |
+| 0xd8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[11].attachmentCount | **differs** |  |
+| 0xe8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[12].attachmentCount | **differs** |  |
+| 0xf8 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t attachments[13].attachmentCount | **differs** |  |
+| 0x108 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t numLootVariants | **differs** |  |
+| 0x118 | shared 142E09350#0(weapon+0x8) 142E45CC0 | scr_string_t* notetrackSoundMapValues | agrees |  |
+| 0x128 | shared 142E09350#0(weapon+0x8) 142E45CC0 | NoteTrackToSoundEntry* notetrackOverrides | agrees | scr_string_t* notetrackSoundMapKeys (0x110, +0x18, 1, 6) |
+| 0x130 | shared 142E09350#0(weapon+0x8) 142E45CC0 | uint32_t numNotetrackSuitEntries | **differs** | scr_string_t* notetrackSoundMapValues (0x118, +0x18, 1, 6) |
+| 0x140 | shared 142E09350#0(weapon+0x8) 142E45CC0 | int32_t zoomSettings.scene.adsZoomCount | **differs** | NoteTrackToSoundEntry* notetrackOverrides (0x128, +0x18, 1, 6) |
+| 0x150 | shared 142E09350#0(weapon+0x8) 142E45CC0 | float zoomSettings.scene.adsReloadFov[3] | **differs** | NoteTrackToSuitSoundEntry* notetrackSuitEntries (0x138, +0x18, 1, 6) |
+| 0x1f8 | asset material | GfxImage* dpadIconImg | agrees | Material* dpadIconMat (0x1e0, +0x18, 3, 6) |
 
 ### weapon+0x8: WeaponDef
 
 measured 0x1740 bytes, PDB 0x14d8 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x8 | ptr 142E09350#1(weapon+0x8+0x8) | XModel* gunXModel | agrees |
-| 0x1c0 | shared 142E46280#0(u32[]) 142E46280#1 | float targetAssistLosOffsetForward | **differs** |
-| 0x1c8 | shared 142E46280#0(u32[]) 142E46280#1 | float targetAssistLosOffsetUp | **differs** |
-| 0x1d0 | shared 142E46280#0(u32[]) 142E46280#1 | ReloadType reloadType | **differs** |
-| 0x1d8 | shared 142E08450 142EAAF20#0(u64[]) 142EAAF20#1 | bool burstFireAuto | **differs** |
-| 0x1e0 | shared 142E46280#0(u32[]) 142E46280#1 | float viewYawMaxSpeed | **differs** |
-| 0x1e8 | shared 142E08450 142EAAF20#0(u64[]) 142EAAF20#1 | float kickBackForceMultiplier | **differs** |
-| 0x1f0 | shared 142E46280#0(u32[]) 142E46280#1 | float networkLODRangeOverrideDistance | **differs** |
-| 0x400 | asset material | float aimAssistRangeAds | **differs** |
-| 0x7f0 | shared 142E46140(u32[]) | float fAdsGunKickPitchMin | **differs** |
-| 0x7f8 | shared 142E46140(u32[]) | float fAdsGunKickYawMin | **differs** |
-| 0xdf8 | shared 142E46140(u32[]) | const char* turretBarrelSpinMaxSnd.name | agrees |
-| 0xdf8 | string  | const char* turretBarrelSpinMaxSnd.name | agrees |
-| 0xe08 | shared 142E46140(u32[]) | const char* turretBarrelSpinUpSnd[1].name | agrees |
-| 0xe08 | string  | const char* turretBarrelSpinUpSnd[1].name | agrees |
-| 0xf28 | shared 142E46140(u32[]) | offhandShieldButton_t shieldDeployButton | **differs** |
-| 0xf30 | shared 142E46140(u32[]) | float shieldMaxEnergy | **differs** |
-| 0xf38 | shared 142E46100(u8[]) | float shieldMeleeEnergyCost | **differs** |
-| 0xf40 | shared 142E46100(u8[]) | float reactiveMotionRadiusScale | **differs** |
-| 0x15b8 | string  | bool boltActionReloadIncludesRechamber (+0xe1 into it) | **differs** |
-| 0x1680 | string  | bool boltActionReloadIncludesRechamber (+0x1a9 into it) | **differs** |
-| 0x1690 | string  | bool boltActionReloadIncludesRechamber (+0x1b9 into it) | **differs** |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x8 | ptr 142E09350#1(weapon+0x8+0x8) | XModel* gunXModel | agrees |  |
+| 0x1c0 | shared 142E46280#0(u32[]) 142E46280#1 | float targetAssistLosOffsetForward | **differs** |  |
+| 0x1c8 | shared 142E46280#0(u32[]) 142E46280#1 | float targetAssistLosOffsetUp | **differs** | const char* szModeName (0x158, +0x70, 1, 8) |
+| 0x1d0 | shared 142E46280#0(u32[]) 142E46280#1 | ReloadType reloadType | **differs** | scr_string_t* notetrackRumbleMapKeys (0x160, +0x70, 2, 8) |
+| 0x1d8 | shared 142E08450 142EAAF20#0(u64[]) 142EAAF20#1 | bool burstFireAuto | **differs** | scr_string_t* notetrackRumbleMapValues (0x168, +0x70, 1, 8) |
+| 0x1e0 | shared 142E46280#0(u32[]) 142E46280#1 | float viewYawMaxSpeed | **differs** | scr_string_t* notetrackFXMapKeys (0x170, +0x70, 2, 8) |
+| 0x1e8 | shared 142E08450 142EAAF20#0(u64[]) 142EAAF20#1 | float kickBackForceMultiplier | **differs** | FxCombinedDef* notetrackFXMapValues (0x178, +0x70, 1, 8) |
+| 0x1f0 | shared 142E46280#0(u32[]) 142E46280#1 | float networkLODRangeOverrideDistance | **differs** | scr_string_t* notetrackFXMapTagValues (0x180, +0x70, 2, 8) |
+| 0x400 | asset material | float aimAssistRangeAds | **differs** | Material* throwBackIconMat (0x390, +0x70, 3, 8) |
+| 0x7f0 | shared 142E46140(u32[]) | float fAdsGunKickPitchMin | **differs** |  |
+| 0x7f8 | shared 142E46140(u32[]) | float fAdsGunKickYawMin | **differs** | float* parallelBounce (0x788, +0x70, 2, 8) |
+| 0xdf8 | shared 142E46140(u32[]) | const char* turretBarrelSpinMaxSnd.name | agrees | const char* dropHintString (0xcb0, +0x148, 3, 1) |
+| 0xdf8 | string  | const char* turretBarrelSpinMaxSnd.name | agrees | const char* dropHintString (0xcb0, +0x148, 3, 1) |
+| 0xe08 | shared 142E46140(u32[]) | const char* turretBarrelSpinUpSnd[1].name | agrees | const char* szScript (0xce8, +0x120, 3, 5) |
+| 0xe08 | string  | const char* turretBarrelSpinUpSnd[1].name | agrees | const char* szScript (0xce8, +0x120, 3, 5) |
+| 0xf28 | shared 142E46140(u32[]) | offhandShieldButton_t shieldDeployButton | **differs** | const char* turretBarrelSpinUpSnd[1].name (0xe08, +0x120, 1, 5) |
+| 0xf30 | shared 142E46140(u32[]) | float shieldMaxEnergy | **differs** | const char* turretBarrelSpinUpSnd[2].name (0xe10, +0x120, 1, 5) |
+| 0xf38 | shared 142E46100(u8[]) | float shieldMeleeEnergyCost | **differs** | const char* turretBarrelSpinUpSnd[3].name (0xe18, +0x120, 2, 5) |
+| 0xf40 | shared 142E46100(u8[]) | float reactiveMotionRadiusScale | **differs** | const char* turretBarrelSpinDownSnd[0].name (0xe20, +0x120, 2, 5) |
+| 0x15b8 | string  | bool boltActionReloadIncludesRechamber (+0xe1 into it) | **differs** | const char* turretBarrelSpinDownSnd[2].name (0xe30, +0x788, 3, 1) |
+| 0x1680 | string  | bool boltActionReloadIncludesRechamber (+0x1a9 into it) | **differs** | const char* chargeUpSound.name (0x1148, +0x538, 3, 2) |
+| 0x1690 | string  | bool boltActionReloadIncludesRechamber (+0x1b9 into it) | **differs** | const char* chargeUpSoundPlayer.name (0x1158, +0x538, 3, 2) |
 
 ### weapon+0x8+0x8: XModel
 
 measured 0x10 bytes, PDB 0x2a8 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
 
 ## vfx
 
@@ -918,10 +918,10 @@ measured 0x10 bytes, PDB 0x2a8 (**differs**)
 
 measured 0x40 bytes, PDB 0x80 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | ptr 142E08300#1(array(element 0xa0)) | ParticleEmitterDef* emitterDefs | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x8 | ptr 142E08300#1(array(element 0xa0)) | ParticleEmitterDef* emitterDefs | agrees | ParticleEmitterDef* emitterDefs (0x8, +0x0, 3, 2) |
 
 ## impactfx
 
@@ -929,12 +929,12 @@ measured 0x40 bytes, PDB 0x80 (**differs**)
 
 measured 0x28 bytes, PDB 0x28
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x10 | ptr 142EB55B0#1(array(element 0x10)) | FxImpactEntry* table | agrees |
-| 0x18 | ptr 142E980F0(u32[]) | RegisteredImpactType* genericToRegistered | agrees |
-| 0x20 | ptr 142E980D0(u32[]) | int32_t* registeredToGeneric | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 4) |
+| 0x10 | ptr 142EB55B0#1(array(element 0x10)) | FxImpactEntry* table | agrees | FxImpactEntry* table (0x10, +0x0, 3, 4) |
+| 0x18 | ptr 142E980F0(u32[]) | RegisteredImpactType* genericToRegistered | agrees | RegisteredImpactType* genericToRegistered (0x18, +0x0, 1, 4) |
+| 0x20 | ptr 142E980D0(u32[]) | int32_t* registeredToGeneric | agrees | int32_t* registeredToGeneric (0x20, +0x0, 2, 4) |
 
 ## surfacefx
 
@@ -942,11 +942,11 @@ measured 0x28 bytes, PDB 0x28
 
 measured 0x28 bytes, PDB 0x28
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | ptr 142EB6850#1(array(element 0x208)) | SurfaceFxEntry* table | agrees |
-| 0x18 | shared 142E46190(u8[]) | unsigned char* mapPoolBuffer | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x8 | ptr 142EB6850#1(array(element 0x208)) | SurfaceFxEntry* table | agrees | SurfaceFxEntry* table (0x8, +0x0, 3, 3) |
+| 0x18 | shared 142E46190(u8[]) | unsigned char* mapPoolBuffer | agrees | unsigned char* mapPoolBuffer (0x18, +0x0, 2, 3) |
 
 ## rawfile
 
@@ -954,10 +954,10 @@ measured 0x28 bytes, PDB 0x28
 
 measured 0x18 bytes, PDB 0x18
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x10 | ptr 142E43B50(u8[]) | const char* buffer | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x10 | ptr 142E43B50(u8[]) | const char* buffer | agrees | const char* buffer (0x10, +0x0, 2, 2) |
 
 ## scriptfile
 
@@ -965,11 +965,11 @@ measured 0x18 bytes, PDB 0x18
 
 measured 0x28 bytes, PDB 0x28
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x18 | ptr 142E43B50(u8[]) | const char* buffer | agrees |
-| 0x20 | ptr 142E46100(u8[]) | unsigned char* bytecode | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x18 | ptr 142E43B50(u8[]) | const char* buffer | agrees | const char* buffer (0x18, +0x0, 2, 3) |
+| 0x20 | ptr 142E46100(u8[]) | unsigned char* bytecode | agrees | unsigned char* bytecode (0x20, +0x0, 2, 3) |
 
 ## stringtable
 
@@ -977,10 +977,10 @@ measured 0x28 bytes, PDB 0x28
 
 measured 0x30 bytes, PDB 0x30
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x28 | string  | const char** strings | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 1) |
+| 0x28 | string  | const char** strings | agrees |  |
 
 ## vehicle
 
@@ -988,60 +988,60 @@ measured 0x30 bytes, PDB 0x30
 
 measured 0x1030 bytes, PDB 0xf08 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x48 | asset camera | CameraDef* cameraDef | agrees |
-| 0x50 | asset camera | CameraDef* killCamDef | agrees |
-| 0x3c0 | string  | float vehiclePhysicsDef.sndSuspension.threshold | **differs** |
-| 0x3e8 | string  | float vehiclePhysicsDef.sndBrakingHard.vmax | **differs** |
-| 0x408 | string  | float vehiclePhysicsDef.sndBrakingLight.vmax | **differs** |
-| 0x428 | string  | float vehiclePhysicsDef.sndDrifting.vmax | **differs** |
-| 0x448 | string  | float vehiclePhysicsDef.sndSkidding.vmax | **differs** |
-| 0x468 | string  | float vehiclePhysicsDef.sndDlc1.vmax | **differs** |
-| 0x488 | string  | float vehiclePhysicsDef.sndDlc2.vmax | **differs** |
-| 0x4a8 | string  | float vehiclePhysicsDef.sndDlc3.vmax | **differs** |
-| 0x4c8 | string  | float vehiclePhysicsDef.sndDlc4.vmax | **differs** |
-| 0x4e8 | string  | float vehiclePhysicsDef.vfxImpactHard.range1 | **differs** |
-| 0x568 | asset footstepvfx | FootstepVFX* vehiclePhysicsDef.vfxDrifting.surfaceEffects | agrees |
-| 0x580 | asset footstepvfx | FootstepVFX* vehiclePhysicsDef.vfxSkidding.surfaceEffects | agrees |
-| 0x598 | asset footstepvfx | FootstepVFX* vehiclePhysicsDef.vfxDrivingFlatFast.surfaceEffects | agrees |
-| 0x5b0 | asset footstepvfx | FootstepVFX* vehiclePhysicsDef.vfxDrivingFlatSlow.surfaceEffects | agrees |
-| 0x5e0 | asset footstepvfx | FootstepVFX* vehiclePhysicsDef.vfxDlc4.surfaceEffects | agrees |
-| 0x5f8 | asset footstepvfx | int32_t vehHelicopterLockAltitude | **differs** |
-| 0x610 | asset footstepvfx | float vehHelicopterMaxSpeedVertical | **differs** |
-| 0x700 | asset vfx | float ssHoverMaxSpeedMph.z | **differs** |
-| 0x708 | asset vfx | float ssHoverMaxAccelerationMphps.y | **differs** |
-| 0xd80 | asset material | const char* mainRotorOperatingEffortSnd.name | agrees |
-| 0xd88 | asset material | const char* tailRotorLowRpmSnd.name | agrees |
-| 0xd90 | asset material | const char* tailRotorOperatingRpmSnd.name | agrees |
-| 0xd98 | asset material | const char* tailRotorOperatingEffortSndLeft.name | agrees |
-| 0xda8 | asset soundbanktransient | const char* physicsHeliStartup.name | agrees |
-| 0xdb0 | asset soundbanktransient | const char* physicsHeliShutdown.name | agrees |
-| 0xdb8 | string  | const char* turbineLowRpmSnd.name | agrees |
-| 0xdc0 | string  | const char* turbineOperatingRpmSnd.name | agrees |
-| 0xdc8 | string  | bool useRevAudioSettings | **differs** |
-| 0xdd0 | string  | const char* revLowFidelityMod.name | agrees |
-| 0xdd8 | string  | const char* revHighFidelityMod.name | agrees |
-| 0xde0 | string  | float revPlayerPriority | **differs** |
-| 0xde8 | string  | float revModifier.noiseAmpl | **differs** |
-| 0xdf0 | string  | float revModifier.sinewaveAmpl | **differs** |
-| 0xe00 | string  | float revModifier.inclinedThreshold | **differs** |
-| 0xe08 | string  | float revModifier.inclContrib | **differs** |
-| 0xe10 | string  | float revModifier.maxSpinSpeedRPMBw | **differs** |
-| 0xe18 | string  | const char* engineStartUpSnd.name | agrees |
-| 0xe20 | string  | int32_t engineStartUpLength | **differs** |
-| 0xe28 | string  | const char* engineShutdownSnd.name | agrees |
-| 0xe30 | string  | const char* engineIdleSnd.name | agrees |
-| 0xe38 | string  | const char* engineSustainSnd.name | agrees |
-| 0xe40 | string  | const char* engineRampUpSnd.name | agrees |
-| 0xe48 | string  | int32_t engineRampUpLength | **differs** |
-| 0xe50 | string  | const char* engineRampDownSnd.name | agrees |
-| 0xec8 | string  | int32_t visionBlendTime | **differs** |
-| 0xed0 | string  | const char* globalVisionSettings | agrees |
-| 0xf88 | string  | float dlcFloat[8] (+0xa0 into it) | **differs** |
-| 0xf98 | string  | float dlcFloat[8] (+0xb0 into it) | **differs** |
-| 0xfc8 | string  | float dlcFloat[8] (+0xe0 into it) | **differs** |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x48 | asset camera | CameraDef* cameraDef | agrees | CameraDef* cameraDef (0x48, +0x0, 3, 3) |
+| 0x50 | asset camera | CameraDef* killCamDef | agrees | CameraDef* killCamDef (0x50, +0x0, 3, 3) |
+| 0x3c0 | string  | float vehiclePhysicsDef.sndSuspension.threshold | **differs** | const char* vehiclePhysicsDef.sndImpactHard.alias.name (0x330, +0x90, 3, 46) |
+| 0x3e8 | string  | float vehiclePhysicsDef.sndBrakingHard.vmax | **differs** | const char* vehiclePhysicsDef.sndImpactLight.alias.name (0x358, +0x90, 3, 46) |
+| 0x408 | string  | float vehiclePhysicsDef.sndBrakingLight.vmax | **differs** | const char* vehiclePhysicsDef.sndDrivingFast.alias.name (0x378, +0x90, 3, 46) |
+| 0x428 | string  | float vehiclePhysicsDef.sndDrifting.vmax | **differs** | const char* vehiclePhysicsDef.sndDrivingSlow.alias.name (0x398, +0x90, 3, 46) |
+| 0x448 | string  | float vehiclePhysicsDef.sndSkidding.vmax | **differs** | const char* vehiclePhysicsDef.sndSuspension.alias.name (0x3b8, +0x90, 3, 46) |
+| 0x468 | string  | float vehiclePhysicsDef.sndDlc1.vmax | **differs** | const char* vehiclePhysicsDef.sndBrakingHard.alias.name (0x3d8, +0x90, 3, 46) |
+| 0x488 | string  | float vehiclePhysicsDef.sndDlc2.vmax | **differs** | const char* vehiclePhysicsDef.sndBrakingLight.alias.name (0x3f8, +0x90, 3, 46) |
+| 0x4a8 | string  | float vehiclePhysicsDef.sndDlc3.vmax | **differs** | const char* vehiclePhysicsDef.sndDrifting.alias.name (0x418, +0x90, 3, 46) |
+| 0x4c8 | string  | float vehiclePhysicsDef.sndDlc4.vmax | **differs** | const char* vehiclePhysicsDef.sndSkidding.alias.name (0x438, +0x90, 3, 46) |
+| 0x4e8 | string  | float vehiclePhysicsDef.vfxImpactHard.range1 | **differs** | const char* vehiclePhysicsDef.sndDlc1.alias.name (0x458, +0x90, 3, 46) |
+| 0x568 | asset footstepvfx | FootstepVFX* vehiclePhysicsDef.vfxDrifting.surfaceEffects | agrees | FootstepVFX* vehiclePhysicsDef.vfxImpactHard.surfaceEffects (0x4d8, +0x90, 3, 46) |
+| 0x580 | asset footstepvfx | FootstepVFX* vehiclePhysicsDef.vfxSkidding.surfaceEffects | agrees | FootstepVFX* vehiclePhysicsDef.vfxImpactLight.surfaceEffects (0x4f0, +0x90, 3, 46) |
+| 0x598 | asset footstepvfx | FootstepVFX* vehiclePhysicsDef.vfxDrivingFlatFast.surfaceEffects | agrees | FootstepVFX* vehiclePhysicsDef.vfxDrivingFast.surfaceEffects (0x508, +0x90, 3, 46) |
+| 0x5b0 | asset footstepvfx | FootstepVFX* vehiclePhysicsDef.vfxDrivingFlatSlow.surfaceEffects | agrees | FootstepVFX* vehiclePhysicsDef.vfxDrivingSlow.surfaceEffects (0x520, +0x90, 3, 46) |
+| 0x5e0 | asset footstepvfx | FootstepVFX* vehiclePhysicsDef.vfxDlc4.surfaceEffects | agrees | FootstepVFX* vehiclePhysicsDef.vfxBrakingLight.surfaceEffects (0x550, +0x90, 3, 46) |
+| 0x5f8 | asset footstepvfx | int32_t vehHelicopterLockAltitude | **differs** | FootstepVFX* vehiclePhysicsDef.vfxDrifting.surfaceEffects (0x568, +0x90, 3, 46) |
+| 0x610 | asset footstepvfx | float vehHelicopterMaxSpeedVertical | **differs** | FootstepVFX* vehiclePhysicsDef.vfxSkidding.surfaceEffects (0x580, +0x90, 3, 46) |
+| 0x700 | asset vfx | float ssHoverMaxSpeedMph.z | **differs** | const ParticleSystemDef* vehHelicopterGroundFx.particleSystemDef (0x670, +0x90, 3, 46) |
+| 0x708 | asset vfx | float ssHoverMaxAccelerationMphps.y | **differs** | const ParticleSystemDef* vehHelicopterGroundWaterFx.particleSystemDef (0x678, +0x90, 3, 46) |
+| 0xd80 | asset material | const char* mainRotorOperatingEffortSnd.name | agrees | Material* compassFriendlyIcon (0xcf0, +0x90, 3, 46) |
+| 0xd88 | asset material | const char* tailRotorLowRpmSnd.name | agrees | Material* compassEnemyIcon (0xcf8, +0x90, 3, 46) |
+| 0xd90 | asset material | const char* tailRotorOperatingRpmSnd.name | agrees | Material* compassFriendlyAltIcon (0xd00, +0x90, 3, 46) |
+| 0xd98 | asset material | const char* tailRotorOperatingEffortSndLeft.name | agrees | Material* compassEnemyAltIcon (0xd08, +0x90, 3, 46) |
+| 0xda8 | asset soundbanktransient | const char* physicsHeliStartup.name | agrees | SndBankTransient* detailSoundBankNPC (0xd18, +0x90, 3, 46) |
+| 0xdb0 | asset soundbanktransient | const char* physicsHeliShutdown.name | agrees | SndBankTransient* detailSoundBankPlayer (0xd20, +0x90, 3, 46) |
+| 0xdb8 | string  | const char* turbineLowRpmSnd.name | agrees | const char* idleLowSnd.name (0xd28, +0x90, 3, 46) |
+| 0xdc0 | string  | const char* turbineOperatingRpmSnd.name | agrees | const char* idleHighSnd.name (0xd30, +0x90, 3, 46) |
+| 0xdc8 | string  | bool useRevAudioSettings | **differs** | const char* engineLowSnd.name (0xd38, +0x90, 3, 46) |
+| 0xdd0 | string  | const char* revLowFidelityMod.name | agrees | const char* engineHighSnd.name (0xd40, +0x90, 3, 46) |
+| 0xdd8 | string  | const char* revHighFidelityMod.name | agrees | const char* fallbackIdleLowSnd.name (0xd48, +0x90, 3, 46) |
+| 0xde0 | string  | float revPlayerPriority | **differs** | const char* fallbackIdleHighSnd.name (0xd50, +0x90, 3, 46) |
+| 0xde8 | string  | float revModifier.noiseAmpl | **differs** | const char* fallbackEngineLowSnd.name (0xd58, +0x90, 3, 46) |
+| 0xdf0 | string  | float revModifier.sinewaveAmpl | **differs** | const char* fallbackEngineHighSnd.name (0xd60, +0x90, 3, 46) |
+| 0xe00 | string  | float revModifier.inclinedThreshold | **differs** | const char* mainRotorLowRpmSnd.name (0xd70, +0x90, 3, 46) |
+| 0xe08 | string  | float revModifier.inclContrib | **differs** | const char* mainRotorOperatingRpmSnd.name (0xd78, +0x90, 3, 46) |
+| 0xe10 | string  | float revModifier.maxSpinSpeedRPMBw | **differs** | const char* mainRotorOperatingEffortSnd.name (0xd80, +0x90, 3, 46) |
+| 0xe18 | string  | const char* engineStartUpSnd.name | agrees | const char* tailRotorLowRpmSnd.name (0xd88, +0x90, 3, 46) |
+| 0xe20 | string  | int32_t engineStartUpLength | **differs** | const char* tailRotorOperatingRpmSnd.name (0xd90, +0x90, 3, 46) |
+| 0xe28 | string  | const char* engineShutdownSnd.name | agrees | const char* tailRotorOperatingEffortSndLeft.name (0xd98, +0x90, 3, 46) |
+| 0xe30 | string  | const char* engineIdleSnd.name | agrees | const char* tailRotorOperatingEffortSndRight.name (0xda0, +0x90, 3, 46) |
+| 0xe38 | string  | const char* engineSustainSnd.name | agrees | const char* physicsHeliStartup.name (0xda8, +0x90, 3, 46) |
+| 0xe40 | string  | const char* engineRampUpSnd.name | agrees | const char* physicsHeliShutdown.name (0xdb0, +0x90, 3, 46) |
+| 0xe48 | string  | int32_t engineRampUpLength | **differs** | const char* turbineLowRpmSnd.name (0xdb8, +0x90, 3, 46) |
+| 0xe50 | string  | const char* engineRampDownSnd.name | agrees | const char* turbineOperatingRpmSnd.name (0xdc0, +0x90, 3, 46) |
+| 0xec8 | string  | int32_t visionBlendTime | **differs** | const char* engineSustainSnd.name (0xe38, +0x90, 3, 46) |
+| 0xed0 | string  | const char* globalVisionSettings | agrees | const char* engineRampUpSnd.name (0xe40, +0x90, 3, 46) |
+| 0xf88 | string  | float dlcFloat[8] (+0xa0 into it) | **differs** | const char* engineRampDownSnd.name (0xe50, +0x138, 3, 3) |
+| 0xf98 | string  | float dlcFloat[8] (+0xb0 into it) | **differs** | const char* suspensionSoftSnd.name (0xe60, +0x138, 3, 3) |
+| 0xfc8 | string  | float dlcFloat[8] (+0xe0 into it) | **differs** | const char* speedSnd.name (0xe90, +0x138, 3, 3) |
 
 ## netconststrings
 
@@ -1049,10 +1049,10 @@ measured 0x1030 bytes, PDB 0xf08 (**differs**)
 
 measured 0x20 bytes, PDB 0x20
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x18 | ptr 142E45D90#0(u64[]) | const char** stringList | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x18 | ptr 142E45D90#0(u64[]) | const char** stringList | agrees | const char** stringList (0x18, +0x0, 2, 2) |
 
 ## scriptable
 
@@ -1060,19 +1060,19 @@ measured 0x20 bytes, PDB 0x20
 
 measured 0x70 bytes, PDB 0x78 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x18 | ptr 142E29570#1(array(element 0x68)) | ScriptablePartDef* parts | agrees |
-| 0x48 | ptr 142E29570#2(scriptable+0x48) | XAnim_s* animationTreeDef[2] | agrees |
-| 0x60 | shared 142EA5730#0(u64[]) 142EA5730#1 | float networkLODRangeOverrideDistance | **differs** |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x18 | ptr 142E29570#1(array(element 0x68)) | ScriptablePartDef* parts | agrees | ScriptablePartDef* parts (0x18, +0x0, 3, 3) |
+| 0x48 | ptr 142E29570#2(scriptable+0x48) | XAnim_s* animationTreeDef[2] | agrees | XAnim_s* animationTreeDef[0] (0x48, +0x0, 1, 3) |
+| 0x60 | shared 142EA5730#0(u64[]) 142EA5730#1 | float networkLODRangeOverrideDistance | **differs** |  |
 
 ### scriptable+0x48: XAnim_s
 
 measured 0x10 bytes, PDB 0x60 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
 
 ## vectorfield
 
@@ -1080,9 +1080,9 @@ measured 0x10 bytes, PDB 0x60 (**differs**)
 
 measured 0x40 bytes, PDB 0x40
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 1) |
 
 ## streaminginfo
 
@@ -1090,13 +1090,13 @@ measured 0x40 bytes, PDB 0x40
 
 measured 0x48 bytes, PDB 0xb8 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | shared 142EAADD0#1(u64[]) 142EAB360 | GfxImage** alwaysloadedFlagSets[0].globalFlags.images | agrees |
-| 0x10 | shared 142E46360(u32[]) | uint32_t* alwaysloadedFlagSets[0].globalFlags.imageFlags | agrees |
-| 0x38 | shared 142EA5B70#0(u64[]) 142EA5B70#1 | XModelSurfs** alwaysloadedFlagSets[0].modelSurfs | agrees |
-| 0x40 | shared 142EAC160#0 142EAC620 | GfxImage** alwaysloadedFlagSets[1].globalFlags.images | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x8 | shared 142EAADD0#1(u64[]) 142EAB360 | GfxImage** alwaysloadedFlagSets[0].globalFlags.images | agrees |  |
+| 0x10 | shared 142E46360(u32[]) | uint32_t* alwaysloadedFlagSets[0].globalFlags.imageFlags | agrees | uint32_t* alwaysloadedFlagSets[0].globalFlags.imageFlags (0x10, +0x0, 2, 2) |
+| 0x38 | shared 142EA5B70#0(u64[]) 142EA5B70#1 | XModelSurfs** alwaysloadedFlagSets[0].modelSurfs | agrees |  |
+| 0x40 | shared 142EAC160#0 142EAC620 | GfxImage** alwaysloadedFlagSets[1].globalFlags.images | agrees |  |
 
 ## camera
 
@@ -1104,10 +1104,10 @@ measured 0x48 bytes, PDB 0xb8 (**differs**)
 
 measured 0x188 bytes, PDB 0x178 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x48 | ptr 142EAEA20(camera) | float firstPerson.offsetTranslation.v[3]; float firstPerson.offsetTranslation.x | **differs** |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 1) |
+| 0x48 | ptr 142EAEA20(camera) | float firstPerson.offsetTranslation.v[3]; float firstPerson.offsetTranslation.x | **differs** |  |
 
 ## hudoutline
 
@@ -1115,9 +1115,9 @@ measured 0x188 bytes, PDB 0x178 (**differs**)
 
 measured 0x60 bytes, PDB 0x60
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 1) |
 
 ## rumble
 
@@ -1125,9 +1125,9 @@ measured 0x60 bytes, PDB 0x60
 
 measured 0x38 bytes, PDB 0x38
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 1) |
 
 ## footstepvfx
 
@@ -1135,52 +1135,52 @@ measured 0x38 bytes, PDB 0x38
 
 measured 0x408 bytes, PDB 0x408
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x10 | asset vfx | const ParticleSystemDef* footstepVFX[1].particleSystemDef | agrees |
-| 0x18 | asset vfx | const ParticleSystemDef* footstepVFX[2].particleSystemDef | agrees |
-| 0x30 | asset vfx | const ParticleSystemDef* footstepVFX[5].particleSystemDef | agrees |
-| 0x38 | asset vfx | const ParticleSystemDef* footstepVFX[6].particleSystemDef | agrees |
-| 0x40 | asset vfx | const ParticleSystemDef* footstepVFX[7].particleSystemDef | agrees |
-| 0x48 | asset vfx | const ParticleSystemDef* footstepVFX[8].particleSystemDef | agrees |
-| 0x58 | asset vfx | const ParticleSystemDef* footstepVFX[10].particleSystemDef | agrees |
-| 0x60 | asset vfx | const ParticleSystemDef* footstepVFX[11].particleSystemDef | agrees |
-| 0x68 | asset vfx | const ParticleSystemDef* footstepVFX[12].particleSystemDef | agrees |
-| 0x70 | asset vfx | const ParticleSystemDef* footstepVFX[13].particleSystemDef | agrees |
-| 0x78 | asset vfx | const ParticleSystemDef* footstepVFX[14].particleSystemDef | agrees |
-| 0x80 | asset vfx | const ParticleSystemDef* footstepVFX[15].particleSystemDef | agrees |
-| 0x90 | asset vfx | const ParticleSystemDef* footstepVFX[17].particleSystemDef | agrees |
-| 0x98 | asset vfx | const ParticleSystemDef* footstepVFX[18].particleSystemDef | agrees |
-| 0xa0 | asset vfx | const ParticleSystemDef* footstepVFX[19].particleSystemDef | agrees |
-| 0xa8 | asset vfx | const ParticleSystemDef* footstepVFX[20].particleSystemDef | agrees |
-| 0xb0 | asset vfx | const ParticleSystemDef* footstepVFX[21].particleSystemDef | agrees |
-| 0xb8 | asset vfx | const ParticleSystemDef* footstepVFX[22].particleSystemDef | agrees |
-| 0xc0 | asset vfx | const ParticleSystemDef* footstepVFX[23].particleSystemDef | agrees |
-| 0xc8 | asset vfx | const ParticleSystemDef* footstepVFX[24].particleSystemDef | agrees |
-| 0xd0 | asset vfx | const ParticleSystemDef* footstepVFX[25].particleSystemDef | agrees |
-| 0xe8 | asset vfx | const ParticleSystemDef* footstepVFX[28].particleSystemDef | agrees |
-| 0xf0 | asset vfx | const ParticleSystemDef* footstepVFX[29].particleSystemDef | agrees |
-| 0xf8 | asset vfx | const ParticleSystemDef* footstepVFX[30].particleSystemDef | agrees |
-| 0x100 | asset vfx | const ParticleSystemDef* footstepVFX[31].particleSystemDef | agrees |
-| 0x108 | asset vfx | const ParticleSystemDef* footstepVFX[32].particleSystemDef | agrees |
-| 0x110 | asset vfx | const ParticleSystemDef* footstepVFX[33].particleSystemDef | agrees |
-| 0x118 | asset vfx | const ParticleSystemDef* footstepVFX[34].particleSystemDef | agrees |
-| 0x128 | asset vfx | const ParticleSystemDef* footstepVFX[36].particleSystemDef | agrees |
-| 0x130 | asset vfx | const ParticleSystemDef* footstepVFX[37].particleSystemDef | agrees |
-| 0x150 | asset vfx | const ParticleSystemDef* footstepVFX[41].particleSystemDef | agrees |
-| 0x158 | asset vfx | const ParticleSystemDef* footstepVFX[42].particleSystemDef | agrees |
-| 0x160 | asset vfx | const ParticleSystemDef* footstepVFX[43].particleSystemDef | agrees |
-| 0x168 | asset vfx | const ParticleSystemDef* footstepVFX[44].particleSystemDef | agrees |
-| 0x170 | asset vfx | const ParticleSystemDef* footstepVFX[45].particleSystemDef | agrees |
-| 0x178 | asset vfx | const ParticleSystemDef* footstepVFX[46].particleSystemDef | agrees |
-| 0x188 | asset vfx | const ParticleSystemDef* footstepVFX[48].particleSystemDef | agrees |
-| 0x190 | asset vfx | const ParticleSystemDef* footstepVFX[49].particleSystemDef | agrees |
-| 0x198 | asset vfx | const ParticleSystemDef* footstepVFX[50].particleSystemDef | agrees |
-| 0x1a0 | asset vfx | const ParticleSystemDef* footstepVFX[51].particleSystemDef | agrees |
-| 0x1a8 | asset vfx | const ParticleSystemDef* footstepVFX[52].particleSystemDef | agrees |
-| 0x1b0 | asset vfx | const ParticleSystemDef* footstepVFX[53].particleSystemDef | agrees |
-| 0x1f8 | asset vfx | const ParticleSystemDef* footstepVFX[62].particleSystemDef | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 44) |
+| 0x10 | asset vfx | const ParticleSystemDef* footstepVFX[1].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[1].particleSystemDef (0x10, +0x0, 3, 44) |
+| 0x18 | asset vfx | const ParticleSystemDef* footstepVFX[2].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[2].particleSystemDef (0x18, +0x0, 3, 44) |
+| 0x30 | asset vfx | const ParticleSystemDef* footstepVFX[5].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[5].particleSystemDef (0x30, +0x0, 3, 44) |
+| 0x38 | asset vfx | const ParticleSystemDef* footstepVFX[6].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[6].particleSystemDef (0x38, +0x0, 3, 44) |
+| 0x40 | asset vfx | const ParticleSystemDef* footstepVFX[7].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[7].particleSystemDef (0x40, +0x0, 3, 44) |
+| 0x48 | asset vfx | const ParticleSystemDef* footstepVFX[8].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[8].particleSystemDef (0x48, +0x0, 3, 44) |
+| 0x58 | asset vfx | const ParticleSystemDef* footstepVFX[10].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[10].particleSystemDef (0x58, +0x0, 3, 44) |
+| 0x60 | asset vfx | const ParticleSystemDef* footstepVFX[11].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[11].particleSystemDef (0x60, +0x0, 3, 44) |
+| 0x68 | asset vfx | const ParticleSystemDef* footstepVFX[12].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[12].particleSystemDef (0x68, +0x0, 3, 44) |
+| 0x70 | asset vfx | const ParticleSystemDef* footstepVFX[13].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[13].particleSystemDef (0x70, +0x0, 3, 44) |
+| 0x78 | asset vfx | const ParticleSystemDef* footstepVFX[14].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[14].particleSystemDef (0x78, +0x0, 3, 44) |
+| 0x80 | asset vfx | const ParticleSystemDef* footstepVFX[15].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[15].particleSystemDef (0x80, +0x0, 3, 44) |
+| 0x90 | asset vfx | const ParticleSystemDef* footstepVFX[17].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[17].particleSystemDef (0x90, +0x0, 3, 44) |
+| 0x98 | asset vfx | const ParticleSystemDef* footstepVFX[18].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[18].particleSystemDef (0x98, +0x0, 3, 44) |
+| 0xa0 | asset vfx | const ParticleSystemDef* footstepVFX[19].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[19].particleSystemDef (0xa0, +0x0, 3, 44) |
+| 0xa8 | asset vfx | const ParticleSystemDef* footstepVFX[20].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[20].particleSystemDef (0xa8, +0x0, 3, 44) |
+| 0xb0 | asset vfx | const ParticleSystemDef* footstepVFX[21].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[21].particleSystemDef (0xb0, +0x0, 3, 44) |
+| 0xb8 | asset vfx | const ParticleSystemDef* footstepVFX[22].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[22].particleSystemDef (0xb8, +0x0, 3, 44) |
+| 0xc0 | asset vfx | const ParticleSystemDef* footstepVFX[23].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[23].particleSystemDef (0xc0, +0x0, 3, 44) |
+| 0xc8 | asset vfx | const ParticleSystemDef* footstepVFX[24].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[24].particleSystemDef (0xc8, +0x0, 3, 44) |
+| 0xd0 | asset vfx | const ParticleSystemDef* footstepVFX[25].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[25].particleSystemDef (0xd0, +0x0, 3, 44) |
+| 0xe8 | asset vfx | const ParticleSystemDef* footstepVFX[28].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[28].particleSystemDef (0xe8, +0x0, 3, 44) |
+| 0xf0 | asset vfx | const ParticleSystemDef* footstepVFX[29].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[29].particleSystemDef (0xf0, +0x0, 3, 44) |
+| 0xf8 | asset vfx | const ParticleSystemDef* footstepVFX[30].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[30].particleSystemDef (0xf8, +0x0, 3, 44) |
+| 0x100 | asset vfx | const ParticleSystemDef* footstepVFX[31].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[31].particleSystemDef (0x100, +0x0, 3, 44) |
+| 0x108 | asset vfx | const ParticleSystemDef* footstepVFX[32].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[32].particleSystemDef (0x108, +0x0, 3, 44) |
+| 0x110 | asset vfx | const ParticleSystemDef* footstepVFX[33].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[33].particleSystemDef (0x110, +0x0, 3, 44) |
+| 0x118 | asset vfx | const ParticleSystemDef* footstepVFX[34].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[34].particleSystemDef (0x118, +0x0, 3, 44) |
+| 0x128 | asset vfx | const ParticleSystemDef* footstepVFX[36].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[36].particleSystemDef (0x128, +0x0, 3, 44) |
+| 0x130 | asset vfx | const ParticleSystemDef* footstepVFX[37].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[37].particleSystemDef (0x130, +0x0, 3, 44) |
+| 0x150 | asset vfx | const ParticleSystemDef* footstepVFX[41].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[41].particleSystemDef (0x150, +0x0, 3, 44) |
+| 0x158 | asset vfx | const ParticleSystemDef* footstepVFX[42].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[42].particleSystemDef (0x158, +0x0, 3, 44) |
+| 0x160 | asset vfx | const ParticleSystemDef* footstepVFX[43].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[43].particleSystemDef (0x160, +0x0, 3, 44) |
+| 0x168 | asset vfx | const ParticleSystemDef* footstepVFX[44].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[44].particleSystemDef (0x168, +0x0, 3, 44) |
+| 0x170 | asset vfx | const ParticleSystemDef* footstepVFX[45].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[45].particleSystemDef (0x170, +0x0, 3, 44) |
+| 0x178 | asset vfx | const ParticleSystemDef* footstepVFX[46].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[46].particleSystemDef (0x178, +0x0, 3, 44) |
+| 0x188 | asset vfx | const ParticleSystemDef* footstepVFX[48].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[48].particleSystemDef (0x188, +0x0, 3, 44) |
+| 0x190 | asset vfx | const ParticleSystemDef* footstepVFX[49].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[49].particleSystemDef (0x190, +0x0, 3, 44) |
+| 0x198 | asset vfx | const ParticleSystemDef* footstepVFX[50].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[50].particleSystemDef (0x198, +0x0, 3, 44) |
+| 0x1a0 | asset vfx | const ParticleSystemDef* footstepVFX[51].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[51].particleSystemDef (0x1a0, +0x0, 3, 44) |
+| 0x1a8 | asset vfx | const ParticleSystemDef* footstepVFX[52].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[52].particleSystemDef (0x1a8, +0x0, 3, 44) |
+| 0x1b0 | asset vfx | const ParticleSystemDef* footstepVFX[53].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[53].particleSystemDef (0x1b0, +0x0, 3, 44) |
+| 0x1f8 | asset vfx | const ParticleSystemDef* footstepVFX[62].particleSystemDef | agrees | const ParticleSystemDef* footstepVFX[62].particleSystemDef (0x1f8, +0x0, 3, 44) |
 
 ## proceduralbones
 
@@ -1188,11 +1188,11 @@ measured 0x408 bytes, PDB 0x408
 
 measured 0x20 bytes, PDB 0x20
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | ptr 142E45960#1(array(element 0x58)) | XAnimConstraint* constraints | agrees |
-| 0x18 | ptr 142E46280#0(u32[]) | scr_string_t* targetBoneNames | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x8 | ptr 142E45960#1(array(element 0x58)) | XAnimConstraint* constraints | agrees | XAnimConstraint* constraints (0x8, +0x0, 3, 3) |
+| 0x18 | ptr 142E46280#0(u32[]) | scr_string_t* targetBoneNames | agrees | scr_string_t* targetBoneNames (0x18, +0x0, 2, 3) |
 
 ## dynamicbones
 
@@ -1200,10 +1200,10 @@ measured 0x20 bytes, PDB 0x20
 
 measured 0x58 bytes, PDB 0x58
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x10 | ptr 142E45570#1(array(element 0x168)) | XAnimDynamicBoneProperties* dynamicBoneProperties | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x10 | ptr 142E45570#1(array(element 0x168)) | XAnimDynamicBoneProperties* dynamicBoneProperties | agrees | XAnimDynamicBoneProperties* dynamicBoneProperties (0x10, +0x0, 3, 2) |
 
 ## xanimcurve
 
@@ -1211,9 +1211,9 @@ measured 0x58 bytes, PDB 0x58
 
 measured 0x20 bytes, PDB 0x20
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 1) |
 
 ## clothasset
 
@@ -1221,13 +1221,13 @@ measured 0x20 bytes, PDB 0x20
 
 measured 0x80 bytes, PDB 0x80
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x10 | ptr 142E66280#1(u8[]) | char* havokData | agrees |
-| 0x18 | ptr 142E66280#2(array(element 0x10)) | ClothAssetBoneMappingSet* boneMappingSets | agrees |
-| 0x28 | string  | const char* animationStateName | agrees |
-| 0x38 | ptr 142E66280#3(array(element 0x18)) | ClothAssetSimulationLOD* simulationLods | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 5) |
+| 0x10 | ptr 142E66280#1(u8[]) | char* havokData | agrees | char* havokData (0x10, +0x0, 2, 5) |
+| 0x18 | ptr 142E66280#2(array(element 0x10)) | ClothAssetBoneMappingSet* boneMappingSets | agrees | ClothAssetBoneMappingSet* boneMappingSets (0x18, +0x0, 3, 5) |
+| 0x28 | string  | const char* animationStateName | agrees | const char* animationStateName (0x28, +0x0, 3, 5) |
+| 0x38 | ptr 142E66280#3(array(element 0x18)) | ClothAssetSimulationLOD* simulationLods | agrees | ClothAssetSimulationLOD* simulationLods (0x38, +0x0, 3, 5) |
 
 ## xcompositemodel
 
@@ -1235,22 +1235,22 @@ measured 0x80 bytes, PDB 0x80
 
 measured 0x18 bytes, PDB 0x18
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | ptr 142EBA6E0#1(xcompositemodel+0x8) | XCompositeSubmodel* submodels | agrees |
-| 0x10 | shared 142E45CC0 142EBA6E0#2 142EBA970 | XCompositeSubCompositeModel* subCompositeModels | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x8 | ptr 142EBA6E0#1(xcompositemodel+0x8) | XCompositeSubmodel* submodels | agrees | XCompositeSubmodel* submodels (0x8, +0x0, 1, 3) |
+| 0x10 | shared 142E45CC0 142EBA6E0#2 142EBA970 | XCompositeSubCompositeModel* subCompositeModels | agrees | XCompositeSubCompositeModel* subCompositeModels (0x10, +0x0, 1, 3) |
 
 ### xcompositemodel+0x8: XCompositeSubmodel
 
 measured 0x1e0 bytes, PDB 0x30 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | char* modelName | agrees |
-| 0x28 | asset xmodel | XModel* model | agrees |
-| 0x30 | string  | XModel* model (+0x8 into it) | **differs** |
-| 0x58 | asset xmodel | XModel* model (+0x30 into it) | **differs** |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | char* modelName | agrees | char* modelName (0x0, +0x0, 3, 2) |
+| 0x28 | asset xmodel | XModel* model | agrees | XModel* model (0x28, +0x0, 3, 2) |
+| 0x30 | string  | XModel* model (+0x8 into it) | **differs** |  |
+| 0x58 | asset xmodel | XModel* model (+0x30 into it) | **differs** |  |
 
 ## xmodeldetailcollision
 
@@ -1258,11 +1258,11 @@ measured 0x1e0 bytes, PDB 0x30 (**differs**)
 
 measured 0x28 bytes, PDB 0x28
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x10 | ptr 142EA53E0#1(u8[]) | char* physicsLODData | agrees |
-| 0x20 | ptr 142E46280#0(u32[]) | scr_string_t* physicsLODDataNames | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x10 | ptr 142EA53E0#1(u8[]) | char* physicsLODData | agrees | char* physicsLODData (0x10, +0x0, 2, 3) |
+| 0x20 | ptr 142E46280#0(u32[]) | scr_string_t* physicsLODDataNames | agrees | scr_string_t* physicsLODDataNames (0x20, +0x0, 2, 3) |
 
 ## streamkey
 
@@ -1270,10 +1270,10 @@ measured 0x28 bytes, PDB 0x28
 
 measured 0x40 bytes, PDB 0x40
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x28 | ptr 142E460E0(u8[]) | streamer_handle_t data.dataHandle; unsigned char* data.residentData; unsigned char* data.residentDataGPU | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x28 | ptr 142E460E0(u8[]) | streamer_handle_t data.dataHandle; unsigned char* data.residentData; unsigned char* data.residentDataGPU | agrees | unsigned char* data.residentDataGPU (0x28, +0x0, 2, 2) |
 
 ## keyvaluepairs
 
@@ -1281,10 +1281,10 @@ measured 0x40 bytes, PDB 0x40
 
 measured 0x18 bytes, PDB 0x18
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x10 | ptr 142E7B730#1(array(element 0x10)) | KeyValuePair* keyValuePairs | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x10 | ptr 142E7B730#1(array(element 0x10)) | KeyValuePair* keyValuePairs | agrees | KeyValuePair* keyValuePairs (0x10, +0x0, 3, 2) |
 
 ## stterrain
 
@@ -1292,9 +1292,9 @@ measured 0x18 bytes, PDB 0x18
 
 measured 0x98 bytes, PDB 0x78 (**differs**)
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 1) |
 
 ## collisiontile
 
@@ -1302,19 +1302,19 @@ measured 0x98 bytes, PDB 0x78 (**differs**)
 
 measured 0x48 bytes, PDB 0x48
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x20 | ptr 142E86740#0(collisiontile+0x20) | StaticModelCollisionCompressedModelList* staticModelCollision | agrees |
-| 0x30 | ptr 142E82110#1(u8[]) | char* havokTileShapeData | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
+| 0x20 | ptr 142E86740#0(collisiontile+0x20) | StaticModelCollisionCompressedModelList* staticModelCollision | agrees | StaticModelCollisionCompressedModelList* staticModelCollision (0x20, +0x0, 1, 3) |
+| 0x30 | ptr 142E82110#1(u8[]) | char* havokTileShapeData | agrees | char* havokTileShapeData (0x30, +0x0, 2, 3) |
 
 ### collisiontile+0x20: StaticModelCollisionCompressedModelList
 
 measured 0x20 bytes, PDB 0x20
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x8 | ptr 142E86740#1(array(element 0x38)) | StaticModelCollisionCompressedModel* models | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x8 | ptr 142E86740#1(array(element 0x38)) | StaticModelCollisionCompressedModel* models | agrees | StaticModelCollisionCompressedModel* models (0x8, +0x0, 3, 1) |
 
 ## decalvolumematerial
 
@@ -1322,14 +1322,14 @@ measured 0x20 bytes, PDB 0x20
 
 measured 0x68 bytes, PDB 0x68
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | asset image | GfxImage* channels[6] | agrees |
-| 0x10 | asset image | GfxImage* channels[6] (element 1) | agrees |
-| 0x18 | asset image | GfxImage* channels[6] (element 2) | agrees |
-| 0x20 | asset image | GfxImage* channels[6] (element 3) | agrees |
-| 0x30 | asset image | GfxImage* channels[6] (element 5) | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 6) |
+| 0x8 | asset image | GfxImage* channels[6] | agrees | GfxImage* channels[0] (0x8, +0x0, 3, 6) |
+| 0x10 | asset image | GfxImage* channels[6] (element 1) | agrees | GfxImage* channels[1] (0x10, +0x0, 3, 6) |
+| 0x18 | asset image | GfxImage* channels[6] (element 2) | agrees | GfxImage* channels[2] (0x18, +0x0, 3, 6) |
+| 0x20 | asset image | GfxImage* channels[6] (element 3) | agrees | GfxImage* channels[3] (0x20, +0x0, 3, 6) |
+| 0x30 | asset image | GfxImage* channels[6] (element 5) | agrees | GfxImage* channels[5] (0x30, +0x0, 3, 6) |
 
 ## decalvolumemask
 
@@ -1337,10 +1337,10 @@ measured 0x68 bytes, PDB 0x68
 
 measured 0x10 bytes, PDB 0x10
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x8 | asset image | GfxImage* blendMap | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
+| 0x8 | asset image | GfxImage* blendMap | agrees | GfxImage* blendMap (0x8, +0x0, 3, 2) |
 
 ## dynentitylist
 
@@ -1348,12 +1348,12 @@ measured 0x10 bytes, PDB 0x10
 
 measured 0x40 bytes, PDB 0x40
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x18 | ptr 142EB52F0#0(array(element 0x50)) | DynEntityDef* dynEntDefList[2] | agrees |
-| 0x28 | shared 142E534B0#0 | SpatialPartition_TransientPopulation* dynEntSpatialPopulation[2] | agrees |
-| 0x30 | shared 142E534B0#0 | SpatialPartition_TransientPopulation* dynEntSpatialPopulation[2] (element 1) | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 4) |
+| 0x18 | ptr 142EB52F0#0(array(element 0x50)) | DynEntityDef* dynEntDefList[2] | agrees | DynEntityDef* dynEntDefList[0] (0x18, +0x0, 3, 4) |
+| 0x28 | shared 142E534B0#0 | SpatialPartition_TransientPopulation* dynEntSpatialPopulation[2] | agrees | SpatialPartition_TransientPopulation* dynEntSpatialPopulation[0] (0x28, +0x0, 1, 4) |
+| 0x30 | shared 142E534B0#0 | SpatialPartition_TransientPopulation* dynEntSpatialPopulation[2] (element 1) | agrees | SpatialPartition_TransientPopulation* dynEntSpatialPopulation[1] (0x30, +0x0, 1, 4) |
 
 ## fx_map_trzone
 
@@ -1361,20 +1361,20 @@ measured 0x40 bytes, PDB 0x40
 
 measured 0xa0 bytes, PDB 0xa0
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x38 | shared 142EAEE80#1(array(element 0x20)) | FxGlassPiecePlace* glassSys.piecePlaces | agrees |
-| 0x40 | shared 142EAEE80#2(array(element 0x20)) | FxGlassPieceState* glassSys.pieceStates | agrees |
-| 0x48 | shared 142EAEE80#3(array(element 0x28)) | FxGlassPieceDynamics* glassSys.pieceDynamics | agrees |
-| 0x50 | shared 142EAEE80#4(u32[]) | FxGlassGeometryData* glassSys.geoData | agrees |
-| 0x58 | shared 142E46200(u32[]) | uint32_t* glassSys.isInUse | agrees |
-| 0x60 | shared 142E46200(u32[]) | uint32_t* glassSys.cellBits | agrees |
-| 0x68 | shared 142E46180(u8[]) | unsigned char* glassSys.visData | agrees |
-| 0x70 | shared 142E46230(array(element 0xc)) | vec3_t* glassSys.linkOrg | agrees |
-| 0x78 | shared 142E461A0(u32[]) | float* glassSys.halfThickness | agrees |
-| 0x80 | shared 142EAEE80#5(u32[]) | FxGlassGeometryData* glassSys.initGeoData | agrees |
-| 0x98 | shared 142EAEE80#6(array(element 0x34)) | FxGlassInitPieceState* glassSys.initPieceStates | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 12) |
+| 0x38 | shared 142EAEE80#1(array(element 0x20)) | FxGlassPiecePlace* glassSys.piecePlaces | agrees | FxGlassPiecePlace* glassSys.piecePlaces (0x38, +0x0, 3, 12) |
+| 0x40 | shared 142EAEE80#2(array(element 0x20)) | FxGlassPieceState* glassSys.pieceStates | agrees | FxGlassPieceState* glassSys.pieceStates (0x40, +0x0, 3, 12) |
+| 0x48 | shared 142EAEE80#3(array(element 0x28)) | FxGlassPieceDynamics* glassSys.pieceDynamics | agrees | FxGlassPieceDynamics* glassSys.pieceDynamics (0x48, +0x0, 3, 12) |
+| 0x50 | shared 142EAEE80#4(u32[]) | FxGlassGeometryData* glassSys.geoData | agrees | FxGlassGeometryData* glassSys.geoData (0x50, +0x0, 1, 12) |
+| 0x58 | shared 142E46200(u32[]) | uint32_t* glassSys.isInUse | agrees | uint32_t* glassSys.isInUse (0x58, +0x0, 2, 12) |
+| 0x60 | shared 142E46200(u32[]) | uint32_t* glassSys.cellBits | agrees | uint32_t* glassSys.cellBits (0x60, +0x0, 2, 12) |
+| 0x68 | shared 142E46180(u8[]) | unsigned char* glassSys.visData | agrees | unsigned char* glassSys.visData (0x68, +0x0, 2, 12) |
+| 0x70 | shared 142E46230(array(element 0xc)) | vec3_t* glassSys.linkOrg | agrees | vec3_t* glassSys.linkOrg (0x70, +0x0, 3, 12) |
+| 0x78 | shared 142E461A0(u32[]) | float* glassSys.halfThickness | agrees | float* glassSys.halfThickness (0x78, +0x0, 2, 12) |
+| 0x80 | shared 142EAEE80#5(u32[]) | FxGlassGeometryData* glassSys.initGeoData | agrees | FxGlassGeometryData* glassSys.initGeoData (0x80, +0x0, 1, 12) |
+| 0x98 | shared 142EAEE80#6(array(element 0x34)) | FxGlassInitPieceState* glassSys.initPieceStates | agrees | FxGlassInitPieceState* glassSys.initPieceStates (0x98, +0x0, 3, 12) |
 
 ## edgelist
 
@@ -1382,13 +1382,13 @@ measured 0xa0 bytes, PDB 0xa0
 
 measured 0xa0 bytes, PDB 0xa0
 
-| offset | loader follows | PDB field | |
-|---|---|---|---|
-| 0x0 | string  | const char* name | agrees |
-| 0x40 | ptr 142E69DE0(array(element 0x20)) | float4* edges[2] | agrees |
-| 0x48 | ptr 142E67BE0(u64[]) | FlaggedEdgeMetadata* edgeMetadata | agrees |
-| 0x58 | ptr 142E67DD0(array(element 0x170)) | PMROctreeMetadata* edgeOctrees | agrees |
-| 0x68 | ptr 142E67DF0(array(element 0x80)) | PMROctreeNodeSet* edgeOctreeNodeSets | agrees |
-| 0x78 | ptr 142E67BC0(u32[]) | uint32_t* edgeIndices | agrees |
-| 0x88 | ptr 142E67BA0(u32[]) | EdgeAdjacencyMetadata* edgeAdjacencyMetadata | agrees |
-| 0x98 | ptr 142E67B80(array(element 0xc)) | EdgeAdjacency* edgeAdjacency | agrees |
+| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
+|---|---|---|---|---|
+| 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 8) |
+| 0x40 | ptr 142E69DE0(array(element 0x20)) | float4* edges[2] | agrees | float4* edges[0] (0x40, +0x0, 1, 8) |
+| 0x48 | ptr 142E67BE0(u64[]) | FlaggedEdgeMetadata* edgeMetadata | agrees | float4* edges[1] (0x48, +0x0, 1, 8) |
+| 0x58 | ptr 142E67DD0(array(element 0x170)) | PMROctreeMetadata* edgeOctrees | agrees | PMROctreeMetadata* edgeOctrees (0x58, +0x0, 3, 8) |
+| 0x68 | ptr 142E67DF0(array(element 0x80)) | PMROctreeNodeSet* edgeOctreeNodeSets | agrees | PMROctreeNodeSet* edgeOctreeNodeSets (0x68, +0x0, 3, 8) |
+| 0x78 | ptr 142E67BC0(u32[]) | uint32_t* edgeIndices | agrees | uint32_t* edgeIndices (0x78, +0x0, 2, 8) |
+| 0x88 | ptr 142E67BA0(u32[]) | EdgeAdjacencyMetadata* edgeAdjacencyMetadata | agrees | EdgeAdjacencyMetadata* edgeAdjacencyMetadata (0x88, +0x0, 1, 8) |
+| 0x98 | ptr 142E67B80(array(element 0xc)) | EdgeAdjacency* edgeAdjacency | agrees | EdgeAdjacency* edgeAdjacency (0x98, +0x0, 3, 8) |
