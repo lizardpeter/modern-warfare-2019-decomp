@@ -301,7 +301,7 @@ measured 0xa8 bytes, PDB 0xa0 (**differs**)
 | 0x28 | ptr 142E462F0(u16[]) | int16_t* randomDataShort | agrees | int16_t* randomDataShort (0x28, +0x0, 2, 10) |
 | 0x30 | ptr 142E46100(u8[]) | unsigned char* randomDataByte | agrees | unsigned char* randomDataByte (0x30, +0x0, 2, 10) |
 | 0x40 | ptr 142E463A0(u16[]) | unsigned char* indices._1; uint16_t* indices._2; void* indices.data | agrees | uint16_t* indices._2 (0x40, +0x0, 2, 10) |
-| 0x48 | ptr 142E53DD0#0(u64[]) | XAnimNotifyInfo* notify | agrees | XAnimNotifyInfo* notify (0x48, +0x0, 1, 10) |
+| 0x48 | ptr 142E53DD0#0(u64[]) | XAnimNotifyInfo* notify | agrees | XAnimNotifyInfo* notify (0x48, +0x0, 2, 10) |
 | 0x50 | ptr 142E53DD0#0(u64[]) | XAnimDeltaPart* deltaPart | agrees | XAnimDeltaPart* deltaPart (0x50, +0x0, 1, 10) |
 | 0x58 | ptr 142E53740(xanim+0x58) | uint32_t randomDataShortCount | **differs** |  |
 
@@ -428,7 +428,7 @@ measured 0x200 bytes, PDB 0x200
 | 0x10 | string  | const char* bank.gameLanguage | agrees | const char* bank.gameLanguage (0x10, +0x0, 3, 29) |
 | 0x18 | string  | const char* bank.soundLanguage | agrees | const char* bank.soundLanguage (0x18, +0x0, 3, 29) |
 | 0x28 | shared 142E45CC0 142E68EC0#0(array(element 0x20)) 142E68EC0#1 | SndAliasList* bank.alias | agrees | SndAliasList* bank.alias (0x28, +0x0, 3, 29) |
-| 0x30 | shared 142EB5E30#1(u32[]) | SndIndexEntry* bank.aliasIndex | agrees | SndIndexEntry* bank.aliasIndex (0x30, +0x0, 1, 29) |
+| 0x30 | shared 142EB5E30#1(u32[]) | SndIndexEntry* bank.aliasIndex | agrees | SndIndexEntry* bank.aliasIndex (0x30, +0x0, 2, 29) |
 | 0x40 | shared 142E447C0(array(element 0xec)) | SndSendEffectParams* bank.sendEffects | agrees | SndSendEffectParams* bank.sendEffects (0x40, +0x0, 3, 29) |
 | 0x60 | shared 142E447E0#1(array(element 0x18)) 142E447E0#2 142E45CC0 | AmbientDef* bank.soundTable.ambientDefs | agrees | AmbientDef* bank.soundTable.ambientDefs (0x60, +0x0, 3, 29) |
 | 0x70 | shared 142E447E0#3(array(element 0xc)) | AmbientEvent* bank.soundTable.ambientEvents | agrees | AmbientEvent* bank.soundTable.ambientEvents (0x70, +0x0, 3, 29) |
@@ -504,7 +504,7 @@ measured 0x10 bytes, PDB 0x10
 | offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
 |---|---|---|---|---|
 | 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 2) |
-| 0x8 | ptr 142E73140(glass_map+0x8) | G_GlassData* g_glassData | agrees | G_GlassData* g_glassData (0x8, +0x0, 1, 2) |
+| 0x8 | ptr 142E73140(glass_map+0x8) | G_GlassData* g_glassData | agrees | G_GlassData* g_glassData (0x8, +0x0, 3, 2) |
 
 ### glass_map+0x8: G_GlassData
 
@@ -585,8 +585,8 @@ measured 0x470 bytes, PDB 0x428 (**differs**)
 | 0x1d0 | shared 142E53000#0 | SpatialPartition_Population* dynEntSpatialPopulation[2] (element 1) | agrees | SpatialPartition_Population* dynEntSpatialPopulation[0] (0x1c8, +0x8, 1, 15) |
 | 0x1d8 | shared 142E53000#0 | SpatialPartition_Population_TransientMap* dynEntSpatialTransientMap[2] | agrees | SpatialPartition_Population* dynEntSpatialPopulation[1] (0x1d0, +0x8, 1, 15) |
 | 0x238 | shared 142E29840 142E2DE60 142E2DF60#1(array(element 0x48)) | int32_t scriptableMapEnts.sunClientDatas[0].startTime | **differs** | ScriptableInstance* scriptableMapEnts.mapInstances (0x230, +0x8, 3, 15) |
-| 0x2b0 | shared 142E2E570#1(u64[]) | int16_t scriptableMapEnts.reservedDynents[1].freeHead | **differs** | ScriptableReservedDynent* scriptableMapEnts.reservedDynents[0].reservedDynents (0x2a8, +0x8, 1, 15) |
-| 0x2c0 | shared 142E2E570#1(u64[]) | SpatialPartition_Population_Tree* scriptableMapEnts.spatialPopulationTree | agrees | ScriptableReservedDynent* scriptableMapEnts.reservedDynents[1].reservedDynents (0x2b8, +0x8, 1, 15) |
+| 0x2b0 | shared 142E2E570#1(u64[]) | int16_t scriptableMapEnts.reservedDynents[1].freeHead | **differs** | ScriptableReservedDynent* scriptableMapEnts.reservedDynents[0].reservedDynents (0x2a8, +0x8, 2, 15) |
+| 0x2c0 | shared 142E2E570#1(u64[]) | SpatialPartition_Population_Tree* scriptableMapEnts.spatialPopulationTree | agrees | ScriptableReservedDynent* scriptableMapEnts.reservedDynents[1].reservedDynents (0x2b8, +0x8, 2, 15) |
 | 0x2c8 | shared 142E53390#0 | uint32_t scriptableMapEnts.ffMemCost | **differs** | SpatialPartition_Population_Tree* scriptableMapEnts.spatialPopulationTree (0x2c0, +0x8, 1, 15) |
 | 0x330 | shared 142E81450#1(array(element 0x38)) 142E81450#2 | ClientExploderDef* clientSideEffects.exploders | agrees | ClientOneshotEffectDef* clientSideEffects.oneshotEffects (0x308, +0x28, 3, 2) |
 | 0x348 | shared 142E46360(u32[]) | uint32_t clientSideEffects.loopSoundCount | **differs** | uint32_t* clientSideEffects.oneshotSoundIndices (0x320, +0x28, 2, 2) |
@@ -618,7 +618,7 @@ measured 0x4610 bytes, PDB 0x41e0 (**differs**)
 | 0xa8 | shared 142E463A0(u16[]) | uint16_t* dpvsPlanes.nodes | agrees | uint16_t* dpvsPlanes.nodes (0xa8, +0x0, 2, 15) |
 | 0xb0 | shared 142E46200(u32[]) | uint32_t* dpvsPlanes.sceneEntCellBits | agrees | uint32_t* dpvsPlanes.sceneEntCellBits (0xb0, +0x0, 2, 15) |
 | 0xb8 | ptr 142E018F0#2(array(element 0x28)) | GfxCell* cells | agrees | GfxCell* cells (0xb8, +0x0, 3, 15) |
-| 0xc0 | ptr 142E018F0#1(u32[]) | GfxCellTransientInfo* cellTransientInfos | agrees | GfxCellTransientInfo* cellTransientInfos (0xc0, +0x0, 1, 15) |
+| 0xc0 | ptr 142E018F0#1(u32[]) | GfxCellTransientInfo* cellTransientInfos | agrees | GfxCellTransientInfo* cellTransientInfos (0xc0, +0x0, 2, 15) |
 | 0x100 | shared 142EAB8E0#1(array(element 0x28)) 142EAB8E0#2 | GfxSurface* surfaces.surfaces | agrees | GfxSurface* surfaces.surfaces (0x100, +0x0, 3, 15) |
 | 0x108 | ptr 142E46300(u16[]) | uint16_t* surfaces.surfacesTransientZone | agrees | uint16_t* surfaces.surfacesTransientZone (0x108, +0x0, 2, 15) |
 | 0x110 | ptr 142EAB8E0#3(array(element 0x18)) | GfxSurfaceBounds* surfaces.surfaceBounds | agrees | GfxSurfaceBounds* surfaces.surfaceBounds (0x110, +0x0, 3, 15) |
@@ -627,19 +627,19 @@ measured 0x4610 bytes, PDB 0x41e0 (**differs**)
 | 0x138 | ptr 142E46140(u32[]) | float* surfaces.himipRadiusInvSqBModelCompacted | agrees | float* surfaces.himipRadiusInvSqBModelCompacted (0x138, +0x0, 2, 15) |
 | 0x140 | ptr 142DFF780(array(element 0x10)) | GfxDrawSurf* surfaces.surfaceMaterials | agrees | GfxDrawSurf* surfaces.surfaceMaterials (0x140, +0x0, 3, 15) |
 | 0x148 | ptr 142EAB8E0#4(array(element 0x58)) | GfxWorldSurfData* surfaces.surfData | agrees | GfxWorldSurfData* surfaces.surfData (0x148, +0x0, 3, 15) |
-| 0x1c8 | shared 142EA37B0#1(u32[]) | GfxStaticModelInstance* smodels.instances | agrees | GfxStaticModelSurface* smodels.surfaces (0x1a8, +0x20, 1, 6) |
+| 0x1c8 | shared 142EA37B0#1(u32[]) | GfxStaticModelInstance* smodels.instances | agrees | GfxStaticModelSurface* smodels.surfaces (0x1a8, +0x20, 2, 6) |
 | 0x1d0 | shared 142EA37B0#2(array(element 0x10)) 142EA37B0#3 142EA5610 | unsigned char* smodels.instanceFlags | agrees | GfxStaticModel* smodels.models (0x1b0, +0x20, 3, 6) |
 | 0x1e0 | ptr 142EA37B0#4(array(element 0x10)) | Material** smodels.materials | agrees | GfxStaticModelCollection* smodels.collections (0x1c0, +0x20, 3, 6) |
 | 0x1f0 | ptr 142E46350(u8[]) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer | **differs** | unsigned char* smodels.instanceFlags (0x1d0, +0x20, 2, 6) |
 | 0x1f8 | ptr 142E43B30(array(element 0x18)) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer (+0x8 into it) | **differs** | Bounds* smodels.collectionBounds (0x1d8, +0x20, 3, 6) |
 | 0x200 | ptr 142E84BB0#0(u64[]) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer (+0x10 into it) | **differs** |  |
-| 0x208 | ptr 142EA37B0#5(u64[]) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer (+0x18 into it) | **differs** | GfxModelStaticIndirection* smodels.modelStaticIndirection (0x1e8, +0x20, 1, 6) |
+| 0x208 | ptr 142EA37B0#5(u64[]) | GfxWrappedBuffer smodels.modelStaticIndirectionBuffer (+0x18 into it) | **differs** | GfxModelStaticIndirection* smodels.modelStaticIndirection (0x1e8, +0x20, 2, 6) |
 | 0x250 | ptr 142EA37B0#6(u64[]) | GfxWrappedBuffer smodels.smodelSurfDataBuffer (+0x10 into it) | **differs** |  |
 | 0x298 | ptr 142EA37B0#7(array(element 0x20)) | GfxWrappedRWBuffer smodels.smodelInstanceDataBuffer (+0x30 into it) | **differs** |  |
 | 0x2e0 | ptr 142EA37B0#8(array(element 0x18)) | vec3_t* smodels.clutterTintData | agrees |  |
 | 0x418 | ptr 142EA37B0#9(array(element 0x40)) | HLSL::GpuSplineSegment* smodels.splineSegmentData | agrees | GfxBaseSModelSurfData* smodels.smodelSurfData (0x238, +0x1e0, 1, 4) |
 | 0x460 | ptr 142EA37B0#10(u32[]) | GfxWrappedBuffer smodels.splinedModelInstanceBoundsBuffer (+0x18 into it) | **differs** |  |
-| 0x528 | ptr 142E46360(u32[]) | GfxWrappedRWBuffer draw.reflectionProbeData.reflectionProbeSHBuffer (+0x30 into it) | **differs** | GfxSModelSurfMatIndirection* smodels.smodelSurfMatIndirection (0x348, +0x1e0, 1, 4) |
+| 0x528 | ptr 142E46360(u32[]) | GfxWrappedRWBuffer draw.reflectionProbeData.reflectionProbeSHBuffer (+0x30 into it) | **differs** | GfxSModelSurfMatIndirection* smodels.smodelSurfMatIndirection (0x348, +0x1e0, 2, 4) |
 | 0x590 | ptr 142EA37B0#11(array(element 0x30)) | uint32_t* draw.materialAndMaskIndirection | agrees | uint32_t* smodels.smodelSurfUGBIndirection (0x3b0, +0x1e0, 1, 4) |
 | 0x5d8 | ptr 142EA37B0#12(array(element 0xc0)) | GfxWorldTransientZone* draw.transientZones[1536] (element 2) | agrees |  |
 | 0x620 | ptr 142E43B30(array(element 0x18)) | GfxWorldTransientZone* draw.transientZones[1536] (element 11) | agrees | Bounds* smodels.splinedModelInstanceBounds (0x440, +0x1e0, 3, 4) |
@@ -648,11 +648,11 @@ measured 0x4610 bytes, PDB 0x41e0 (**differs**)
 | 0x708 | shared 142E45CC0 142EAF490#2(array(element 0x90)) 142EAF490#3 | GfxWorldTransientZone* draw.transientZones[1536] (element 40) | agrees | GfxReflectionProbeInstance* draw.reflectionProbeData.reflectionProbeInstances (0x4e8, +0x220, 3, 4) |
 | 0x710 | shared 142EAF490#4(array(element 0x24)) | GfxWorldTransientZone* draw.transientZones[1536] (element 41) | agrees | GfxSH3Vec* draw.reflectionProbeData.reflectionProbeSH (0x4f0, +0x220, 3, 4) |
 | 0x780 | shared 142E05690#1(array(element 0x14)) | GfxWorldTransientZone* draw.transientZones[1536] (element 55) | agrees | GfxWorldLightmapReindexDataElement* draw.lightmapReindexData.reindexElement (0x538, +0x248, 3, 7) |
-| 0x790 | shared 142E05690#2(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 57) | agrees | GfxWorldPackedLightmap* draw.lightmapReindexData.packedLightmap (0x548, +0x248, 1, 7) |
+| 0x790 | shared 142E05690#2(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 57) | agrees | GfxWorldPackedLightmap* draw.lightmapReindexData.packedLightmap (0x548, +0x248, 2, 7) |
 | 0x798 | asset image | GfxWorldTransientZone* draw.transientZones[1536] (element 58) | agrees | GfxImage* draw.iesLookupTexture (0x550, +0x248, 3, 7) |
-| 0x7c0 | shared 142E050E0#1(u64[]) 142E050E0#2 142E84A90 | GfxWorldTransientZone* draw.transientZones[1536] (element 63) | agrees | GfxStaticDecalVolumeMaterial* draw.decalVolumeMaterials (0x578, +0x248, 1, 7) |
-| 0x7c8 | ptr 142E050E0#3(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 64) | agrees | GfxStaticDecalVolumeMask* draw.decalVolumeMasks (0x580, +0x248, 1, 7) |
-| 0x7d0 | ptr 142E050E0#5(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 65) | agrees | GfxDecalVolumeCollection* draw.decalVolumeCollections (0x588, +0x248, 1, 7) |
+| 0x7c0 | shared 142E050E0#1(u64[]) 142E050E0#2 142E84A90 | GfxWorldTransientZone* draw.transientZones[1536] (element 63) | agrees | GfxStaticDecalVolumeMaterial* draw.decalVolumeMaterials (0x578, +0x248, 2, 7) |
+| 0x7c8 | ptr 142E050E0#3(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 64) | agrees | GfxStaticDecalVolumeMask* draw.decalVolumeMasks (0x580, +0x248, 2, 7) |
+| 0x7d0 | ptr 142E050E0#5(u64[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 65) | agrees | GfxDecalVolumeCollection* draw.decalVolumeCollections (0x588, +0x248, 2, 7) |
 | 0x7d8 | ptr 142E46360(u32[]) | GfxWorldTransientZone* draw.transientZones[1536] (element 66) | agrees | uint32_t* draw.materialAndMaskIndirection (0x590, +0x248, 2, 7) |
 | 0x830 | asset gfx_map_trzone | GfxWorldTransientZone* draw.transientZones[1536] (element 77) | agrees | GfxWorldTransientZone* draw.transientZones[5] (0x5f0, +0x240, 3, 3) |
 | 0x3830 | ptr 142E46360(u32[]) | uint32_t dynamicLightset.lgProbeData.numBFProbes | **differs** |  |
@@ -772,12 +772,12 @@ measured 0x4610 bytes, PDB 0x41e0 (**differs**)
 | 0x4408 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x280 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[43] (0x3fd8, +0x430, 2, 104) |
 | 0x4410 | shared 142E46180(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x288 into it) | **differs** | unsigned char* dpvsDyn.dynEntVisData[44] (0x3fe0, +0x430, 2, 104) |
 | 0x44d8 | shared 142E460E0(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x350 into it) | **differs** | unsigned char* umbraTomeData (0x40a8, +0x430, 2, 104) |
-| 0x44e0 | shared 142E460E0(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x358 into it) | **differs** | Umbra::Tome* umbraTome (0x40b0, +0x430, 1, 104) |
+| 0x44e0 | shared 142E460E0(u8[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x358 into it) | **differs** | Umbra::Tome* umbraTome (0x40b0, +0x430, 2, 104) |
 | 0x4500 | shared 142EAFA80 142EAFDD0#1(array(element 0x38)) 142EB00F0#0 | StreamTreeGrid xmodelStreamTreeGrid (+0x378 into it) | **differs** | StreamTreeNode* streamTree.nodes (0x40d0, +0x430, 3, 104) |
 | 0x4508 | shared 142E84BB0#0(u64[]) 142E84BB0#1 | StreamTreeGrid xmodelStreamTreeGrid (+0x380 into it) | **differs** |  |
 | 0x4510 | shared 142EAB480#0(u64[]) 142EAB480#1 | StreamTreeGrid xmodelStreamTreeGrid (+0x388 into it) | **differs** |  |
 | 0x4528 | asset streamkey | StreamTreeGrid xmodelStreamTreeGrid (+0x3a0 into it) | **differs** | StreamKey* streamTree.largeMtlGroup.volumesKey (0x40f8, +0x430, 3, 104) |
-| 0x4530 | shared 142EAFD20#1(u64[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x3a8 into it) | **differs** | StreamMtlImgInfo* streamTree.largeMtlGroup.infos (0x4100, +0x430, 1, 104) |
+| 0x4530 | shared 142EAFD20#1(u64[]) | StreamTreeGrid xmodelStreamTreeGrid (+0x3a8 into it) | **differs** | StreamMtlImgInfo* streamTree.largeMtlGroup.infos (0x4100, +0x430, 2, 104) |
 
 ## gfx_map_trzone
 
@@ -791,12 +791,12 @@ measured 0x148 bytes, PDB 0x100 (**differs**)
 | 0x18 | shared 142E460A0(u8[]) | unsigned char* drawVerts.posData | agrees | unsigned char* drawVerts.posData (0x18, +0x0, 2, 3) |
 | 0x20 | shared 142E460A0(u8[]) | unsigned char* drawVerts.auxData | agrees | unsigned char* drawVerts.auxData (0x20, +0x0, 2, 3) |
 | 0xb0 | shared 142E46090(u16[]) | GfxGpuLightGrid* gpuLightGrid.gpuLightGrid | agrees |  |
-| 0xe0 | shared 142E05580#1(u32[]) | uint32_t collectionCount | **differs** | GfxCellTreeCount* drawCells.aabbTreeCounts (0x98, +0x48, 1, 8) |
-| 0xe8 | shared 142DFF350#0 142E05580#2(u64[]) | uint16_t* collections | agrees | GfxCellTree* drawCells.aabbTrees (0xa0, +0x48, 1, 8) |
+| 0xe0 | shared 142E05580#1(u32[]) | uint32_t collectionCount | **differs** | GfxCellTreeCount* drawCells.aabbTreeCounts (0x98, +0x48, 2, 8) |
+| 0xe8 | shared 142DFF350#0 142E05580#2(u64[]) | uint16_t* collections | agrees | GfxCellTree* drawCells.aabbTrees (0xa0, +0x48, 2, 8) |
 | 0xf8 | shared 142E005B0#0 | GfxCompressedSunShadowDataTemp* compressedSunShadow | agrees | GfxGpuLightGrid* gpuLightGrid.gpuLightGrid (0xb0, +0x48, 1, 8) |
 | 0x108 | shared 142E00B10#1(array(element 0x40)) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x10 into it) | **differs** | GfxStaticModelLightGridVolume* gpuLightGrid.staticModelVolumes (0xc0, +0x48, 3, 8) |
 | 0x110 | shared 142DFF980#0 | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x18 into it) | **differs** | GfxDynamicLightsetLGppZoneInfo* gpuLightGrid.SMLGppZone (0xc8, +0x48, 1, 8) |
-| 0x120 | ptr 142EAF320#0(gfx_map_trzone+0x120) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x28 into it) | **differs** | GfxReflectionProbeTransientData* reflectionProbes (0xd8, +0x48, 1, 8) |
+| 0x120 | ptr 142EAF320#0(gfx_map_trzone+0x120) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x28 into it) | **differs** | GfxReflectionProbeTransientData* reflectionProbes (0xd8, +0x48, 3, 8) |
 | 0x130 | ptr 142E463A0(u16[]) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x38 into it) | **differs** | uint16_t* collections (0xe8, +0x48, 2, 8) |
 | 0x138 | ptr 142DFF600#0(gfx_map_trzone+0x138) | GfxCompressedSunShadowDataTemp* compressedSunShadow (+0x40 into it) | **differs** | GfxDecalVolumeTransientData* decalVolumes (0xf0, +0x48, 1, 8) |
 
@@ -888,7 +888,7 @@ measured 0x1740 bytes, PDB 0x14d8 (**differs**)
 | 0x1d0 | shared 142E46280#0(u32[]) 142E46280#1 | ReloadType reloadType | **differs** | scr_string_t* notetrackRumbleMapKeys (0x160, +0x70, 2, 8) |
 | 0x1d8 | shared 142E08450 142EAAF20#0(u64[]) 142EAAF20#1 | bool burstFireAuto | **differs** | scr_string_t* notetrackRumbleMapValues (0x168, +0x70, 1, 8) |
 | 0x1e0 | shared 142E46280#0(u32[]) 142E46280#1 | float viewYawMaxSpeed | **differs** | scr_string_t* notetrackFXMapKeys (0x170, +0x70, 2, 8) |
-| 0x1e8 | shared 142E08450 142EAAF20#0(u64[]) 142EAAF20#1 | float kickBackForceMultiplier | **differs** | FxCombinedDef* notetrackFXMapValues (0x178, +0x70, 1, 8) |
+| 0x1e8 | shared 142E08450 142EAAF20#0(u64[]) 142EAAF20#1 | float kickBackForceMultiplier | **differs** | FxCombinedDef* notetrackFXMapValues (0x178, +0x70, 2, 8) |
 | 0x1f0 | shared 142E46280#0(u32[]) 142E46280#1 | float networkLODRangeOverrideDistance | **differs** | scr_string_t* notetrackFXMapTagValues (0x180, +0x70, 2, 8) |
 | 0x400 | asset material | float aimAssistRangeAds | **differs** | Material* throwBackIconMat (0x390, +0x70, 3, 8) |
 | 0x7f0 | shared 142E46140(u32[]) | float fAdsGunKickPitchMin | **differs** |  |
@@ -1305,7 +1305,7 @@ measured 0x48 bytes, PDB 0x48
 | offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |
 |---|---|---|---|---|
 | 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 3) |
-| 0x20 | ptr 142E86740#0(collisiontile+0x20) | StaticModelCollisionCompressedModelList* staticModelCollision | agrees | StaticModelCollisionCompressedModelList* staticModelCollision (0x20, +0x0, 1, 3) |
+| 0x20 | ptr 142E86740#0(collisiontile+0x20) | StaticModelCollisionCompressedModelList* staticModelCollision | agrees | StaticModelCollisionCompressedModelList* staticModelCollision (0x20, +0x0, 3, 3) |
 | 0x30 | ptr 142E82110#1(u8[]) | char* havokTileShapeData | agrees | char* havokTileShapeData (0x30, +0x0, 2, 3) |
 
 ### collisiontile+0x20: StaticModelCollisionCompressedModelList
@@ -1367,13 +1367,13 @@ measured 0xa0 bytes, PDB 0xa0
 | 0x38 | shared 142EAEE80#1(array(element 0x20)) | FxGlassPiecePlace* glassSys.piecePlaces | agrees | FxGlassPiecePlace* glassSys.piecePlaces (0x38, +0x0, 3, 12) |
 | 0x40 | shared 142EAEE80#2(array(element 0x20)) | FxGlassPieceState* glassSys.pieceStates | agrees | FxGlassPieceState* glassSys.pieceStates (0x40, +0x0, 3, 12) |
 | 0x48 | shared 142EAEE80#3(array(element 0x28)) | FxGlassPieceDynamics* glassSys.pieceDynamics | agrees | FxGlassPieceDynamics* glassSys.pieceDynamics (0x48, +0x0, 3, 12) |
-| 0x50 | shared 142EAEE80#4(u32[]) | FxGlassGeometryData* glassSys.geoData | agrees | FxGlassGeometryData* glassSys.geoData (0x50, +0x0, 1, 12) |
+| 0x50 | shared 142EAEE80#4(u32[]) | FxGlassGeometryData* glassSys.geoData | agrees | FxGlassGeometryData* glassSys.geoData (0x50, +0x0, 2, 12) |
 | 0x58 | shared 142E46200(u32[]) | uint32_t* glassSys.isInUse | agrees | uint32_t* glassSys.isInUse (0x58, +0x0, 2, 12) |
 | 0x60 | shared 142E46200(u32[]) | uint32_t* glassSys.cellBits | agrees | uint32_t* glassSys.cellBits (0x60, +0x0, 2, 12) |
 | 0x68 | shared 142E46180(u8[]) | unsigned char* glassSys.visData | agrees | unsigned char* glassSys.visData (0x68, +0x0, 2, 12) |
 | 0x70 | shared 142E46230(array(element 0xc)) | vec3_t* glassSys.linkOrg | agrees | vec3_t* glassSys.linkOrg (0x70, +0x0, 3, 12) |
 | 0x78 | shared 142E461A0(u32[]) | float* glassSys.halfThickness | agrees | float* glassSys.halfThickness (0x78, +0x0, 2, 12) |
-| 0x80 | shared 142EAEE80#5(u32[]) | FxGlassGeometryData* glassSys.initGeoData | agrees | FxGlassGeometryData* glassSys.initGeoData (0x80, +0x0, 1, 12) |
+| 0x80 | shared 142EAEE80#5(u32[]) | FxGlassGeometryData* glassSys.initGeoData | agrees | FxGlassGeometryData* glassSys.initGeoData (0x80, +0x0, 2, 12) |
 | 0x98 | shared 142EAEE80#6(array(element 0x34)) | FxGlassInitPieceState* glassSys.initPieceStates | agrees | FxGlassInitPieceState* glassSys.initPieceStates (0x98, +0x0, 3, 12) |
 
 ## edgelist
@@ -1386,9 +1386,9 @@ measured 0xa0 bytes, PDB 0xa0
 |---|---|---|---|---|
 | 0x0 | string  | const char* name | agrees | const char* name (0x0, +0x0, 3, 8) |
 | 0x40 | ptr 142E69DE0(array(element 0x20)) | float4* edges[2] | agrees | float4* edges[0] (0x40, +0x0, 1, 8) |
-| 0x48 | ptr 142E67BE0(u64[]) | FlaggedEdgeMetadata* edgeMetadata | agrees | float4* edges[1] (0x48, +0x0, 1, 8) |
+| 0x48 | ptr 142E67BE0(u64[]) | FlaggedEdgeMetadata* edgeMetadata | agrees | FlaggedEdgeMetadata* edgeMetadata (0x48, +0x0, 2, 8) |
 | 0x58 | ptr 142E67DD0(array(element 0x170)) | PMROctreeMetadata* edgeOctrees | agrees | PMROctreeMetadata* edgeOctrees (0x58, +0x0, 3, 8) |
 | 0x68 | ptr 142E67DF0(array(element 0x80)) | PMROctreeNodeSet* edgeOctreeNodeSets | agrees | PMROctreeNodeSet* edgeOctreeNodeSets (0x68, +0x0, 3, 8) |
 | 0x78 | ptr 142E67BC0(u32[]) | uint32_t* edgeIndices | agrees | uint32_t* edgeIndices (0x78, +0x0, 2, 8) |
-| 0x88 | ptr 142E67BA0(u32[]) | EdgeAdjacencyMetadata* edgeAdjacencyMetadata | agrees | EdgeAdjacencyMetadata* edgeAdjacencyMetadata (0x88, +0x0, 1, 8) |
+| 0x88 | ptr 142E67BA0(u32[]) | EdgeAdjacencyMetadata* edgeAdjacencyMetadata | agrees | EdgeAdjacencyMetadata* edgeAdjacencyMetadata (0x88, +0x0, 2, 8) |
 | 0x98 | ptr 142E67B80(array(element 0xc)) | EdgeAdjacency* edgeAdjacency | agrees | EdgeAdjacency* edgeAdjacency (0x98, +0x0, 3, 8) |

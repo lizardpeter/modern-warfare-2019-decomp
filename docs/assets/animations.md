@@ -37,19 +37,26 @@ they mean the same here is *unverified* until the evaluation code is read.
 
 ## 2. Other header fields (measured)
 
+Names in `code font` are from the Xbox One symbol build's PDB (`XAnimParts`, 0xA0 bytes in 2020). 1.63 inserted a
+second notify list at +0x50 (with its u8 count at +0x8C), so from the delta part on every field sits 8 bytes later
+than in the PDB (the delta part at +0x58 is the PDB's `deltaPart` at +0x50, the counts at +0x60..+0x80 its
++0x58..+0x78), and after +0x8C 9 bytes later; +0x90 `blendShapeWeightCount`, +0x98 `blendShapeWeightNames`, +0xA0
+`blendShapeWeights` (facial blend-shape curves, the "second script-string list" and "u16 table" of section 1).
+
 Measured on the 25 animations of the patched `mp_t_gun_course` after the game's own load (tests/assets/zone_emu.py):
 
 | Off | Size | Value |
 |---|---|---|
-| +0x6C | f32 | 30.0 in every one: frame rate (*unverified* name) |
-| +0x70 | f32 | `frame rate / (frames − 1)`: 0.789 for 38 frames (`veh8_common_hatchback_explode`), 1.0714 for 29, 1.7647 for 18 — the reciprocal of the duration in seconds |
-| +0x7E | u16 | frame count (also decides the index width above) |
+| +0x6C | f32 | 30.0 in every one: **frame rate** (`framerate`) |
+| +0x70 | f32 | `frequency`, `frame rate / (frames − 1)`: 0.789 for 38 frames (`veh8_common_hatchback_explode`), 1.0714 for 29, 1.7647 for 18 — the reciprocal of the duration in seconds |
+| +0x7E | u16 | frame count (`numframes`; also decides the index width above) |
 | +0x80 | u8 | **flags**: 1 loops (the time wraps, 1440EF0C0), 2 root motion with a 2D (yaw) rotation, 4 with a 3D rotation (1440E9950) |
 | +0x81..+0x85 | 5 × u8 | **bones by rotation class** (section 3), summing to the bone count |
 | +0x86..+0x89 | 4 × u8 | **bones by translation class**, also summing to the bone count |
-| +0x8A | u8 | bone count (the length of the bone-name list) |
-| +0x8B | u8 | notify count (1 on every animation measured) |
-| +0x8D | u8 | 6 on every animation with data, 2 on `veh8_common_preload` (*unknown*) |
+| +0x8A | u8 | bone count (the length of the bone-name list); +0x81..+0x8A are the PDB's `boneCount[10]` |
+| +0x8B | u8 | notify count (`notifyCount`; 1 on every animation measured) |
+| +0x8C | u8 | count of the second notify list (+0x50): new in 1.63 |
+| +0x8D | u8 | `assetType`: 6 on every animation with data, 2 on `veh8_common_preload` (values' meaning *unknown*); +0x8E `ikType`, +0x8F `fingerPoseType` |
 
 `veh8_common_preload` is the exception: 0 frames, 0 bones, flags 2 (a 2D root motion) and a delta part (+0x58).
 

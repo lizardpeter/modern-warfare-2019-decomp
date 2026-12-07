@@ -28,8 +28,9 @@ with the PDB's pointer fields (all of them, inside embedded structs and arrays t
 pointer is either paired with the PDB pointer at its offset minus a shift, or left unpaired, maximising how well
 the pairs fit minus SHIFT_COST for every change of shift. How well a pair fits (`fit`):
   3  an asset of type T on a `T*` or `T**` field (T the asset type's struct); a string on a `char*`; an array of
-     elements of N bytes on a pointer to a struct of N bytes
-  2  an array of N-byte integers on a pointer to an N-byte primitive
+     elements of N bytes on a pointer to a struct of N bytes; a pointer to a measured sub-struct of N bytes on a
+     pointer to a struct of N bytes
+  2  an array of N-byte integers on a pointer to an N-byte primitive or to an N-byte struct
   1  anything else on a pointer (shared data, sub-structs whose size changed)
   0  an asset or string on a pointer to something else (never paired)
 A pair is evidence for a name, not proof: the alignment's `fit` says how much, and `run` (how many paired
@@ -141,7 +142,7 @@ def flatten(structs, name, base=0, prefix="", depth=0):
     return out
 
 
-def fit(kind, target, ptype, structs, asset_struct):
+def fit(kind, target, ptype, structs, asset_struct, sub_sizes=None):
     """How well a measured pointer (kind, target) fits a PDB pointer of type `ptype` (see the module doc)."""
     pointee = re.sub(r"\bconst\b", "", ptype).strip()
     double = pointee.endswith("**")
@@ -159,11 +160,16 @@ def fit(kind, target, ptype, structs, asset_struct):
         return 3 if not double and base in structs and structs[base][0] == int(e.group(1), 16) else 1
     i = re.search(r"\(u(8|16|32|64)\[\]\)", target)
     if i:
-        return 2 if (PRIM.get(base) == int(i.group(1)) // 8 or (double and i.group(1) == "64")) else 1
+        n = int(i.group(1)) // 8
+        same = PRIM.get(base) == n or (double and n == 8) or (base in structs and structs[base][0] == n)
+        return 2 if same else 1
+    sub = re.search(r"\((\w+(?:\+0x[0-9a-f]+)+)\)", target)
+    if sub and sub_sizes and sub.group(1) in sub_sizes and not double and base in structs:
+        return 3 if structs[base][0] == sub_sizes[sub.group(1)] else 1
     return 1
 
 
-def align(ptrs, flat, structs, asset_struct):
+def align(ptrs, flat, structs, asset_struct, sub_sizes=None):
     """{measured offset: (pdb offset, type, path, fit, run)}: the order-preserving alignment of the module doc.
     Pairs keep the order of both lists (each PDB pointer used once); a pair costs SHIFT_COST unless it has the
     previous pair's shift (the first pair: unless its shift is 0)."""
@@ -193,7 +199,7 @@ def align(ptrs, flat, structs, asset_struct):
 
     from bisect import bisect_left, bisect_right
     from functools import lru_cache
-    fit_c = lru_cache(maxsize=None)(lambda k, t, ty: fit(k, t, ty, structs, asset_struct))
+    fit_c = lru_cache(maxsize=None)(lambda k, t, ty: fit(k, t, ty, structs, asset_struct, sub_sizes))
     same = {}  # shift -> best (score, pair) of earlier rows at that shift
     nodes = {}  # pair -> (score, previous pair, fit, type, path)
     for o in sorted(kinds):
@@ -341,7 +347,7 @@ def main():
             if st not in structs:
                 continue
             ssize, fields = structs[st]
-            aligned = align(ptrs, flatten(structs, st), structs, asset_struct)
+            aligned = align(ptrs, flatten(structs, st), structs, asset_struct, {n: z for n, z, _ in sections})
             sec_text += ["", f"### {sec_name}: {st}",
                          "", f"measured {size:#x} bytes, PDB {ssize:#x}" + ("" if size == ssize else " (**differs**)"), "",
                          "| offset | loader follows | PDB field at the offset | | aligned PDB field (PDB offset, shift, fit, run) |",
