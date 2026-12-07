@@ -8,8 +8,9 @@ r2_public = "https://r2.houseofkublai.com/"
 ghidra = "12.1.4"
 # Compiler: from the exe's Rich header and debug directory (docs/builds.md).
 compiler = "VS2019 16.9 (cl 19.28.29918 dominant in the Rich header, linker 14.28), x64, LTCG (POGO debug record)"
-# Original source roots, for turning PDB/MAP paths into repo paths. No symbol build of IW8 is known yet.
-source_roots = []
+# Original source roots, for turning PDB/MAP paths into repo paths: the game tree of the Xbox One symbol build
+# (XB1_game_test). Its other trees (shared\codware, code_source\libs and external, the XDK) stay <external>.
+source_roots = ['c:\workspace\iw8\code_source\src']
 
 # kind: "retail"    = the final target (the build the user names; usually the final retail exe).
 #       "reference" = has symbols (PDB and/or MAP): the build reconstructed first and matched to the target.
@@ -27,6 +28,24 @@ source_roots = []
 [support.oodle]
 key = "mw2019/Call of Duty Modern Warfare 1.63 by purrplee/Call of Duty Modern Warfare/oo2core_7_win64.dll"
 sha256 = "e9a320b81b0892246f951b77939cdb20473c2d3fc348a6b02bdde84306bc087d"
+
+# Xbox One "Test" configuration build, linked 2020-08-09, with its full private PDB (types, locals, line tables) and
+# a MAP-style symbol dump (modules, functions with signatures and lengths). Uploaded by the user. The reference
+# build: x64 like the PC exes, built with the Durango (VS2017) toolchain, so it is matched to the PC builds by
+# code and strings, never by address. The PDB's GUID matches the exe's (age 2 against the exe's 1: the same link).
+[[build]]
+id = "XB1_game_test"
+kind = "reference"
+analyze = false  # once its PDB tables are in analysis/XB1_game_test/pdb (.github/workflows/pdb.yml)
+platform = "Xbox One (Durango)"
+timestamp = "2020-08-09T19:47:02Z"
+original_name = "1-game_test.exe"
+pdb_path = 'c:\workspace\iw8\game\xb3\Output\Test\1-game_test.pdb'
+pdb_guid = "910A7F7F-2DB0-4028-966A-F6BF38DD3ACC"
+pdb_age = 1
+exe = { key = "mw2019/exes/[XBONE] Call of Duty - Modern Warfare [2020-08-09] (PDB+MAP)/1-game_test.exe", sha256 = "cb275f4a0b1df74fe4268415bc34c753be24fd77b275cdb346b2e6ca4569057e" }
+pdb = { key = "mw2019/exes/[XBONE] Call of Duty - Modern Warfare [2020-08-09] (PDB+MAP)/1-game_test.pdb", sha256 = "845b9d28be81b3b6bcc9fe0cca8efc44b18f64dafaffca72c7f2607f0412b76d" }
+map = { key = "mw2019/exes/[XBONE] Call of Duty - Modern Warfare [2020-08-09] (PDB+MAP)/1-game_test.map", sha256 = "676242be3c56a3dd250dbc28f28648177a2b79fe15ba44bd5466278fb24deebb" }
 
 # Battle.net title update 67 (the last one: it took the original Warzone offline), linked 2024-05-13. Uploaded by
 # the user from the Battle.net install. Activision Authenticode digest matches: an unmodified original. Warzone's
@@ -78,7 +97,7 @@ commit_signatures = [
 [[build]]
 id = "oo2core_7_win64"
 kind = "related"
-analyze = true  # the game's Oodle library: decompiled so the Forge importer can decompress zones and packs in Rust
+analyze = false  # the game's Oodle library, analysed: decompiled so the Forge importer can decompress zones in Rust
 version = "Oodle 2.7 core (shipped with the 1.63 install)"
 original_name = "oo2core_7_win64.dll"
 exe = { key = "mw2019/Call of Duty Modern Warfare 1.63 by purrplee/Call of Duty Modern Warfare/oo2core_7_win64.dll", sha256 = "e9a320b81b0892246f951b77939cdb20473c2d3fc348a6b02bdde84306bc087d" }

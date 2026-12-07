@@ -19,9 +19,14 @@ Writes:
   analysis/<build>/pdb/statics.tsv     file- and function-static data: source file, scope, name, va, type
   analysis/<build>/pdb/types.h         every PDB type as C++ with offsets and sizes (resymc), independent of Ghidra;
                                        negative enumerators corrected from llvm-pdbutil (resymc prints -1 as 0xff)
+                                       (split into types.h.part-NN under 90 MB each when larger; cat them in
+                                       order to rebuild it)
   analysis/<build>/pdb/types-errors.txt  types resymc could not rebuild
-  analysis/<build>/pdb/raw/*.txt       llvm-pdbutil dumps the tables were parsed from
   analysis/<build>/map/publics.tsv     linker MAP publics: va, name, flags, lib, obj
+
+The llvm-pdbutil dumps the tables are parsed from go to .work/pdb/<build>/ (not committed: a large PDB's symbol
+dump alone is over a gigabyte, and they are reproducible from the PDB). Dumps are streamed to disk and parsed a line
+at a time, so memory stays small whatever the PDB's size; resymc itself needs about 8 GB on a 470 MB PDB.
 """
 import hashlib
 import re
@@ -77,9 +82,31 @@ def make_canon(paths):
     return canon
 
 
-def pdbutil(*args) -> str:
-    return subprocess.run(["llvm-pdbutil", *args], check=True, capture_output=True, text=True,
-                          errors="replace").stdout
+def pdbutil(dest: Path, *args) -> Path:
+    """Run llvm-pdbutil with its output streamed to `dest`."""
+    with open(dest, "w") as f:
+        subprocess.run(["llvm-pdbutil", *args], check=True, stdout=f)
+    return dest
+
+
+def lines_of(path: Path):
+    with open(path, errors="replace") as f:
+        for line in f:
+            yield line.rstrip("\n")
+
+
+def windows(path: Path, n: int = 3):
+    """Each line with the n - 1 lines after it (empty strings past the end)."""
+    from collections import deque
+    win = deque(maxlen=n)
+    for line in lines_of(path):
+        win.append(line)
+        if len(win) == n:
+            yield tuple(win)
+    while win:
+        win.popleft()
+        if win:
+            yield tuple(win) + ("",) * (n - len(win))
 
 
 def sha256(path: Path) -> str:
@@ -98,9 +125,9 @@ def tsv(path: Path, header, rows):
             f.write("\t".join("" if v is None else str(v).replace("\t", " ").replace("\n", " ") for v in r) + "\n")
 
 
-def parse_sections(text):
+def parse_sections(path):
     secs, cur = [], None
-    for line in text.splitlines():
+    for line in lines_of(path):
         m = re.match(r"\s*SECTION HEADER #(\d+)", line)
         if m:
             cur = {"index": int(m.group(1))}
@@ -120,9 +147,9 @@ def parse_sections(text):
     return secs
 
 
-def parse_modules(text):
+def parse_modules(path):
     mods, cur = {}, None
-    for line in text.splitlines():
+    for line in lines_of(path):
         m = re.match(r"\s*Mod (\d{4}) \| `(.*)`:", line)
         if m:
             cur = {"index": int(m.group(1)), "obj": m.group(2), "lib": "", "source": ""}
@@ -162,54 +189,51 @@ def derive_module_sources(mods, procs, first_line):
             p[5] = m["derived"]
 
 
-def parse_procs(text, mods, va_of):
+def parse_procs(path, mods, va_of):
     out, mod = [], None
-    lines = text.splitlines()
-    i = 0
-    while i < len(lines):
-        line = lines[i]
+    for line, n1, n2 in windows(path):
         m = re.match(r"\s*Mod (\d{4}) \|", line)
         if m:
             mod = int(m.group(1))
         m = re.match(r"\s*\d+ \| (S_GPROC32|S_LPROC32|S_THUNK32) \[size = \d+\] `(.*)`\s*$", line)
         if m:
             kind, name = m.group(1), m.group(2)
-            body = " ".join(lines[i + 1:i + 3])
+            body = n1 + " " + n2
             a = re.search(r"addr = (\d{4}):(\d+)", body)
             sz = re.search(r"(?:code size|len) = (\d+)", body)
             ty = re.search(r"type = `0x[0-9A-F]+ \((.*)\)`", body)
-            if a:
-                va = va_of(int(a.group(1)), int(a.group(2)))
+            va = va_of(int(a.group(1)), int(a.group(2))) if a else None
+            if va is not None:
                 scope = {"S_GPROC32": "global", "S_LPROC32": "local", "S_THUNK32": "thunk"}[kind]
                 src = mods.get(mod, {}).get("source", "")
                 out.append([va, int(sz.group(1)) if sz else "", name, scope, mod, rel_source(src),
                             ty.group(1) if ty else ""])
-        i += 1
     return out
 
 
-def parse_locals(text, va_of):
+def parse_locals(path, va_of):
     """Named stack variables per procedure, converted to Ghidra stack offsets (relative to ESP at entry).
 
     S_BPREL32 is relative to EBP after `push ebp; mov ebp, esp`, so Ghidra offset = offset - 4.
     S_REGREL32 on EBP is the same. On EBX it is MSVC's aligned-stack frame (`mov ebx, esp` after
     `push ebx`): EBX-relative parameters also map with -4, but EBP then points into a realigned
-    frame, so EBP-relative locals of those functions are skipped. ESP-relative records are skipped.
+    frame, so EBP-relative locals of those functions are skipped. ESP-relative records are skipped, and so are
+    x64 ones (RSP/RBP): x64 PDBs give Ghidra's own PDB loader the locals.
     """
     procs, cur = [], None
-    lines = text.splitlines()
-    for i, line in enumerate(lines):
+    for line, nxt in windows(path, 2):
         m = re.match(r"\s*\d+ \| (S_GPROC32|S_LPROC32) \[size = \d+\] `(.*)`\s*$", line)
         if m:
-            a = re.search(r"addr = (\d{4}):(\d+)", lines[i + 1])
-            cur = {"va": va_of(int(a.group(1)), int(a.group(2))), "vars": [], "aligned": False} if a else None
+            a = re.search(r"addr = (\d{4}):(\d+)", nxt)
+            va = va_of(int(a.group(1)), int(a.group(2))) if a else None
+            cur = {"va": va, "vars": [], "aligned": False} if va is not None else None
             if cur:
                 procs.append(cur)
             continue
         m = re.match(r"\s*\d+ \| (S_BPREL32|S_REGREL32) \[size = \d+\] `(.*)`\s*$", line)
         if not (m and cur):
             continue
-        detail = lines[i + 1]
+        detail = nxt
         off = re.search(r"offset = (-?\d+)", detail)
         ty = re.search(r"type = 0x[0-9A-F]+ \((.*)\), (?:register|offset)", detail)
         reg = re.search(r"register = (\w+)", detail)
@@ -235,13 +259,12 @@ def parse_locals(text, va_of):
     return rows
 
 
-def parse_statics(text, mods, va_of):
+def parse_statics(path, mods, va_of):
     """S_LDATA32 records per compiland. Scope is '' for file statics, else the enclosing function.
     Source is the module's repo-relative source: its PDB 'src file', or (VS2012 x64 leaves that empty) the one
     derive_module_sources() found from its functions' line tables, so IW8_AT can name the compiland."""
     rows, mod, proc_end, proc = [], None, -1, ""
-    lines = text.splitlines()
-    for i, line in enumerate(lines):
+    for line, nxt in windows(path, 2):
         m = re.match(r"\s*Mod (\d{4}) \|", line)
         if m:
             mod, proc_end, proc = int(m.group(1)), -1, ""
@@ -251,26 +274,27 @@ def parse_statics(text, mods, va_of):
             continue
         rec, kind, name = int(m.group(1)), m.group(2), m.group(3)
         if kind in ("S_GPROC32", "S_LPROC32"):
-            e = re.search(r"end = (\d+)", lines[i + 1])
+            e = re.search(r"end = (\d+)", nxt)
             proc, proc_end = name, int(e.group(1)) if e else -1
             continue
         if rec > proc_end:
             proc = ""
-        a = re.search(r"addr = (\d{4}):(\d+)", lines[i + 1])
-        ty = re.search(r"type = 0x[0-9A-F]+ \((.*)\), addr", lines[i + 1])
-        if a and mod is not None and int(a.group(1)) != 0:  # segment 0: absolute/optimised away
+        a = re.search(r"addr = (\d{4}):(\d+)", nxt)
+        ty = re.search(r"type = 0x[0-9A-F]+ \((.*)\), addr", nxt)
+        va = va_of(int(a.group(1)), int(a.group(2))) if a else None
+        if va is not None and mod is not None:  # None: no image address (optimised away)
             m = mods.get(mod, {})
             src = rel_source(m["source"]) if m.get("source") else m.get("derived", "")
-            rows.append([src, proc, name, va_of(int(a.group(1)), int(a.group(2))),
+            rows.append([src, proc, name, va,
                          ty.group(1) if ty else "", "tls" if kind == "S_LTHREAD32" else ""])
     return rows
 
 
-def parse_lines(text, va_of):
+def parse_lines(path, va_of):
     """First line of each line-table block, keyed by its start address."""
     out, src = {}, ""
     pending = None
-    for line in text.splitlines():
+    for line in lines_of(path):
         # every module starts afresh: a module whose file header goes unread must not inherit the previous file
         if re.match(r"\s*Mod \d{4} \|", line):
             src, pending = "", None
@@ -332,10 +356,10 @@ def main():
         "role\tfile\tsha256\n" + "".join(f"{role}\t{p.name}\t{sha256(p)}\n" for role, p in inputs))
 
 
-def enum_values(types_dump: str) -> dict:
+def enum_values(types_dump: Path) -> dict:
     """{enum name: {enumerator: value}} from `llvm-pdbutil dump -types`."""
     fieldlists, enums, cur, kind, name = {}, {}, None, None, None
-    for line in types_dump.splitlines():
+    for line in lines_of(types_dump):
         m = re.match(r"\s*(0x[0-9A-F]+) \| (LF_\w+) \[size = \d+\](?: `(.*)`)?", line)
         if m:
             cur, kind, name = int(m.group(1), 16), m.group(2), m.group(3)
@@ -353,7 +377,7 @@ def enum_values(types_dump: str) -> dict:
     return enums
 
 
-def fix_enum_values(text: str, types_dump: str) -> str:
+def fix_enum_values(text: str, types_dump: Path) -> str:
     """resymc prints a negative enumerator stored as a one- or two-byte leaf as its raw low byte(s)
     (`GPAD_PHYSAXIS_NONE = 0xff` where the PDB says -1). Put back the PDB's value wherever they differ."""
     enums = enum_values(types_dump)
@@ -373,7 +397,7 @@ def fix_enum_values(text: str, types_dump: str) -> str:
     return "\n".join(out)
 
 
-def extract_types(out, pdb):
+def extract_types(out, pdb, raw):
     """All types as C++ from resymc: complete even where Ghidra's PDB loader gives up on a deep struct."""
     res = subprocess.run(["resymc", "dump-all", "-s", "-x", "-f", "portable", str(pdb), str(out / "pdb" / "types.h")],
                          capture_output=True, text=True)
@@ -387,33 +411,54 @@ def extract_types(out, pdb):
                   if re.fullmatch(r"(struct|union|enum|class) [^{]+;", l)})
     defs = sorted({"\n".join(l for l in c.splitlines() if l not in fwd) for c in chunks} - {""})
     text = "\n".join(fwd) + "\n\n" + "\n\n".join(defs) + "\n"
-    path.write_text(fix_enum_values(text, pdbutil("dump", "-types", str(pdb))))
+    text = fix_enum_values(text, pdbutil(raw / "types.txt", "dump", "-types", str(pdb)))
+    write_split(path, text.encode())
     errors = sorted(line.split("] ", 1)[-1] for line in res.stderr.splitlines() if "ERROR" in line)
     (out / "pdb" / "types-errors.txt").write_text("".join(e + "\n" for e in errors))
     return len(errors)
 
 
+SPLIT = 90 << 20  # GitHub refuses files over 100 MB
+
+
+def write_split(path: Path, data: bytes):
+    """`path`, or when it is larger than SPLIT, `path`.part-00, -01, ... cut at line ends (cat them to rebuild)."""
+    for old in [path, *path.parent.glob(path.name + ".part-*")]:
+        old.unlink(missing_ok=True)
+    if len(data) <= SPLIT:
+        path.write_bytes(data)
+        return
+    start, n = 0, 0
+    while start < len(data):
+        end = len(data) if len(data) - start <= SPLIT else data.rindex(b"\n", start, start + SPLIT) + 1
+        (path.parent / f"{path.name}.part-{n:02d}").write_bytes(data[start:end])
+        start, n = end, n + 1
+
+
 def extract_pdb(out, pdb, base):
-    raw = out / "pdb" / "raw"
+    (out / "pdb").mkdir(parents=True, exist_ok=True)
+    raw = ROOT / ".work" / "pdb" / out.name
     raw.mkdir(parents=True, exist_ok=True)
-    print(f"{out.name}: types.h written, {extract_types(out, pdb)} type(s) resymc could not rebuild")
+    print(f"{out.name}: types.h written, {extract_types(out, pdb, raw)} type(s) resymc could not rebuild", flush=True)
 
     dumps = {
-        "summary": pdbutil("dump", "-summary", str(pdb)),
-        "sections": pdbutil("dump", "-section-headers", str(pdb)),
-        "modules": pdbutil("dump", "-modules", str(pdb)),
-        "symbols": pdbutil("dump", "-symbols", str(pdb)),
-        "publics": pdbutil("dump", "-publics", str(pdb)),
-        "lines": pdbutil("dump", "-l", str(pdb)),
+        "summary": ("-summary",),
+        "sections": ("-section-headers",),
+        "modules": ("-modules",),
+        "symbols": ("-symbols",),
+        "publics": ("-publics",),
+        "lines": ("-l",),
     }
-    for k, v in dumps.items():
-        (raw / f"{k}.txt").write_text(v)
+    dumps = {k: pdbutil(raw / f"{k}.txt", "dump", *a, str(pdb)) for k, a in dumps.items()}
 
     secs = parse_sections(dumps["sections"])
     rva = {s["index"]: s["rva"] for s in secs}
 
     def va_of(seg, off):
-        return f"{base + rva[seg] + off:09X}"
+        """None for the segments that are not image sections: 0, and the section map's last entry, the
+        absolute segment (constants the compiler folded away, e.g. a `static const float` at 0012:0000 on a PDB
+        with 11 sections)."""
+        return f"{base + rva[seg] + off:09X}" if seg in rva else None
 
     tsv(out / "pdb" / "sections.tsv", ["index", "name", "va", "vsize"],
         [[s["index"], s.get("name", ""), f"{base + s['rva']:09X}", f"{s.get('vsize', 0):X}"] for s in secs])
@@ -437,11 +482,15 @@ def extract_pdb(out, pdb, base):
          for m in sorted(mods.values(), key=lambda m: m["index"])])
     tsv(out / "pdb" / "functions.tsv", ["va", "size", "name", "scope", "module", "module_source", "line_source", "line", "type"],
         [[p[0], p[1], p[2], p[3], p[4], p[5], *first_line.get(p[0], ("", "")), p[6]] for p in procs])
+
     locals_ = parse_locals(dumps["symbols"], va_of)
     tsv(out / "pdb" / "locals.tsv", ["va", "kind", "offset", "name", "type"], sorted(locals_, key=lambda r: (r[0], r[1] != "param", abs(r[2]))))
     tsv(out / "pdb" / "lines.tsv", ["va", "source", "line"],
         [[va, s, ln] for va, (s, ln) in sorted(first_line.items())])
 
+    for f in sorted((out / "pdb").glob("*.tsv")):  # any table over the limit is split too
+        if f.stat().st_size > SPLIT:
+            write_split(f, f.read_bytes())
     print(f"{out.name}: {len(mods)} modules, {len(procs)} PDB procs, {len(first_line)} line blocks")
 
 

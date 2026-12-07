@@ -5,8 +5,31 @@ new build gets an entry here and in target.toml once hashed.
 
 | id | kind | what |
 |---|---|---|
+| XB1_game_test | reference | Xbox One "Test" build, 2020-08-09, with its full private PDB: the symbol build |
 | ModernWarfare_TU67 | retail (target) | Battle.net title update 67, the last update |
 | ModernWarfare_TU63 | related | Battle.net 1.63.3.12428344: the exe of the uploaded install, whose data this repo reads |
+
+## XB1_game_test (reference)
+
+`1-game_test.exe` with `1-game_test.pdb` and `1-game_test.map`, uploaded by the user
+(`mw2019/exes/[XBONE] Call of Duty - Modern Warfare [2020-08-09] (PDB+MAP)/`).
+
+| | |
+|---|---|
+| Platform | Xbox One (Durango; XDK 180713), the non-shipping "Test" configuration (`Output\Test`, `obj\game\Durango\Test`) |
+| Link time | 2020-08-09 19:47:02 UTC |
+| Image | x64 PE, base 140000000; `.text` 3C0179B bytes, `.data` 11756B69 (zero-filled mostly); sections `.xbld`, `.00cfg` |
+| PDB record | `c:\workspace\iw8\game\xb3\Output\Test\1-game_test.pdb`, GUID 910A7F7F-2DB0-4028-966A-F6BF38DD3ACC, age 1 |
+| PDB | the matching one: same GUID, age 2 (written again after the link). Full private symbols: 5,057 modules, 1,259,892 type records (115 MB of TPI), 200,824 procedures (128,207 global, 68,803 static, 3,814 thunks), 32,022 statics, line tables |
+| MAP | not a linker map: a symbol listing per module (`*** SYMBOLS`, `** Module: <obj>`, then `Function : static, [rva][seg:off], len = …, <signature>`), 197,010 functions. The PDB holds the same and more, so it is not parsed |
+| Source tree | `c:\workspace\iw8\code_source\src\` (bgame, cgame, gfx_d3d, qcommon, xanim, universal, …: the root in target.toml); also `shared\codware` (Demonware), `code_source\libs` and `external`, the XDK |
+
+It is the reference build: named, typed and with source files and lines for every function. It is matched to the
+PC builds by code and strings, never by address: other platform, other toolchain (Durango VS2017 against the PC's
+VS2019), and nearly four years before TU67.
+
+Tables: `.github/workflows/pdb.yml` runs tools/pdb/extract.py on a runner (resymc needs about 8 GB on this PDB) and
+commits analysis/XB1_game_test/pdb/. Locally the symbol tables alone take two minutes and 210 MB (measured).
 
 ## ModernWarfare_TU67 (retail target)
 
