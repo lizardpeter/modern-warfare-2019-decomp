@@ -1,0 +1,34 @@
+--- a/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb/DefaultCompositeMember.java	2026-12-07 23:34:24.149980650 -0500
++++ b/Ghidra/Features/PDB/src/main/java/ghidra/app/util/bin/format/pdb/DefaultCompositeMember.java	2026-12-07 23:34:24.166985719 -0500
+@@ -435,29 +435,8 @@
+ 		if (!(packedComposite instanceof Structure struct)) {
+ 			return;
+ 		}
+-		int preferredLength = packedComposite.getLength();
+-		DataTypeComponent[] definedComponents = struct.getDefinedComponents();
+-		int lastIndex = definedComponents.length - 1;
+-		for (int i = 0; i < definedComponents.length; i++) {
+-			DataTypeComponent dtc = definedComponents[i];
+-			if (!isPaddingComponent(dtc, true)) {
+-				continue; // leave bitfield padding intact
+-			}
+-			int nextComponentOffset = -1;
+-			if (i < lastIndex) {
+-				nextComponentOffset = definedComponents[i + 1].getOffset();
+-			}
+-			int ordinal = dtc.getOrdinal();
+-
+-			// experiment with padding removal and restore if removal impacts structure
+-			struct.delete(ordinal);
+-
+-			if (struct.getLength() != preferredLength || (nextComponentOffset > 0 &&
+-				nextComponentOffset != definedComponents[i + 1].getOffset())) {
+-				// restore padding component
+-				struct.insert(ordinal, dtc.getDataType(), -1, PADDING_COMPONENT_NAME, null);
+-			}
+-		}
++		// the same result as Ghidra's delete-repack-reinsert test of each padding, in linear time (PaddingRemoval)
++		PaddingRemoval.remove(struct, dataTypeManager);
+ 	}
+ 
+ 	private void removeAllPadding(Composite composite) {

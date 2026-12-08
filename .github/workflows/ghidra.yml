@@ -75,11 +75,21 @@ jobs:
           # Ghidra 12 names the default MAXMEM_DEFAULT; PrepAnalysis.java aborts if the heap is still small
           sed -i -E 's/^#?MAXMEM(_DEFAULT)?=.*/MAXMEM\1=13G/' /opt/ghidra/support/analyzeHeadless
           grep -n 'MAXMEM' /opt/ghidra/support/analyzeHeadless; free -g
+          # linear padding removal in the PDB importer (tools/ghidra/patches/PaddingRemoval.java)
+          tools/ghidra/patches/apply.sh /opt/ghidra "$GHIDRA_TAG"
       - name: Compile the Ghidra scripts
         # every script, including the later stages', so a compile error fails here and not hours in
         run: |
           cp=$(find /opt/ghidra/Ghidra -name '*.jar' | tr '\n' ':')
           javac -nowarn -proc:none -cp "$cp" -d /tmp/ghidra-scripts tools/ghidra/*.java
+      - name: Test the patched padding removal against Ghidra's
+        timeout-minutes: 30
+        run: |
+          mkdir -p /tmp/ptest /tmp/raw
+          /opt/ghidra/support/analyzeHeadless /tmp/ptest t -import /bin/true -noanalysis -deleteProject \
+            -scriptPath tools/ghidra -postScript TestPaddingRemoval.java /tmp/raw 3000 1 > /tmp/raw/padding-test.log 2>&1 || true
+          grep -E "TestPadding|MISMATCH|ERROR|Exception" /tmp/raw/padding-test.log | head -60 || true
+          test -f /tmp/raw/padding-removal-ok || { echo "::error::PaddingRemoval differs from Ghidra's algorithm"; exit 1; }
       - name: Fetch originals
         run: python3 tools/fetch_originals.py ${{ matrix.build }} /tmp/in
       - name: Unpack (Arxan-protected builds only)
