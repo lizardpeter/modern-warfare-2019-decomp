@@ -61,6 +61,26 @@ def excluded_ranges(build):
     return [(e["name"], int(e["start"], 16), int(e["end"], 16)) for e in b.get("exclude", [])]
 
 
+SPLIT = 90 << 20  # GitHub refuses files over 100 MB
+
+
+def split_large(out: Path):
+    """Split every generated text file over SPLIT into <name>.part-00, -01, ... at line ends (cat them in order to
+    rebuild it); the Ghidra project's own parts are already split."""
+    for path in sorted(out.rglob("*")):
+        if (not path.is_file() or ".part-" in path.name or path.stat().st_size <= SPLIT
+                or path.relative_to(out).parts[0] in ("pdb", "map")):
+            continue
+        data = path.read_bytes()
+        start, n = 0, 0
+        while start < len(data):
+            end = len(data) if len(data) - start <= SPLIT else data.rindex(b"\n", start, start + SPLIT) + 1
+            (path.parent / f"{path.name}.part-{n:02d}").write_bytes(data[start:end])
+            start, n = end, n + 1
+        path.unlink()
+        print(f"{path.relative_to(ROOT)}: split into {n} parts")
+
+
 def main():
     build, raw = sys.argv[1], Path(sys.argv[2])
     out = ROOT / "analysis" / build
@@ -90,6 +110,10 @@ def main():
 
     gdir = out / "ghidra"
     gdir.mkdir(parents=True, exist_ok=True)
+    for old in list(out.rglob("*.part-*")):  # parts of an earlier run's oversized tables, from this script only
+        rel = old.relative_to(out).parts
+        if not old.name.startswith("project.tar.gz") and rel[0] not in ("pdb", "map"):
+            old.unlink()
     for name in ("functions.tsv", "callgraph.tsv", "symbols.tsv", "strings.tsv", "types.h"):
         if not (raw / name).exists():
             continue
@@ -162,6 +186,7 @@ def main():
         for r in sorted(joined):
             f.write("\t".join(str(x) for x in r) + "\n")
 
+    split_large(out)
     ok = sum(1 for r in joined if r[-1] == "ok")
     print(f"{build}: {len(joined)} functions, {len(groups)} source groups, {ok} decompiled"
           + "".join(f"; {n} excluded ({name})" for name, n in dropped.items()))

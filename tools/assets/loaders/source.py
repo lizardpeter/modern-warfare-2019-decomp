@@ -26,7 +26,9 @@ def recorded_types(build='ModernWarfare_TU67'):
     """Ghidra's recorded data type for each .data symbol (ghidra/symbols.tsv), for globals a function's own
     `// global` lines do not cover."""
     out = {}
-    for line in (ROOT / 'analysis' / build / 'ghidra' / 'symbols.tsv').read_text().splitlines()[1:]:
+    path = ROOT / 'analysis' / build / 'ghidra' / 'symbols.tsv'
+    parts = [path] if path.exists() else sorted(path.parent.glob('symbols.tsv.part-*'))  # publish.py splits >90 MB
+    for line in ''.join(p.read_text() for p in parts).splitlines()[1:]:
         f = line.split('\t')
         if len(f) >= 8 and f[5] == '.data' and f[6] in RECORDED:
             out[int(f[0], 16)] = RECORDED[f[6]]

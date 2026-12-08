@@ -163,10 +163,21 @@ public class ExportAll extends GhidraScript {
 			}
 		}
 
-		// types.h: every data type the PDB + analysis produced, as C
+		// types.h: the data types as C. A PDB's own types (its root category, e.g. /XB1_game_test.pdb) are left out:
+		// tools/pdb/extract.py writes them to analysis/<build>/pdb/types.h, and Ghidra's form of them is far larger
+		// (2.1 GB for the Xbox One build's PDB). Types they need are still written as dependencies.
 		DataTypeManager dtm = currentProgram.getDataTypeManager();
+		java.util.List<DataType> own = new java.util.ArrayList<>();
+		java.util.Iterator<DataType> it = dtm.getAllDataTypes();
+		while (it.hasNext()) {
+			DataType dt = it.next();
+			String[] path = dt.getCategoryPath().getPathElements();
+			if (path.length == 0 || !path[0].toLowerCase().endsWith(".pdb")) {
+				own.add(dt);
+			}
+		}
 		try (Writer hw = new BufferedWriter(new FileWriter(new File(out, "types.h")))) {
-			new DataTypeWriter(dtm, hw).write(dtm, monitor);
+			new DataTypeWriter(dtm, hw).write(own, monitor);
 		}
 	}
 }
