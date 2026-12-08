@@ -33,7 +33,7 @@ public class PrepAnalysis extends HeadlessScript {
 		for (Map.Entry<String, String> e : options.entrySet()) {
 			String name = e.getKey();
 			if (name.contains("Constant Reference Analyzer") || name.contains("Decompiler Switch Analysis")
-					|| name.contains("Stack")) {
+					|| name.contains("Stack") || name.contains("PDB")) {
 				println("option: " + name + " = " + e.getValue());
 			}
 			if (name.endsWith(".Max Threads") && (name.contains("Constant Reference Analyzer")

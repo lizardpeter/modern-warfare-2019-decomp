@@ -111,6 +111,15 @@ jobs:
             pdbargs=(-preScript PrepPdb.java /tmp/in/${{ matrix.build }}.pdb
                      -postScript ApplyPdbNames.java "$GITHUB_WORKSPACE/analysis/${{ matrix.build }}/pdb/locals.tsv")
           fi
+          # Every 10 minutes: heap and GC use, and the analysis thread's stack, so a long silent phase can be told
+          # apart (GC thrash, or which analyzer and phase); XB1_game_test's PDB import was silent for five hours
+          ( while sleep 600; do
+              pid=$(pgrep -f 'ghidra.Ghidra' | head -1); [ -z "$pid" ] && continue
+              t=$(date -u +%H%M)
+              { echo "$t"; jstat -gcutil "$pid" 2>&1 | tail -2; } >> /tmp/raw/monitor.log
+              mkdir -p /tmp/raw/jstack && jstack "$pid" > /tmp/raw/jstack/$t.txt 2>&1
+            done ) &
+          monitor=$!
           /opt/ghidra/support/analyzeHeadless /tmp/proj iw8 \
             -import /tmp/in/${{ matrix.build }}.exe \
             -scriptPath tools/ghidra \
@@ -121,6 +130,7 @@ jobs:
             -postScript ExportAll.java /tmp/raw \
             -analysisTimeoutPerFile 16800 \
             -log /tmp/raw/analyze.log -scriptlog /tmp/raw/analyze-scripts.log
+          kill $monitor 2>/dev/null || true
           # record whether analysis completed; an incomplete analysis is published but flagged
           if grep -qi "analysis timed out" /tmp/raw/analyze.log; then
             echo "stage A: analysis timed out at 16800 s (incomplete)" > /tmp/raw/analysis-status.log
