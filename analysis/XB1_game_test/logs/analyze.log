@@ -1,0 +1,756 @@
+2026-12-07 20:52:01 INFO  (LoggingInitialization) Using log config file: jar:file:/opt/ghidra/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml  
+2026-12-07 20:52:01 INFO  (LoggingInitialization) Using log file: /tmp/raw/analyze.log  
+2026-12-07 20:52:01 DEBUG (GhidraObjectInputFilter) Including serial input filter: FileSystem/data/client.rmi.serial.filter  
+2026-12-07 20:52:01 INFO  (Preferences) Loading user preferences: /home/runner/.config/ghidra/ghidra_12.1.4_PUBLIC/preferences  
+2026-12-07 20:52:01 INFO  (ClassSearcher) Searching for classes...  
+2026-12-07 20:52:02 INFO  (ClassSearcher) Class search complete (876 ms)  
+2026-12-07 20:52:03 INFO  (DefaultSSLContextInitializer) Initializing SSL Context  
+2026-12-07 20:52:03 INFO  (SecureRandomFactory) Initializing Random Number Generator...  
+2026-12-07 20:52:03 INFO  (SecureRandomFactory) Random Number Generator initialization complete: NativePRNGNonBlocking  
+2026-12-07 20:52:03 INFO  (DefaultTrustManagerFactory) Trust manager disabled, cacerts have not been set  
+2026-12-07 20:52:03 INFO  (FileCacheMaintenanceDaemon) Starting cache cleanup: /var/tmp/runner-ghidra/fscache2  
+2026-12-07 20:52:03 INFO  (FileCacheMaintenanceDaemon) Finished cache cleanup, estimated storage used: 0  
+2026-12-07 20:52:04 INFO  (AnalyzeHeadless) Headless startup complete (3373 ms)  
+2026-12-07 20:52:04 INFO  (ClassSearcher) Class searcher loaded 59 extension points (20 false positives)  
+2026-12-07 20:52:04 INFO  (HeadlessAnalyzer) HEADLESS Script Paths:
+    /opt/ghidra/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra
+    /opt/ghidra/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /opt/ghidra/Ghidra/Processors/DATA/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /opt/ghidra/Ghidra/Processors/JVM/ghidra_scripts
+    /opt/ghidra/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/VersionTracking/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/PyGhidra/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/Base/ghidra_scripts
+    /opt/ghidra/Ghidra/Processors/Atmel/ghidra_scripts
+    /opt/ghidra/Ghidra/Debug/Debugger/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/Decompiler/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/FunctionID/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/PDB/ghidra_scripts
+    /opt/ghidra/Ghidra/Processors/8051/ghidra_scripts
+    /opt/ghidra/Ghidra/Processors/PIC/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/FileFormats/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/BSim/ghidra_scripts
+    /opt/ghidra/Ghidra/Features/BytePatterns/ghidra_scripts  
+2026-12-07 20:52:04 INFO  (HeadlessAnalyzer) HEADLESS: execution starts  
+2026-12-07 20:52:04 INFO  (HeadlessAnalyzer) Creating project: /tmp/proj/iw8  
+2026-12-07 20:52:04 DEBUG (DefaultProjectManager) No tools found; Installing default tools  
+2026-12-07 20:52:04 DEBUG (DefaultProjectManager) 	no recent project directories found  
+2026-12-07 20:52:04 INFO  (DefaultProject) Creating project: /tmp/proj/iw8  
+2026-12-07 20:52:04 INFO  (HeadlessAnalyzer) REPORT: Processing input files:   
+2026-12-07 20:52:04 INFO  (HeadlessAnalyzer)      project: /tmp/proj/iw8  
+2026-12-07 20:52:04 INFO  (HeadlessAnalyzer) IMPORTING: file:///tmp/in/XB1_game_test.exe  
+2026-12-07 20:52:06 INFO  (ProgramLoader) Using Loader: Portable Executable (PE)  
+2026-12-07 20:52:06 INFO  (ProgramLoader) Using Language/Compiler: x86:LE:64:default:windows  
+2026-12-07 20:52:06 INFO  (ProgramLoader) Using Library Search Path: [., /bin, /lib, /lib64, /lib/x86_64-linux-gnu, /lib/aarch64-linux-gnu, /usr/bin, /usr/lib, /usr/X11R6/bin, /usr/X11R6/lib, /usr/java/packages/lib, /usr/lib64]  
+2026-12-07 20:52:07 WARN  (SecurityDataDirectory) Skipping DataDirectory 'IMAGE_DIRECTORY_ENTRY_SECURITY'. Invalid size (Size: 0x80000000).  
+2026-12-07 20:52:07 INFO  (TLSDirectory) TLS callbacks at 143c18bb8  
+2026-12-07 20:52:26 INFO  (ProgramLoader) Additional info:
+Loading file:///tmp/in/XB1_game_test.exe?MD5=c3512384033905b24b4193affbf6ba77...
+------------------------------------------------
+
+Searching 8 paths for library ACPHAL.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library BCRYPT.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library COMBASE.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library CONCRT140.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library D3D11_X.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library D3D12_X.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library ETWPLUS.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library KERNELX.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library MFPLAT.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library MFREADWRITE.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library MMDEVAPI.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library MSVCP140.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library PIXEVT.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library UCRTBASE.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library VCCORLIB140.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library VCRUNTIME140.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library WS2_32.DLL...
+Library not found.
+------------------------------------------------
+
+Searching 8 paths for library XG_X.DLL...
+Library not found.
+------------------------------------------------
+
+Linking the External Programs of 'XB1_game_test.exe' to imported libraries...
+  [PIXEVT.DLL] -> not found in project
+  [D3D11_X.DLL] -> not found in project
+  [COMBASE.DLL] -> not found in project
+  [KERNELX.DLL] -> not found in project
+  [WS2_32.DLL] -> not found in project
+  [BCRYPT.DLL] -> not found in project
+  [ETWPLUS.DLL] -> not found in project
+  [ACPHAL.DLL] -> not found in project
+  [MFPLAT.DLL] -> not found in project
+  [MFREADWRITE.DLL] -> not found in project
+  [VCCORLIB140.DLL] -> not found in project
+  [MSVCP140.DLL] -> not found in project
+  [CONCRT140.DLL] -> not found in project
+  [D3D12_X.DLL] -> not found in project
+  [XG_X.DLL] -> not found in project
+  [VCRUNTIME140.DLL] -> not found in project
+  [UCRTBASE.DLL] -> not found in project
+  [MMDEVAPI.DLL] -> not found in project
+------------------------------------------------
+
+  
+2026-12-07 20:52:26 INFO  (HeadlessAnalyzer) IMPORTING: Loaded 0 additional files  
+2026-12-07 20:52:26 INFO  (HeadlessAnalyzer) REPORT: Execute script: PrepAnalysis.java 'two-stage'   
+2026-12-07 20:52:27 INFO  (HeadlessAnalyzer) SCRIPT: /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra/PrepAnalysis.java  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> JVM max heap: 13312 MB, processors: 4  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> two-stage: Decompiler Switch Analysis deferred to RunSwitchAnalysis.java  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: x86 Constant Reference Analyzer = true  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: Stack.Max Threads = 2  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: x86 Constant Reference Analyzer.Min absolute reference = 4  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: x86 Constant Reference Analyzer.Function parameter/return Pointer analysis = true  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: x86 Constant Reference Analyzer.Create Data from pointer = false  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: Stack.Create Local Variables = true  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: Decompiler Switch Analysis.Analysis Decompiler Timeout (sec) = 60  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: x86 Constant Reference Analyzer.Trust values read from writable memory = true  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: x86 Constant Reference Analyzer.Require pointer param data type = false  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: x86 Constant Reference Analyzer.Stored Value Pointer analysis = true  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: Stack = true  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: x86 Constant Reference Analyzer.Speculative reference max = 256  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: x86 Constant Reference Analyzer.Max Threads = 2  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> set x86 Constant Reference Analyzer.Max Threads = 1  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: Decompiler Switch Analysis = false  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: x86 Constant Reference Analyzer.Speculative reference min = 1024  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepAnalysis.java> option: Stack.Create Param Variables = false  
+2026-12-07 20:52:27 INFO  (HeadlessAnalyzer) REPORT: Execute script: PrepPdb.java '/tmp/in/XB1_game_test.pdb'   
+2026-12-07 20:52:27 INFO  (HeadlessAnalyzer) SCRIPT: /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra/PrepPdb.java  
+2026-12-07 20:52:27 INFO  (GhidraScript) PrepPdb.java> PDB set: /tmp/in/XB1_game_test.pdb  
+2026-12-07 20:52:27 INFO  (HeadlessAnalyzer) ANALYZING all memory and code: file:///tmp/in/XB1_game_test.exe  
+2026-12-07 20:52:27 WARN  (NoReturnFunctionAnalyzer) Ignoring leading '_' chars on no-return name '___raise_securityfailure' specified in file: /opt/ghidra/Ghidra/Features/Base/data/PEFunctionsThatDoNotReturn  
+2026-12-07 20:52:27 WARN  (NoReturnFunctionAnalyzer) Ignoring leading '_' chars on no-return name '___report_rangecheckfailure' specified in file: /opt/ghidra/Ghidra/Features/Base/data/PEFunctionsThatDoNotReturn  
+2026-12-07 20:52:27 INFO  (PdbUniversalAnalyzer) PDB analyzer parsing file: /tmp/in/XB1_game_test.pdb  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$IteratorForVectorView@PE$AAVUserAndControllerPair@@@Details@Collections@Platform@@6B__I?$IteratorForVectorView@PE$AAVUserAndControllerPair@@PublicNonVirtuals@123@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$MapChangedEventArgsReset@PE$AAVString@Platform@@@Details@Collections@Platform@@6B__I?$MapChangedEventArgsReset@PE$AAVString@Platform@@PublicNonVirtuals@123@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$WriteOnlyArray@PE$AAU?$IKeyValuePair@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@@Collections@Foundation@Windows@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAU?$IKeyValuePair@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@@Collections@Foundation@Windows@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$WriteOnlyArray@I$00@Platform@@6B__I?$WriteOnlyArray@I$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$VectorView@PE$AAVUser@System@Xbox@Windows@@U?$equal_to@PE$AAVUser@System@Xbox@Windows@@@std@@$00@Collections@Platform@@6B__I?$VectorView@PE$AAVUser@System@Xbox@Windows@@U?$equal_to@PE$AAVUser@System@Xbox@Windows@@@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Vector@PE$AAVUserAndControllerPair@@U?$equal_to@PE$AAVUserAndControllerPair@@@std@@$00@Collections@Platform@@6B__I?$Vector@PE$AAVUserAndControllerPair@@U?$equal_to@PE$AAVUserAndControllerPair@@@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@E$00@Platform@@6B__I?$Array@E$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$VectorView@IU?$equal_to@I@std@@$00@Collections@Platform@@6B__I?$VectorView@IU?$equal_to@I@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@I$00@Platform@@6B__I?$Array@I$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAU?$IKeyValuePair@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@@Collections@Foundation@Windows@@$00@Platform@@6B__I?$Array@PE$AAU?$IKeyValuePair@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@@Collections@Foundation@Windows@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$IteratorForVectorView@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@@Details@Collections@Platform@@6B__I?$IteratorForVectorView@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@PublicNonVirtuals@123@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$MapChangedEventArgs@PE$AAVString@Platform@@@Details@Collections@Platform@@6B__I?$MapChangedEventArgs@PE$AAVString@Platform@@PublicNonVirtuals@123@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$VectorView@PE$AAVUserAndControllerPair@@U?$equal_to@PE$AAVUserAndControllerPair@@@std@@$00@Collections@Platform@@6B__I?$VectorView@PE$AAVUserAndControllerPair@@U?$equal_to@PE$AAVUserAndControllerPair@@@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAVString@Platform@@$00@Platform@@6B__I?$Array@PE$AAVString@Platform@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$_AsyncInfoImpl@PE$AAUIAsyncAction@Foundation@Windows@@VAsyncActionCompletedHandler@23@E@details@Concurrency@@6B__I?$_AsyncInfoImpl@PE$AAUIAsyncAction@Foundation@Windows@@VAsyncActionCompletedHandler@23@EPublicNonVirtuals@12@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$_AsyncInfoBase@U?$_AsyncAttributes@IPE$AAUIBuffer@Streams@Storage@Windows@@U?$_TaskTypeTraits@PE$AAUIBuffer@Streams@Storage@Windows@@$0A@@details@Concurrency@@$0A@$00@details@Concurrency@@$00@details@Concurrency@@6B__I?$_AsyncInfoBase@U?$_AsyncAttributes@IPE$AAUIBuffer@Streams@Storage@Windows@@U?$_TaskTypeTraits@PE$AAUIBuffer@Streams@Storage@Windows@@$0A@@details@Concurrency@@$0A@$00@details@Concurrency@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$WriteOnlyArray@PE$AAVString@Platform@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAVString@Platform@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Vector@PE$AAVString@Platform@@U?$equal_to@PE$AAVString@Platform@@@std@@$00@Collections@Platform@@6B__I?$Vector@PE$AAVString@Platform@@U?$equal_to@PE$AAVString@Platform@@@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Vector@IU?$equal_to@I@std@@$00@Collections@Platform@@6B__I?$Vector@IU?$equal_to@I@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$VectorView@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@U?$equal_to@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@@std@@$00@Collections@Platform@@6B__I?$VectorView@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@U?$equal_to@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$IteratorForAnyMapView@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@V?$map@PE$AAVString@Platform@@V?$Agile@PE$AAUIBuffer@Streams@Storage@Windows@@$00@2@U?$less@PE$AAVString@Platform@@@std@@V?$allocator@U?$pair@QE$AAVString@Platform@@V?$Agile@PE$AAUIBuffer@Streams@Storage@Windows@@$00@2@@std@@@5@@std@@@Details@Collections@Platform@@6B__I?$IteratorForAnyMapView@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@V?$map@PE$AAVString@Platform@@V?$Agile@PE$AAUIBuffer@Streams@Storage@Windows@@$00@2@U?$less@PE$AAVString@Platform@@@std@@V?$allocator@U?$pair@QE$AAVString@Platform@@V?$Agile@PE$AAUIBuffer@Streams@Storage@Windows@@$00@2@@std@@@5@@std@@PublicNonVirtuals@123@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@I$00@Platform@@6B__I?$WriteOnlyArray@I$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$WriteOnlyArray@PE$AAVUserAndControllerPair@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAVUserAndControllerPair@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$IteratorForVectorView@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@@Details@Collections@Platform@@6B__I?$IteratorForVectorView@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@PublicNonVirtuals@123@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$IteratorForVectorView@PE$AAVUser@System@Xbox@Windows@@@Details@Collections@Platform@@6B__I?$IteratorForVectorView@PE$AAVUser@System@Xbox@Windows@@PublicNonVirtuals@123@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$IteratorForVectorView@PE$AAVString@Platform@@@Details@Collections@Platform@@6B__I?$IteratorForVectorView@PE$AAVString@Platform@@PublicNonVirtuals@123@@  
+2026-12-07 20:52:29 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$MapView@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@U?$less@PE$AAVString@Platform@@@std@@$00$00@Collections@Platform@@6B__I?$MapView@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@U?$less@PE$AAVString@Platform@@@std@@$00$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Map@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@U?$less@PE$AAVString@Platform@@@std@@$00$00@Collections@Platform@@6B__I?$Map@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@U?$less@PE$AAVString@Platform@@@std@@$00$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAVUserAndControllerPair@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAVUserAndControllerPair@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Vector@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@U?$equal_to@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@@std@@$00@Collections@Platform@@6B__I?$Vector@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@U?$equal_to@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAVUser@System@Xbox@Windows@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAVUser@System@Xbox@Windows@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAVUserAndControllerPair@@$00@Platform@@6B__I?$Array@PE$AAVUserAndControllerPair@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAVString@Platform@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAVString@Platform@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$KeyValuePair@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@@Details@Collections@Platform@@6B__I?$KeyValuePair@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@PublicNonVirtuals@123@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$WriteOnlyArray@PE$AAVUser@System@Xbox@Windows@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAVUser@System@Xbox@Windows@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$WriteOnlyArray@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$_AsyncProgressBase@U?$_AsyncAttributes@IPE$AAUIBuffer@Streams@Storage@Windows@@U?$_TaskTypeTraits@PE$AAUIBuffer@Streams@Storage@Windows@@$0A@@details@Concurrency@@$0A@$00@details@Concurrency@@$00$00@details@Concurrency@@6B__I?$_AsyncInfoBase@U?$_AsyncAttributes@IPE$AAUIBuffer@Streams@Storage@Windows@@U?$_TaskTypeTraits@PE$AAUIBuffer@Streams@Storage@Windows@@$0A@@details@Concurrency@@$0A@$00@details@Concurrency@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$IteratorForVectorView@I@Details@Collections@Platform@@6B__I?$IteratorForVectorView@IPublicNonVirtuals@123@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@E$00@Platform@@6B__I?$WriteOnlyArray@E$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7_IAsyncActionToAsyncOperationConverter@details@Concurrency@@6B__I?$_AsyncInfoImpl@PE$AAUIAsyncAction@Foundation@Windows@@VAsyncActionCompletedHandler@23@EPublicNonVirtuals@12@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAVUser@System@Xbox@Windows@@$00@Platform@@6B__I?$Array@PE$AAVUser@System@Xbox@Windows@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Vector@PE$AAVUser@System@Xbox@Windows@@U?$equal_to@PE$AAVUser@System@Xbox@Windows@@@std@@$00@Collections@Platform@@6B__I?$Vector@PE$AAVUser@System@Xbox@Windows@@U?$equal_to@PE$AAVUser@System@Xbox@Windows@@@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@$00@Platform@@6B__I?$Array@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Vector@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@U?$equal_to@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@@std@@$00@Collections@Platform@@6B__I?$Vector@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@U?$equal_to@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAU?$IKeyValuePair@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@@Collections@Foundation@Windows@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAU?$IKeyValuePair@PE$AAVString@Platform@@PE$AAUIBuffer@Streams@Storage@Windows@@@Collections@Foundation@Windows@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$WriteOnlyArray@E$00@Platform@@6B__I?$WriteOnlyArray@E$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$_AsyncTaskGeneratorThunk@V<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>@@@details@Concurrency@@6B__I?$_AsyncInfoBase@U?$_AsyncAttributes@IPE$AAUIBuffer@Streams@Storage@Windows@@U?$_TaskTypeTraits@PE$AAUIBuffer@Streams@Storage@Windows@@$0A@@details@Concurrency@@$0A@$00@details@Concurrency@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$VectorView@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@U?$equal_to@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@@std@@$00@Collections@Platform@@6B__I?$VectorView@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@U?$equal_to@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$VectorView@PE$AAVString@Platform@@U?$equal_to@PE$AAVString@Platform@@@std@@$00@Collections@Platform@@6B__I?$VectorView@PE$AAVString@Platform@@U?$equal_to@PE$AAVString@Platform@@@std@@$00PublicNonVirtuals@12@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$Array@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@$00@Platform@@6B__I?$Array@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:30 WARN  (MsVxtManager) Problem obtaining path information from mangled symbol: ??_7?$WriteOnlyArray@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@$00@Platform@@6B__I?$WriteOnlyArray@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@$00PublicNonVirtuals@1@@  
+2026-12-07 20:52:31 INFO  (AbstractComplexTypeApplier) PDB issue dmangling type name: null for : .?AU__I?$WriteOnlyArray@E$00PublicNonVirtuals@Platform@@  
+2026-12-07 20:52:31 INFO  (AbstractComplexTypeApplier) PDB issue dmangling type name: null for : .?AU__I?$Array@E$00PublicNonVirtuals@Platform@@  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCounterValue  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdOnlineUserInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdUserInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementProgress  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementState  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementsUpdatedPushMessage  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdUserAccountID  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRichPresenceData  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRewardEvent  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRewardEventJSON  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRewardEventJSONV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceCurrency  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceInventory  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePlayerCurrencyV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceBalanceUpdatePushMessage  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceCouponInventoryV4  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceCouponInventoryV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceCouponInventoryV3  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceCouponInventory  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTSSStructMessage  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdSessionID  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTencentAASRecord  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdFeatureBanInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdSessionInvite  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdChannelMember  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdChannelInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRichPresenceInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMailBody  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMailInfoAndBody  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMailInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMailCategoryCount  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamShowcaseTeamIDAndTagPair  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamShowcaseGetTeamIDsAndTagsResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdFileID  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamShowcaseGetShowcasedFilesResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamMember  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamInfoV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamInfoWithAutoJoin  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStatsInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamAutoJoinInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamSearchOrdering  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamSearchFilter  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamBannedMember  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamApplicationWithTeamID  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamApplication  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamProfile  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamMemberWithPrivileges  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamMemberAndPrivileges  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamInfoAndType  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamInfoAndTypeAndCounts  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamInfoAndCounts  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdProfileInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamProposal  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamFailedHandleMembership  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTeamFailedProposal  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdBoolResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdPublisherFile  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdFileQueryResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdFileData  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdFileInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdContextUserStorageFileInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStorageFileValidationKeyInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdValidationTokenResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdValidatedContextUserStorageFileInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdPublisherVariablesInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRetrievePublisherVariablesResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRuleDefinition  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRulesDefinition  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRewardGameEventValue  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRewardGameEvent  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRewardUserGameEventsList  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdUserAchievement  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceReceiptStatus  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdExchangeTransactionResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdExchangeTransactionResultV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdWiiUPriceAmount  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdWiiUPrePurchaseResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePawnChoice  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceInventoryItemData  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePlayerCurrency  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceLimitedSkuQuantity  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceSku  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceProductItem  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceProductBase  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceProduct  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceVersion  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdUserEntitlementUpdated  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdUserInventoryUpdated  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdUserBalanceUpdated  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAppliedConversionRule  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdApplyConversionRuleResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdApplyConversionRuleRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdConversionRuleEntitlementLevel  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdConversionRuleCurrencyAmount  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdConversionRuleItemAmount  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdConversionRuleAsset  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdConversionRuleGrantedItemAmount  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdConversionRuleGrant  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdConversionRule  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetConversionRulesResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetConversionRulesRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetConversionRulesByKindRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetConversionRulesByIDsRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceFPSku  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdSwitchReconciliationResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdSwitchReconciliationRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdWeGameReconciliationResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdWeGameReconciliationRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdBnetReconciliationResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdBnetReconciliationRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdExchangeTransactionMultipleResults  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdExchangeTransactionResultV3  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdWiiUProcessDurableV2Response  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdWiiUProcessDurableV2Request  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdWiiUPriceAmountV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdPurchaseWiiUInitV2Response  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdPurchaseWiiUInitV2Request  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdExchangeRevokeResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdExchangeRevokeResultV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdSteamOrderIdResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdSteamOrderIdResultV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStringResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceUsageTime  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceEntitlement  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePlayerData  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceAuditLogResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceItemToPawn  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceItemToPawnV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceMetadata  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePurchaseSkusSkuOrder  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePurchaseSkusSkuOrderV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePurchaseSkusCouponOrderBase  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePurchaseSkusCouponOrderV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePlayerAssetsV3  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePurchaseSkusResultV4  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceCouponInventoryResultT<bdMarketplaceCouponInventory>  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePurchaseSkusResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePlayerAssets  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePurchaseSkusResultV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePurchaseSkusCouponOrder  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePlayerAssetsV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplacePurchaseSkusResultV3  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceCouponInventoryResultT<bdMarketplaceCouponInventoryV4>  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceItemQuantity  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceInventoryItemQuantity  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceInventoryItemInfoV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetInventoryItemInfoResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetInventoryItemInfoRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceInventoryItemInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdItemQuantity  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdItemQuantity,1000>  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdInventoryValidationResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdInventoryValidationResult,100>  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdValidateInventoriesItemsResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdInventoryValidationData  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdInventoryValidationData,100>  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdValidateInventoriesItemsRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceInventoryItemIdResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceDepositResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdSetPlayersBalancesResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdSetPlayersBalancesRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetPlayersBalancesResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetPlayersBalancesRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceCurrencyAmount  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetPlayerBalancesResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetPlayerBalancesRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceReward  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceDiscountCurrency  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceDiscountInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceDiscount  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceItemTombstone  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceItem  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceSkuTombstone  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceSkuV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceSkuV3  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceProductTombstone  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceProductItemV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketplaceProductV2  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMatchEventInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdScheduledMatchInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRedeemPayloadRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRedeemCodeGrantedCurrency  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRedeemCodeGrantedItem  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRedeemCodeResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAllocateDedicatedServerResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdDataCenterPreferences  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdDDLChecksumResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdDDLDefinitionChecksum  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCommsViewedMessage  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCommsReportMessagesViewedRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMarketingMessage  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCommsLocationMessages  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCommsMessage  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCommsGetMessagesResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCommsLocationCount  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCommsGetMessagesRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRelayCredentials  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCODOCCPStatsInfoResult  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCODOReadCCPLeaderboardResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCODOReadCCPLeaderboardRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCODOCCPStruct  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCODOAwardCCPResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCODOAwardCCPRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCODOResettableStatsRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdProfileItem  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMessagingGroup  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCODOMinimumApplicationLevelInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCODOAutoJoinLevelInfo  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTencentUserIDZoneID  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTencentRedeemTeamNameChangeRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTencentCumulativeReward  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTencentRewardEventCode  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTencentClientDecidedReward  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTencentClientDecidedRewardResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTencentClientDecidedRewardRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdSanitizedString  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdVerifyString  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRESTResponseMessage/bdRESTError  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdUserDetails  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdCrossPlatformIdentityMappedUser,200>  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetPlatformUserIDsResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdStructUserAccountID,200>  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetPlatformUserIDsRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetCrossPlatformUserIDsResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetCrossPlatformUserIDsRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdStructUserAccountID,100>  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCrossPlatformFriendsErrorUser  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdCrossPlatformFriendsErrorUser,100>  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdReportLogoffRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGroupIdentifier  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansFailedGroupFile  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansDeleteGroupFilesResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGroupFile  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansDeleteGroupFilesRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansUploadGroupFilesResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansUploadGroupFilesRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansUploadGroupFileResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansUploadGroupFileRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetGroupFilesResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetGroupFilesRequest  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetGroupFileResponse  
+2026-12-07 20:52:31 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetGroupFileRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGroupInfo  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansFindGroupsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGroupFilter  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdClansGroupFilter,10>  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansFindGroupsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansFailedMembershipProposal  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansRemovedMembershipProposal  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansRemoveProposalsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansRemoveProposalsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansUserMembershipProposal  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGroupMembershipProposal  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansProposeMembershipsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansProposeMembershipsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansRemoveGroupMemberRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansAddOrUpdateGroupMemberResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansAddOrUpdateGroupMemberRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGroupMembershipInfo  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGroupMemberInfo  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetMembershipsByUsersResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetMembershipsByUsersRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetGroupMembersResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetGroupMembersRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetMembershipProposalsByUserResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetMembershipProposalsByUserRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetMembershipProposalsByGroupResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetMembershipProposalsByGroupRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetGroupInfosResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansGetGroupInfosRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansSetActiveGroupRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdHTTPProxyHeader  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdHTTPProxyHeader,4>  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdLootGenerationGetPlayerStateResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdLootGenerationGetPlayerStateRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdLootGenerationOpenLootDropResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdLootGenerationOpenLootDropRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdABTestingEnrollResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetAchievementStatesResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementArchetypeParameter  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementPeriod  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementSchedule  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementProgressTarget  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementRelativeTimestampPeriodParams  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementRelativeTimestamp  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdActivateAchievementAchievementTrigger  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdActivateAchievementAchievementTrigger,2>  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGrantCurrencyAchievementTrigger  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdGrantCurrencyAchievementTrigger,2>  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGrantProductAchievementTrigger  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdGrantProductAchievementTrigger,2>  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementTriggers  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementDefinition  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetAchievementDefinitionsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementEventKeyValue  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAchievementEvent  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdDeleteUserRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetUserStateResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetUserStateRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdUserAchievementState  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetAchievementStatesBatchResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdStructUserAccountID,64>  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetAchievementStatesBatchRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClaimAchievementRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdDeactivateAchievementRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdActivateAchievementRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetAchievementDefinitionsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGetAchievementStatesRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdUserAchievementEvents  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdReportUserEventsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdReportEventsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreACL  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreHTTPHeader  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreUploadMultipleLargeObjectsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStructFixedSizeArray<bdObjectStoreHTTPHeader,16>  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserVotesResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserVotesRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectsMetadataByStatisticRangeResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectsMetadataByStatisticRangeRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectsStatisticsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectsStatisticsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreIncrementUserObjectStatisticResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreIncrementUserObjectStatisticRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreSearchUsersObjectsByTagsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreSearchUsersObjectsByTagsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreUploadUserObjectsVectorizedResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreUploadUserObjectsVectorizedRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectsVectorizedResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectsVectorizedRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectMetadataResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectMetadataRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreDeleteUserObjectRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreListUserObjectsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreListUserObjectsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreCompleteUploadSessionsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreCompleteUploadSessionsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreUploadMultipleLargeObjectsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreUploadUserSummaryObjectResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreUploadUserSummaryObjectRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreUploadUserObjectResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreUploadUserObjectRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreCompleteUploadSessionResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreCompleteUploadSessionRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreUploadLargeUserObjectResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreUploadLargeUserObjectRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectResponseBase  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectIfChangedResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectIfChangedRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreListUserObjectsByCategoryResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreListUserObjectsByCategoryRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreListPublisherObjectsByCategoryResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreListPublisherObjectsByCategoryRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetPublisherObjectResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetPublisherObjectsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetPublisherObjectRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetPublisherObjectsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetPublisherObjectMetadatasResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserSummaryObjectResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserSummaryObjectsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserSummaryObjectRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserSummaryObjectsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetLargeUserObjectResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetLargeUserObjectRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectCountsResponse  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdObjectStoreGetUserObjectCountsRequest  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdDMLUserLogonInfo  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdDMLInfo  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdDMLHierarchicalInfo  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdExtendedAuthInfo  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdConsoleID  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdAntiCheatResponses  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdVoteRankStatsInfo  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRatingInfo  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdCategorizedRatingInfo  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTag  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTagsArray  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdLiveStreamingFileMetaData  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdFileMetaData  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdURL  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdPreCopyResult  
+2026-12-07 20:52:32 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMultiPartURL  
+2026-12-07 20:52:43 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdQuotaUsage  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGroupCount  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdGroupID  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdKeyValuePair  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdEntityIDKeyValueTriplet  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdEntityIDKeyArchiveMap  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdEventLogID  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdEventInfo  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStatsInfoEx  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdStoredPerformanceValue  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdPerformanceValue  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMatchMakingInfo  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMessagingGroupInfo  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMsgGroupSubscriptionFailure  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdChannelGetMembersResponse  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdChannelGetChannelInfosResponse  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdChannelCreateChannelResponse  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdNotification  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdRESTInternalResponse  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdServerVersion  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMessageSigning  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTimeStampMilliseconds  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTimeStamp  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdTitleStats  
+2026-12-07 20:52:53 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdSanitizeStringBase  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdUserGeneratedStatsInfo  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/tagARRAYDESC  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdDataChannelUserInfoV1  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdDataChannelUserInfoV2  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdSchemaInfo  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdMessageEnvelopeBase  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdLobbyDocuments  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClientAuthTokenResult  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdUInt64Result  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bdClansMemberInfo  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/FxSystem  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/R_RT_Surface/<anonymous-tag>/<unnamed-type-m_array>  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/R_SpotShadow_ActiveCacheEntry  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/GfxViewParms  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/GfxConstantBufferInfo  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/GfxAsync2DFrameData  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/GfxCmdBufState  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/GfxCmdBufInput  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/GfxTonemap  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/GfxViewInfo  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/GfxBackEndData  
+2026-12-07 20:52:56 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/FxDrawState  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/ParticleEmitter  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/Particle_TrailData  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkDefaultPropertyBag  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpMinMaxQuadTree/MinMaxLevel  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpMinMaxQuadTree  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpHeightFieldBoundingVolume  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpMotionProperties  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpShape/BuildSurfaceGeometryConfig  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpRayCastQuery  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkgpConvexHullImpl/Vertex  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkGeometryProcessing/PoolAllocator<hkgpConvexHullImpl::Triangle,32,hkContainerHeapAllocator>/Item  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkGeometryProcessing/PoolAllocator<hkgpConvexHullImpl::Vertex,32,hkContainerHeapAllocator>/Item  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpPointQuery  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkBlockStream  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkBlockStream/LinkedRange  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpDeactivationThreadData  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpParticlesCollider/DirtyAabb  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpUnaryBodyEvent  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpConstraintForceEvent  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpConstraintForceExceededEvent  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpUnaryBodyDebugEvent  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkpConstraintAtom  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkpSolverInfo  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkpConstraintQueryStepInfo  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkpConstraintQueryIn  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpBodyCinfo  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpCsJacRange  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpCsContactJacRange  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpCharacterObjectInteractionEvent  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpCharacterProxy/Contact  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkSurfaceConstraintInfo  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkSimplexSolverInput  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpParticleFaceVerticesWithEffMass  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpParticleShapeProperties  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpCollisionQueryCollector  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpCharacterInput  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpCharacterContext  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpCharacterProxy  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpInternalCommand  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_>  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkFloat3Ref  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpParticleSimulationThreadContext/ParticleInfo  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkcdSimdTree/Node  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkcdSimdTree/TaskBuildContext  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkcdSimdTree  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hkThreadLocalTimeStampHash<unsigned___int64,hknpLandscapeQuadProvider::HashValue>/LocalValue  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpParticleSimulationThreadContext  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpConvexConvexManifoldGenerator/Input  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpConvexConvexManifoldGenerator/GenerateManifoldOutput  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpInternalCollideSharedData  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpCollisionShapeKeyArrayCache  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpDeactivationState  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpSolverStepInfo  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpWorld  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpParticleParticleCollider  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpPartitionTreeBuildContext  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpParticlesCollisionQueryCollector  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpParticlesAllHitsCollector/Hit  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpProcessNarrowPhasePairsTask/ThreadOutput  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpProcessNarrowPhasePairsTask  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpDeactivationManager  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpDeactivationStepInfo  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpSimulationThreadContext  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/hknpBroadPhase/AabbQuery  
+2026-12-07 20:54:46 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/ParticleState  
+2026-12-07 20:54:49 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/bfx/LinkDat  
+2026-12-07 20:54:49 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/TagInfoLinkedRotation  
+2026-12-07 20:54:49 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/DSkelPartBits  
+2026-12-07 20:54:49 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/SaveHeader  
+2026-12-07 20:54:49 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/SaveGame  
+2026-12-07 20:54:49 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/BgAntiLagEntityInfo  
+2026-12-07 20:54:49 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/BgAntiLagEntityHistory  
+2026-12-07 20:54:49 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/BgAntiLagRewindEntity  
+2026-12-07 20:54:49 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/HavokPhysicsHitCollector  
+2026-12-07 20:54:52 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/nav_cornerdata_3D_t  
+2026-12-07 20:54:52 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/nav_posAlongPathResults_t  
+2026-12-07 20:54:52 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/AINavigator2D  
+2026-12-07 21:25:02 INFO  (AbstractComplexTypeApplier) PDB issue dmangling type name: null for : .?AU__I?$WriteOnlyArray@PE$AAVString@Platform@@$00PublicNonVirtuals@Platform@@  
+2026-12-07 21:25:02 INFO  (AbstractComplexTypeApplier) PDB issue dmangling type name: null for : .?AU__I?$WriteOnlyArray@I$00PublicNonVirtuals@Platform@@  
+2026-12-07 21:25:02 INFO  (AbstractComplexTypeApplier) PDB issue dmangling type name: null for : .?AU__I?$WriteOnlyArray@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@$00PublicNonVirtuals@Platform@@  
+2026-12-07 21:25:02 INFO  (AbstractComplexTypeApplier) PDB issue dmangling type name: null for : .?AU__I?$Array@PE$AAVString@Platform@@$00PublicNonVirtuals@Platform@@  
+2026-12-07 21:25:02 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/std/basic_istream<wchar_t,std::char_traits<wchar_t>_>  
+2026-12-07 21:25:02 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/std/basic_istream<char,std::char_traits<char>_>  
+2026-12-07 21:25:02 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/DiskLightmapHeader  
+2026-12-07 21:25:02 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/CD3DX12_PIPELINE_STATE_STREAM_SUBOBJECT<CD3DX12_BLEND_DESC,8,CD3DX12_DEFAULT>  
+2026-12-07 21:25:02 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/CD3DX12_PIPELINE_STATE_STREAM_SUBOBJECT<CD3DX12_DEPTH_STENCIL_DESC1,21,CD3DX12_DEFAULT>  
+2026-12-07 21:25:02 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/CD3DX12_PIPELINE_STATE_STREAM_SUBOBJECT<DXGI_SAMPLE_DESC,17,DXGI_SAMPLE_DESC>  
+2026-12-07 21:25:02 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/CD3DX12_PIPELINE_STATE_STREAM_SUBOBJECT<CD3D12XBOX_PIXEL_SHADER_OPTIONS_DESC,23,CD3D12XBOX_PIXEL_SHADER_OPTIONS_DESC>  
+2026-12-07 21:25:02 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/CD3DX12_PIPELINE_STATE_STREAM_SUBOBJECT<CD3D12XBOX_DEPTH_STENCIL_OPTIONS_DESC,24,CD3D12XBOX_DEPTH_STENCIL_OPTIONS_DESC>  
+2026-12-07 21:25:02 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/CD3DX12_PIPELINE_STATE_STREAM_SUBOBJECT<CD3D12XBOX_COMPUTE_SHADER_LIMITS_DESC,27,CD3D12XBOX_COMPUTE_SHADER_LIMITS_DESC>  
+2026-12-07 21:25:02 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/XModelNameMap  
+2026-12-07 21:25:02 WARN  (CppCompositeType) PDB STRUCTURE reconstruction failed to align /XB1_game_test.pdb/CEntTurretInfo  
