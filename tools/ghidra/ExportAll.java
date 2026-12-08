@@ -19,6 +19,7 @@ import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressRange;
 import ghidra.program.model.address.AddressSetView;
 import ghidra.program.model.data.DataTypeManager;
+import ghidra.program.model.data.DataType;
 import ghidra.program.model.data.DataTypeWriter;
 import ghidra.program.model.listing.Data;
 import ghidra.program.model.listing.Function;
