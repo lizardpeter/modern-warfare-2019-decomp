@@ -22,20 +22,26 @@
     },
     {
       "file": "iw8/functions-XB1_game_test.part-00.jsonl",
-      "sha256": "9af9dd4c7026f8d0d58c52fcd96e17a8a2bb915799b444ddacf68d7da621602b",
-      "rows": 102649,
+      "sha256": "5cc9a065b6f77300cec2f627c8f6c6c187f246c792ddec762018fd24896a1f05",
+      "rows": 123623,
       "cypher": "UNWIND {{ROWS}} AS r MATCH (b:Build {id:r.build}) MERGE (fn:Function {key:r.key}) SET fn.name = coalesce(fn.name, r.name), fn.symbol = r.symbol MERGE (fi:FunctionInstance {id:r.id}) SET fi.build=r.build, fi.va=r.va, fi.size=r.size, fi.status=r.status, fi.type=r.type, fi.src=r.src, fi.bytes_sha256=r.sha MERGE (fi)-[:INSTANCE_OF]->(fn) MERGE (fi)-[:IN_BUILD]->(b) WITH fn, r WHERE r.source <> '' MATCH (sf:SourceFile {path:r.source}) MERGE (fn)-[d:DEFINED_IN]->(sf) SET d.line=r.line"
     },
     {
       "file": "iw8/functions-XB1_game_test.part-01.jsonl",
-      "sha256": "636aa0b8d322bab3dc82faa87f10a8b1165325acff2e07d8d73c50895d4b13c8",
-      "rows": 66827,
+      "sha256": "3fdd0c1aab074b307d98cbc773173bc9d4c5cb13c2327ed261a5a197e5b59a21",
+      "rows": 95050,
       "cypher": "UNWIND {{ROWS}} AS r MATCH (b:Build {id:r.build}) MERGE (fn:Function {key:r.key}) SET fn.name = coalesce(fn.name, r.name), fn.symbol = r.symbol MERGE (fi:FunctionInstance {id:r.id}) SET fi.build=r.build, fi.va=r.va, fi.size=r.size, fi.status=r.status, fi.type=r.type, fi.src=r.src, fi.bytes_sha256=r.sha MERGE (fi)-[:INSTANCE_OF]->(fn) MERGE (fi)-[:IN_BUILD]->(b) WITH fn, r WHERE r.source <> '' MATCH (sf:SourceFile {path:r.source}) MERGE (fn)-[d:DEFINED_IN]->(sf) SET d.line=r.line"
     },
     {
       "file": "iw8/functions-XB1_game_test.part-02.jsonl",
-      "sha256": "90ab93323a0a7302eec3f846c071084ddf7953d25f3148324b7931b4da5ed798",
-      "rows": 31348,
+      "sha256": "f7b383ded4070ec2cc5aa03d86371ade43513ebf40b0f9ee2aa278db86e25260",
+      "rows": 59704,
+      "cypher": "UNWIND {{ROWS}} AS r MATCH (b:Build {id:r.build}) MERGE (fn:Function {key:r.key}) SET fn.name = coalesce(fn.name, r.name), fn.symbol = r.symbol MERGE (fi:FunctionInstance {id:r.id}) SET fi.build=r.build, fi.va=r.va, fi.size=r.size, fi.status=r.status, fi.type=r.type, fi.src=r.src, fi.bytes_sha256=r.sha MERGE (fi)-[:INSTANCE_OF]->(fn) MERGE (fi)-[:IN_BUILD]->(b) WITH fn, r WHERE r.source <> '' MATCH (sf:SourceFile {path:r.source}) MERGE (fn)-[d:DEFINED_IN]->(sf) SET d.line=r.line"
+    },
+    {
+      "file": "iw8/functions-XB1_game_test.part-03.jsonl",
+      "sha256": "b4319ef07626a88d77551da41af664ea8aae6c20576c6c44d182c40796ef5cc3",
+      "rows": 57232,
       "cypher": "UNWIND {{ROWS}} AS r MATCH (b:Build {id:r.build}) MERGE (fn:Function {key:r.key}) SET fn.name = coalesce(fn.name, r.name), fn.symbol = r.symbol MERGE (fi:FunctionInstance {id:r.id}) SET fi.build=r.build, fi.va=r.va, fi.size=r.size, fi.status=r.status, fi.type=r.type, fi.src=r.src, fi.bytes_sha256=r.sha MERGE (fi)-[:INSTANCE_OF]->(fn) MERGE (fi)-[:IN_BUILD]->(b) WITH fn, r WHERE r.source <> '' MATCH (sf:SourceFile {path:r.source}) MERGE (fn)-[d:DEFINED_IN]->(sf) SET d.line=r.line"
     },
     {
@@ -49,6 +55,18 @@
       "sha256": "d9e0acac005eea776a32a86993518f3c44255d2221ff1ba78d1dd556f96c6c24",
       "rows": 1435,
       "cypher": "UNWIND {{ROWS}} AS r MATCH (b:Build {id:r.build}) MERGE (fn:Function {key:r.key}) SET fn.name = coalesce(fn.name, r.name), fn.symbol = r.symbol MERGE (fi:FunctionInstance {id:r.id}) SET fi.build=r.build, fi.va=r.va, fi.size=r.size, fi.status=r.status, fi.type=r.type, fi.src=r.src, fi.bytes_sha256=r.sha MERGE (fi)-[:INSTANCE_OF]->(fn) MERGE (fi)-[:IN_BUILD]->(b) WITH fn, r WHERE r.source <> '' MATCH (sf:SourceFile {path:r.source}) MERGE (fn)-[d:DEFINED_IN]->(sf) SET d.line=r.line"
+    },
+    {
+      "file": "iw8/calls-XB1_game_test.part-00.jsonl",
+      "sha256": "9d05bc839ffd5cfcd49ef715150cadf8adf237fda60919388edcdb429cb8cbf7",
+      "rows": 454943,
+      "cypher": "UNWIND {{ROWS}} AS r MATCH (a:FunctionInstance {id:r.caller}) MATCH (c:FunctionInstance {id:r.callee}) MERGE (a)-[e:CALLS]->(c) SET e.kind=r.kind"
+    },
+    {
+      "file": "iw8/calls-XB1_game_test.part-01.jsonl",
+      "sha256": "f5fcbc488a41a749a0b55ed13c94f2a1721d278115d7e61b2a6e703ecdb22a10",
+      "rows": 246257,
+      "cypher": "UNWIND {{ROWS}} AS r MATCH (a:FunctionInstance {id:r.caller}) MATCH (c:FunctionInstance {id:r.callee}) MERGE (a)-[e:CALLS]->(c) SET e.kind=r.kind"
     },
     {
       "file": "iw8/calls-ModernWarfare_TU67.jsonl",

@@ -1,0 +1,39 @@
+2026-12-08 11:16:55 INFO  Decompile.java> shard 2: 193760 exception-directory entries  
+2026-12-08 11:17:24 INFO  Decompile.java> shard 2: 1000 ok, 0 failed, 18 skipped, 28s  
+2026-12-08 11:18:11 INFO  Decompile.java> shard 2: slow 140337FD0 34.9s (20880 bytes)  
+2026-12-08 11:18:22 INFO  Decompile.java> shard 2: 2000 ok, 0 failed, 18 skipped, 86s  
+2026-12-08 11:18:40 INFO  Decompile.java> shard 2: 3000 ok, 0 failed, 18 skipped, 104s  
+2026-12-08 11:18:47 INFO  Decompile.java> shard 2: 4000 ok, 0 failed, 18 skipped, 112s  
+2026-12-08 11:18:59 INFO  Decompile.java> shard 2: 5000 ok, 0 failed, 18 skipped, 123s  
+2026-12-08 11:19:11 INFO  Decompile.java> shard 2: 6000 ok, 0 failed, 18 skipped, 135s  
+2026-12-08 11:19:42 INFO  Decompile.java> shard 2: 7000 ok, 0 failed, 18 skipped, 166s  
+2026-12-08 11:20:23 INFO  Decompile.java> shard 2: 8000 ok, 0 failed, 18 skipped, 207s  
+2026-12-08 11:20:52 INFO  Decompile.java> shard 2: 9000 ok, 0 failed, 18 skipped, 236s  
+2026-12-08 11:22:54 INFO  Decompile.java> shard 2: slow 14137AF00 90.1s (33798 bytes)  
+2026-12-08 11:22:59 INFO  Decompile.java> shard 2: 9999 ok, 1 failed, 18 skipped, 364s  
+2026-12-08 11:23:30 INFO  Decompile.java> shard 2: 10999 ok, 1 failed, 18 skipped, 394s  
+2026-12-08 11:24:15 INFO  Decompile.java> shard 2: 11999 ok, 1 failed, 18 skipped, 439s  
+2026-12-08 11:24:51 INFO  Decompile.java> shard 2: 12999 ok, 1 failed, 18 skipped, 475s  
+2026-12-08 11:26:26 INFO  Decompile.java> shard 2: slow 141CFC910 90.1s (61465 bytes)  
+2026-12-08 11:27:14 INFO  Decompile.java> shard 2: 13998 ok, 2 failed, 18 skipped, 618s  
+2026-12-08 11:29:22 INFO  Decompile.java> shard 2: slow 142333710 90.0s (847 bytes)  
+2026-12-08 11:29:34 INFO  Decompile.java> shard 2: 14997 ok, 3 failed, 18 skipped, 758s  
+2026-12-08 11:30:00 INFO  Decompile.java> shard 2: 15997 ok, 3 failed, 18 skipped, 785s  
+2026-12-08 11:30:16 INFO  Decompile.java> shard 2: 16995 ok, 5 failed, 18 skipped, 800s  
+2026-12-08 11:30:46 INFO  Decompile.java> shard 2: 17995 ok, 5 failed, 18 skipped, 830s  
+2026-12-08 11:30:57 INFO  Decompile.java> shard 2: 18994 ok, 6 failed, 18 skipped, 842s  
+2026-12-08 11:31:15 INFO  Decompile.java> shard 2: 19994 ok, 6 failed, 18 skipped, 859s  
+2026-12-08 11:31:41 INFO  Decompile.java> shard 2: 20993 ok, 7 failed, 18 skipped, 885s  
+2026-12-08 11:31:59 INFO  Decompile.java> shard 2: 21992 ok, 8 failed, 18 skipped, 903s  
+2026-12-08 11:32:17 INFO  Decompile.java> shard 2: 22990 ok, 10 failed, 18 skipped, 921s  
+2026-12-08 11:32:33 INFO  Decompile.java> shard 2: 23990 ok, 10 failed, 18 skipped, 937s  
+2026-12-08 11:32:54 INFO  Decompile.java> shard 2: 24990 ok, 10 failed, 18 skipped, 958s  
+2026-12-08 11:33:08 INFO  Decompile.java> shard 2: 25990 ok, 10 failed, 18 skipped, 973s  
+2026-12-08 11:33:55 INFO  Decompile.java> shard 2: 26990 ok, 10 failed, 18 skipped, 1019s  
+2026-12-08 11:33:59 INFO  Decompile.java> shard 2: 27990 ok, 10 failed, 18 skipped, 1023s  
+2026-12-08 11:34:01 INFO  Decompile.java> shard 2: 28990 ok, 10 failed, 18 skipped, 1026s  
+2026-12-08 11:34:04 INFO  Decompile.java> shard 2: 29990 ok, 10 failed, 18 skipped, 1028s  
+2026-12-08 11:34:07 INFO  Decompile.java> shard 2: 30990 ok, 10 failed, 18 skipped, 1031s  
+2026-12-08 11:34:10 INFO  Decompile.java> shard 2: 31990 ok, 10 failed, 18 skipped, 1034s  
+2026-12-08 11:34:14 INFO  Decompile.java> shard 2: 32990 ok, 10 failed, 18 skipped, 1038s  
+2026-12-08 11:34:17 INFO  Decompile.java> shard 2 done: 33417 ok, 10 failed, 18 skipped  
