@@ -12,6 +12,10 @@ the names in records/names.tsv for it are its truth, so a pair counts as correct
 name is the name recorded for the target function. Those names follow the original naming (older games' symbols,
 asserts), so a mismatch can also be a recorded name that differs from the original; "wrong" pairs are listed for
 review.
+
+It is also scored against the virtual-table pairs the matcher writes (match/vtable_check.tsv): those come from RTTI,
+independently of strings and the call graph, so every other method's pair for a function in a shared virtual table
+is checked against the slot pairing. Pairs made by the vtable method itself are not scored against themselves.
 """
 import collections
 import csv
@@ -52,10 +56,15 @@ def names(build):
 
 ref_id, tgt_id = sys.argv[1], sys.argv[2]
 truth, refn = names(tgt_id), names(ref_id)
+vt_file = ROOT / "analysis" / tgt_id / "match" / "vtable_check.tsv"
+vt = {r["target_va"]: r for r in rd(vt_file)} if vt_file.exists() else {}
 res = collections.defaultdict(lambda: [0, 0, 0])
 wrong = []
 for m in rd(ROOT / "analysis" / tgt_id / "match" / "functions.tsv"):
     t, r = truth.get(m["target_va"], set()), refn.get(m["ref_va"], set())
+    v = vt.get(m["target_va"]) if m["method"] != "vtable" else None
+    if v is not None:  # same reference function as the slot pairing, or one that shares a name with it (ICF)
+        t, r = t | {"@" + v["vtable_ref_va"]} | refn.get(v["vtable_ref_va"], set()), r | {"@" + m["ref_va"]}
     res[m["method"]][2 if not (t and r) else (0 if t & r else 1)] += 1
     if t and r and not t & r:
         wrong.append((m["method"], m["target_va"], sorted(t)[0], m["ref_va"], sorted(r)[0]))

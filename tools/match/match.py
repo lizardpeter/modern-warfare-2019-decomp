@@ -21,6 +21,11 @@ Methods, in the order they run:
   named      a string registered or tabled together with exactly one function on each side: a string and a
              function address loaded for the same call (Cmd_AddCommand("name", Func)), or a {name, ..., function}
              entry in a data table (script built-ins, callbacks)
+  vtable     classes whose MSVC RTTI survives in both builds (Havok, libraries, some game classes): their
+             virtual tables are found through the complete object locators and paired slot by slot when the two
+             tables have the same length; a slot's function is followed through jump thunks (incremental linking,
+             Arxan). Runs after the first propagation so that its disagreements with earlier pairs measure their
+             precision (match/vtable_check.tsv, read by validate.py); propagation then runs again.
   callee     propagation: a matched pair's unmatched callees pair up when each side has exactly one
              candidate with the same matched-callee signature, or exactly one unmatched callee
   caller     the same, upwards through callers
@@ -60,14 +65,20 @@ class Build:
             self.fn[va] = {"va": va, "size": int(r["size"] or 0),
                            "name": r.get("pdb_name") or r.get("ghidra_name", ""), "source": r.get("source", "")}
         self.starts = sorted(self.fn)
+        pe = pefile.PE(str(exe), fast_load=True)
+        self._image = (pe.OPTIONAL_HEADER.ImageBase, pe.get_memory_mapped_image())
+        self._code = [(self._image[0] + s.VirtualAddress, self._image[0] + s.VirtualAddress + s.Misc_VirtualSize)
+                      for s in pe.sections if s.Characteristics & 0x20000000]
+        # Calls through thunks count as calls to the function behind them: an incrementally linked build (XB1
+        # test) makes most of its calls through jmp thunks, which Ghidra records as the callee.
         self.callees = collections.defaultdict(set)
         self.callers = collections.defaultdict(set)
         for e in read_tsv(a / "ghidra" / "callgraph.tsv"):
-            c, d = int(e["caller"], 16), int(e["callee"], 16)
+            c, d = int(e["caller"], 16), self.resolve(int(e["callee"], 16))
             if c in self.fn and d in self.fn and c != d:
                 self.callees[c].add(d)
                 self.callers[d].add(c)
-        self._scan(exe)
+        self._scan(pe)
 
     def owner(self, addr):
         i = bisect.bisect_right(self.starts, addr) - 1
@@ -76,12 +87,67 @@ class Build:
         f = self.fn[self.starts[i]]
         return f["va"] if addr < f["va"] + max(f["size"], 1) else None
 
-    def _scan(self, exe):
+    def resolve(self, va):
+        """The function a code address ends up in: follows jmp rel32 and jmp [rip+disp] thunks."""
+        base, img = self._image
+        for _ in range(8):
+            if va in self.fn:
+                return va
+            if not any(a <= va < b for a, b in self._code):
+                return None
+            o = va - base
+            if not 0 <= o < len(img) - 6:
+                return None
+            if img[o] == 0xE9:
+                va = va + 5 + struct.unpack_from("<i", img, o + 1)[0]
+            elif img[o] == 0xFF and img[o + 1] == 0x25:
+                p = va + 6 + struct.unpack_from("<i", img, o + 2)[0] - base
+                if not 0 <= p < len(img) - 8:
+                    return None
+                va = struct.unpack_from("<Q", img, p)[0]
+            else:
+                return None
+        return None
+
+    def _vtables(self, pe):
+        """MSVC x64 RTTI: a type descriptor is {vftable, spare, ".?AV<name>@@"}; a complete object locator is
+        {signature 1, offset, cdOffset, type descriptor RVA, hierarchy RVA, own RVA}; a virtual table is the
+        array of code pointers after a pointer to its locator. Returns {(class, offset, cdOffset): [function]}
+        for each class with exactly one table per key; slots that resolve to no function are None."""
+        base, img = self._image
+        td = {m.start() - 16: m.group()[:-1].decode("latin1")
+              for m in re.finditer(rb"\.\?A[VU][\x21-\x7e]{1,400}?@@\x00", img)}
+        rdata = [(s.VirtualAddress, s.Misc_VirtualSize) for s in pe.sections if s.Name.rstrip(b"\0") == b".rdata"]
+        code = [(base + s.VirtualAddress, base + s.VirtualAddress + s.Misc_VirtualSize)
+                for s in pe.sections if s.Characteristics & 0x20000000]
+        col = {}
+        for o, n in rdata:
+            for i in range(o, o + n - 24, 4):
+                if img[i] == 1 and img[i + 1:i + 4] == b"\0\0\0":
+                    _sig, off, cd, ptd, _pcd, pself = struct.unpack_from("<IIIIII", img, i)
+                    if pself == i and ptd in td:
+                        col[base + i] = (td[ptd], off, cd)
+        tables = collections.defaultdict(list)
+        for o, n in rdata:
+            for i in range(o, o + n - 16, 8):
+                v = struct.unpack_from("<Q", img, i)[0]
+                if v not in col:
+                    continue
+                slots, j = [], i + 8
+                while j + 8 <= o + n:
+                    f = struct.unpack_from("<Q", img, j)[0]
+                    if f in col or not any(a <= f < b for a, b in code):
+                        break
+                    slots.append(self.resolve(f))
+                    j += 8
+                tables[col[v]].append(slots)
+        return {k: v[0] for k, v in tables.items() if len(v) == 1}
+
+    def _scan(self, pe):
         """One x64 disassembly pass over every function: the C strings it references and its distinctive
         immediates. x64 code reaches data RIP-relatively (lea rcx, [rip+disp]), so references are resolved from
         the decoded operands rather than by scanning for absolute addresses as on x86."""
         import capstone
-        pe = pefile.PE(str(exe), fast_load=True)
         base = pe.OPTIONAL_HEADER.ImageBase
         size = pe.OPTIONAL_HEADER.SizeOfImage
         # Sections by name can repeat (the Arxan-protected Steam build has two .text sections), so keep every one
@@ -92,7 +158,7 @@ class Build:
             d, va = s.get_data(), base + s.VirtualAddress
             for m in re.finditer(rb"[\x20-\x7e\t\n\r]{5,}\x00", d):
                 strs[va + m.start()] = m.group()[:-1]
-        tva, tdata = base, pe.get_memory_mapped_image()
+        tva, tdata = self._image
         md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
         md.detail = True
         rip = capstone.x86.X86_REG_RIP
@@ -117,8 +183,8 @@ class Build:
                             self.str_refs[s].add(va)
                             self.fn_strs[va].add(s)
                             recent.append(("s", s))
-                        elif ins.mnemonic == "lea" and target in self.fn:
-                            recent.append(("f", target))
+                        elif ins.mnemonic == "lea" and self.resolve(target) is not None:
+                            recent.append(("f", self.resolve(target)))
                         kinds = {k for k, _ in recent[-4:]}
                         if kinds == {"s", "f"}:
                             names = [x for k, x in recent[-4:] if k == "s"]
@@ -146,11 +212,13 @@ class Build:
                     continue
                 for k in (8, 16, 24):
                     fv = struct.unpack_from("<Q", d, i + k)[0]
-                    if fv in self.fn:
-                        self.named[st].add(fv)
+                    fr = self.resolve(fv)
+                    if fr is not None:
+                        self.named[st].add(fr)
                         break
                     if strs.get(fv) is not None:
                         break  # next entry's name: no function in this entry
+        self.vtables = self._vtables(pe)
 
 
 def main():
@@ -253,38 +321,65 @@ def main():
         return (frozenset(mapping(x) for x in build.callees[va] if mapping(x) is not None),
                 frozenset(mapping(x) for x in build.callers[va] if mapping(x) is not None))
 
-    rounds = 0
-    while True:
-        rounds += 1
-        added = 0
-        for direction in ("callee", "caller"):
-            for t, (r, *_rest) in list(match.items()):
-                tn = [x for x in (tgt.callees[t] if direction == "callee" else tgt.callers[t]) if x not in match]
-                rn = [x for x in (ref.callees[r] if direction == "callee" else ref.callers[r]) if x not in matched_ref]
-                if not tn or not rn:
-                    continue
-                if len(tn) == 1 and len(rn) == 1:
-                    if accept(tn[0], rn[0], direction, 0.75, f"only unmatched {direction} of {ref.fn[r]['name']}"):
-                        added += 1
-                    continue
-                # pair by matched-neighbour signature when it is unique on both sides
-                tsig = collections.defaultdict(list)
-                for x in tn:
-                    tsig[signature(tgt, x, lambda v: match[v][0] if v in match else None)].append(x)
-                rsig = collections.defaultdict(list)
-                for x in rn:
-                    rsig[signature(ref, x, lambda v: v if v in matched_ref else None)].append(x)
-                for sig, txs in tsig.items():
-                    if len(txs) == 1 and len(rsig.get(sig, [])) == 1 and (sig[0] or len(sig[1]) > 1):
-                        if accept(txs[0], rsig[sig][0], direction, 0.85,
-                                  f"{direction} of {ref.fn[r]['name']} with the same {len(sig[0])} matched callees "
-                                  f"and {len(sig[1])} matched callers"):
+    def propagate():
+        rounds = 0
+        while True:
+            rounds += 1
+            added = 0
+            for direction in ("callee", "caller"):
+                for t, (r, *_rest) in list(match.items()):
+                    tn = [x for x in (tgt.callees[t] if direction == "callee" else tgt.callers[t]) if x not in match]
+                    rn = [x for x in (ref.callees[r] if direction == "callee" else ref.callers[r]) if x not in matched_ref]
+                    if not tn or not rn:
+                        continue
+                    if len(tn) == 1 and len(rn) == 1:
+                        if accept(tn[0], rn[0], direction, 0.75, f"only unmatched {direction} of {ref.fn[r]['name']}"):
                             added += 1
-        if not added:
-            break
+                        continue
+                    # pair by matched-neighbour signature when it is unique on both sides
+                    tsig = collections.defaultdict(list)
+                    for x in tn:
+                        tsig[signature(tgt, x, lambda v: match[v][0] if v in match else None)].append(x)
+                    rsig = collections.defaultdict(list)
+                    for x in rn:
+                        rsig[signature(ref, x, lambda v: v if v in matched_ref else None)].append(x)
+                    for sig, txs in tsig.items():
+                        if len(txs) == 1 and len(rsig.get(sig, [])) == 1 and (sig[0] or len(sig[1]) > 1):
+                            if accept(txs[0], rsig[sig][0], direction, 0.85,
+                                      f"{direction} of {ref.fn[r]['name']} with the same {len(sig[0])} matched callees "
+                                      f"and {len(sig[1])} matched callers"):
+                                added += 1
+            if not added:
+                break
 
+        return rounds
+
+    rounds = propagate()
+
+    # 4. virtual tables, then check the earlier pairs against them, then propagate again
+    vt_pairs = collections.defaultdict(set)
+    vt_back = collections.defaultdict(set)
+    vt_class = {}
+    for key, tslots in tgt.vtables.items():
+        rslots = ref.vtables.get(key)
+        if rslots is None or len(rslots) != len(tslots):
+            continue  # a virtual added or removed between the builds shifts the slots: skip the class
+        for i, (a, b) in enumerate(zip(tslots, rslots)):
+            if a is not None and b is not None:
+                vt_pairs[a].add(b)
+                vt_back[b].add(a)
+                vt_class.setdefault(a, f"{key[0]}+{key[1]:#x} slot {i}")
+    vt_ok = {a: next(iter(b)) for a, b in vt_pairs.items() if len(b) == 1 and len(vt_back[next(iter(b))]) == 1}
     out = ROOT / "analysis" / tgt_id / "match"
     out.mkdir(parents=True, exist_ok=True)
+    with open(out / "vtable_check.tsv", "w", newline="\n") as f:
+        f.write("target_va\tvtable_ref_va\tclass_slot\n")
+        for a in sorted(vt_ok):
+            f.write(f"{a:09X}\t{vt_ok[a]:09X}\t{vt_class[a]}\n")
+    for a, b in vt_ok.items():
+        accept(a, b, "vtable", 0.95, f"slot of {vt_class[a]}")
+    rounds += propagate()
+
     with open(out / "functions.tsv", "w", newline="\n") as f:
         f.write("target_va\tref_build\tref_va\tref_name\tsource\tmethod\tconfidence\tevidence\n")
         for t in sorted(match):
