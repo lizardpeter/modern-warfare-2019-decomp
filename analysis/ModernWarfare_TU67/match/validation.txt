@@ -1,0 +1,6 @@
+callee   correct      0  wrong     0  unverifiable   44  precision   0.0%
+caller   correct      0  wrong     0  unverifiable   92  precision   0.0%
+constant correct      0  wrong     0  unverifiable   60  precision   0.0%
+named    correct      0  wrong     0  unverifiable  721  precision   0.0%
+string   correct      0  wrong     0  unverifiable 1174  precision   0.0%
+all      correct      0  wrong     0  unverifiable 2091  precision   0.0%
