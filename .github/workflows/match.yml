@@ -1,0 +1,62 @@
+# Cross-build matching: tools/match/match.py pairs a target build's functions with a reference build's (strings,
+# constants, registrations, then call-graph propagation; never position), tools/match/validate.py scores the pairs
+# against the target's known names, and both are committed under analysis/<target>/match/. On a runner because an
+# Arxan-protected target is unpacked first (emulated, tools/unpack/arxan.py) and both exes are disassembled whole.
+name: match
+
+on:
+  workflow_dispatch:
+    inputs:
+      reference:
+        description: "Reference build (with symbols)"
+        required: true
+        default: "XB1_game_test"
+      target:
+        description: "Target build"
+        required: true
+        default: "ModernWarfare_TU67"
+
+concurrency:
+  group: match-${{ github.event.inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the exes (and unpack an Arxan-protected one)
+        timeout-minutes: 150
+        run: |
+          pip install -q unicorn pefile capstone
+          mkdir -p /tmp/in /tmp/unpack
+          for b in "${{ github.event.inputs.reference }}" "${{ github.event.inputs.target }}"; do
+            python3 tools/fetch_originals.py "$b" /tmp/in --only exe
+            prot=$(python3 -c "import tomllib; b=[b for b in tomllib.load(open('target.toml','rb'))['build'] if b['id']=='$b'][0]; print(b.get('protection',''))")
+            if [ "$prot" = "arxan" ]; then
+              mv /tmp/in/$b.exe /tmp/in/$b.packed.exe
+              python3 tools/unpack/arxan.py $b /tmp/in/$b.packed.exe /tmp/in/$b.exe /tmp/unpack
+              rm /tmp/in/$b.packed.exe
+            fi
+          done
+          ls -la /tmp/in; df -h /
+      - name: Match
+        timeout-minutes: 180
+        run: |
+          python3 tools/match/match.py "${{ github.event.inputs.reference }}" "${{ github.event.inputs.target }}" --originals /tmp/in
+      - name: Validate against the target's known names
+        run: |
+          t="${{ github.event.inputs.target }}"
+          python3 tools/match/validate.py "${{ github.event.inputs.reference }}" "$t" | tee analysis/$t/match/validation.txt
+      - name: Commit
+        run: |
+          t="${{ github.event.inputs.target }}"
+          git config user.name "match-pipeline"
+          git config user.email "match-pipeline@users.noreply.github.com"
+          python3 tools/status.py >/dev/null
+          python3 tools/graph/sync.py >/dev/null
+          git add analysis/$t/match STATUS.md analysis/graph
+          git commit -q -m "Match $t to ${{ github.event.inputs.reference }} (${{ github.sha }})" || { echo "nothing to commit"; exit 0; }
+          for i in 1 2 3; do git pull -q --rebase -X theirs && git push -q && exit 0; git rebase --abort || true; sleep 10; done; exit 1
