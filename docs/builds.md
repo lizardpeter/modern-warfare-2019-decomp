@@ -28,6 +28,18 @@ It is the reference build: named, typed and with source files and lines for ever
 PC builds by code and strings, never by address: other platform, other toolchain (Durango VS2017 against the PC's
 VS2019), and nearly four years before TU67.
 
+**Matching TU67 to it** (`tools/match/match.py`, workflow match.yml; results in analysis/ModernWarfare_TU67/match/):
+- Strings carry less than on older games. TU67 has 30,839 strings in .rdata/.data against XB1's 254,034 (retail
+  strips assert and debug text), and references 14,560 of them from code, so string pairs alone give about 1,200
+  functions. Dvar names are no help: both builds already register dvars under the same obfuscated codes
+  (`Dvar_RegisterFloat("QTSPTNLOL", …)` for cg_fov).
+- The XB1 build is incrementally linked: 843,638 of its 1,049,808 call edges end at jmp thunks. The matcher follows
+  calls and function pointers through thunks; before it did, propagation added only 136 pairs.
+- RTTI survives for 902 classes in TU67 (Havok, libraries, some game classes) and 1,662 in XB1. Classes whose virtual
+  tables have the same length in both pair slot by slot (3,174 new pairs), and the slot pairs check every other
+  method: match/vtable_check.tsv, scored by `tools/match/validate.py`.
+- Measured: 13,314 of 122,396 TU67 functions paired, 98.4% correct (483 of 491) where a virtual table can check.
+
 Tables: `tools/pdb/extract.py` (with the patched resymc it names) writes analysis/XB1_game_test/pdb/ in 2 min 20 s
 locally, byte-identical on a re-run: 108,541 types in types.h (5 resymc can't rebuild), 200,824 procedures of which
 199,977 have a source file, 151,997 line blocks, 32,022 statics. Key asset structs and their sizes in this build:
