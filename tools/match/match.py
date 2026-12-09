@@ -221,17 +221,14 @@ class Build:
         self.vtables = self._vtables(pe)
 
 
-def main():
-    ref_id, tgt_id = sys.argv[1], sys.argv[2]
-    originals = Path(sys.argv[sys.argv.index("--originals") + 1]) if "--originals" in sys.argv \
-        else ROOT / ".work" / "originals"
-    ref = Build(ref_id, originals / f"{ref_id}.exe")
-    tgt = Build(tgt_id, originals / f"{tgt_id}.exe")
-
+def run(ref, tgt, same_compiler=False, without=()):
+    """Pairs tgt's functions with ref's. Returns ({tgt va: (ref va, method, confidence, evidence)}, {tgt va: (ref
+    va, class slot)} from the virtual tables, propagation rounds). Methods named in `without` accept nothing, which
+    is how each method's pairs are checked against the others (tools/match/crosscheck.py)."""
     match = {}       # tgt va -> (ref va, method, confidence, evidence)
     matched_ref = {}  # ref va -> tgt va
 
-    size_lo, size_hi = (0.5, 2.0) if "--same-compiler" in sys.argv else (0.15, 6.0)
+    size_lo, size_hi = (0.5, 2.0) if same_compiler else (0.15, 6.0)
 
     def compatible(t, r):
         """Cheap structural checks a propagated pair must pass."""
@@ -249,7 +246,7 @@ def main():
         return True
 
     def accept(t, r, method, conf, ev):
-        if t in match or r in matched_ref:
+        if method in without or t in match or r in matched_ref:
             return False
         if method != "string" and not compatible(t, r):
             return False
@@ -370,16 +367,26 @@ def main():
                 vt_back[b].add(a)
                 vt_class.setdefault(a, f"{key[0]}+{key[1]:#x} slot {i}")
     vt_ok = {a: next(iter(b)) for a, b in vt_pairs.items() if len(b) == 1 and len(vt_back[next(iter(b))]) == 1}
+    for a, b in vt_ok.items():
+        accept(a, b, "vtable", 0.95, f"slot of {vt_class[a]}")
+    rounds += propagate()
+    return match, {a: (b, vt_class[a]) for a, b in vt_ok.items()}, rounds
+
+
+def main():
+    ref_id, tgt_id = sys.argv[1], sys.argv[2]
+    originals = Path(sys.argv[sys.argv.index("--originals") + 1]) if "--originals" in sys.argv \
+        else ROOT / ".work" / "originals"
+    ref = Build(ref_id, originals / f"{ref_id}.exe")
+    tgt = Build(tgt_id, originals / f"{tgt_id}.exe")
+    match, vt, rounds = run(ref, tgt, "--same-compiler" in sys.argv)
+
     out = ROOT / "analysis" / tgt_id / "match"
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "vtable_check.tsv", "w", newline="\n") as f:
         f.write("target_va\tvtable_ref_va\tclass_slot\n")
-        for a in sorted(vt_ok):
-            f.write(f"{a:09X}\t{vt_ok[a]:09X}\t{vt_class[a]}\n")
-    for a, b in vt_ok.items():
-        accept(a, b, "vtable", 0.95, f"slot of {vt_class[a]}")
-    rounds += propagate()
-
+        for a in sorted(vt):
+            f.write(f"{a:09X}\t{vt[a][0]:09X}\t{vt[a][1]}\n")
     with open(out / "functions.tsv", "w", newline="\n") as f:
         f.write("target_va\tref_build\tref_va\tref_name\tsource\tmethod\tconfidence\tevidence\n")
         for t in sorted(match):

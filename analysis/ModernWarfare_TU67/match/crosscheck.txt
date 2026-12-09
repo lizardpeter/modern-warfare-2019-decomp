@@ -1,0 +1,20 @@
+ModernWarfare_TU67 <- XB1_game_test: 13,314 pairs. Each method switched off in turn; its pairs scored against what the other methods then pair.
+method       pairs re-paired    same   other agreement
+callee        3251       381     380       1     99.7%
+caller        2926       979     975       4     99.6%
+constant        90        35      35       0    100.0%
+named         2699       293     288       5     98.3%
+string        1174       589     589       0    100.0%
+vtable        3174         0       0       0         -
+
+first disagreements per method (method's pair / the others' pair):
+callee 1403D4703: lj_vm_cpcall (1400B71E6)  /  caller: lj_vmeta_call (1400B75FC)
+caller 146E6BAC0: Write (14006376E)  /  vtable: CrankcaseAudio::REVPlayer::WriteBuffer (1434DB210)
+caller 147031EC0: hclMoveParticlesOperator::executeCpu (142D06660)  /  vtable: hclMoveParticlesOperator::execute (142D06620)
+caller 14727F310: lj_err_argtype (1437FA950)  /  callee: io_tofilep (143826750)
+caller 1474A1FB0: hkgpCgoInternal::getPlanes (14394B9D0)  /  callee: hkgpCgoInternal::updateEdge (143950730)
+named 144B030E0: PartyClient_HandleNotPresentMsg (141ACA660)  /  caller: PartyHost_AddTestClient (141159BB0)
+named 1469A4360: LUI_CoD_LuaCall_GetClanTag (14247D5E0)  /  caller: LUI_LuaCall_Game_GetPlayerClanTag (142646BA0)
+named 1469A83D0: LUI_COD_LuaCall_SetUsePartialVariant (1424919C0)  /  caller: LUI_CoD_LuaCall_SetPartySquadAutofill (14246BA90)
+named 146F10330: hkReflect::Tracker::hkArrayHandler<hctAttributeGroupDescription20151,h (142AEBBF0)  /  vtable: hkBaseObject::getExactType (142AEEDC0)
+named 147416AE0: InGameStore_Lua_SelectProduct (143841250)  /  caller: DDL_LUA_LeafSet_impl (14261C340)

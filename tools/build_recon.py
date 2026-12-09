@@ -242,7 +242,7 @@ def function_thunk(q, slot, gadget_slot, index, n=0):
 
 def main():
     build = sys.argv[sys.argv.index("--build") + 1] if "--build" in sys.argv else symbols.reference_build()
-    reference = symbols.has_map(build)
+    reference = symbols.has_publics(build)
     enhanced = "--enhanced" in sys.argv
     # Enhanced artifacts always use a build-id-qualified directory, even when
     # this retail build happens to be the reference build. The canonical

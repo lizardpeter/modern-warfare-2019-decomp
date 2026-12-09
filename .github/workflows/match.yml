@@ -50,6 +50,10 @@ jobs:
         run: |
           t="${{ github.event.inputs.target }}"
           python3 tools/match/validate.py "${{ github.event.inputs.reference }}" "$t" | tee analysis/$t/match/validation.txt
+      - name: Check each method against the others
+        timeout-minutes: 240
+        run: |
+          python3 tools/match/crosscheck.py "${{ github.event.inputs.reference }}" "${{ github.event.inputs.target }}" --originals /tmp/in
       - name: Commit
         run: |
           t="${{ github.event.inputs.target }}"

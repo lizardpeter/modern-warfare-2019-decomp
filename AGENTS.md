@@ -97,7 +97,9 @@ Every function in `records/functions.tsv` has exactly one status:
 `located -> named -> typed -> decompiled -> compiles -> matches -> integrated`
 
 - `located`: entry and size known (Ghidra; `.pdata` gives every non-leaf function's bounds on x64)
-- `named`: original name known (a recorded identification in records/names.tsv)
+- `named`: original name known: the build's own PDB/MAP, a matcher pair with a symbol build
+  (analysis/<build>/match/functions.tsv, with method, evidence and confidence), or a recorded identification in
+  records/names.tsv (which wins over the matcher)
 - `typed`: original prototype known
 - `decompiled`: authored source exists in `src/`
 - `compiles`: that source builds in CI

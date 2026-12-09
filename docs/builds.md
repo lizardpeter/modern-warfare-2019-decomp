@@ -39,8 +39,16 @@ VS2019), and nearly four years before TU67.
   tables have the same length in both pair slot by slot (3,174 new pairs), and the slot pairs check every other
   method: match/vtable_check.tsv, scored by `tools/match/validate.py`.
 - Measured: 13,314 of 122,396 TU67 functions paired, 98.4% correct (483 of 491) where a virtual table can check.
+- Each method checked against the rest (`tools/match/crosscheck.py`, match/crosscheck.txt): with one method switched
+  off, the others pair the same function again with the same reference function for 99.7% of callee pairs (380 of
+  381), 99.6% of caller (975 of 979), 98.3% of named (288 of 293), 100% of string (589) and constant (35). An upper
+  bound, since methods can share a mistake, but it agrees with the virtual-table check.
+- The pairs name TU67's functions in tools/model.py (status `named`, 13,567 with names.tsv) and in tools/symbols.py
+  (9,005 decorated symbols for linking, from the PDB's publics in analysis/XB1_game_test/pdb/publics.tsv, since
+  this build's .map is a symbol listing, not a linker map). Two thirds are external code (Havok, LuaJIT, the CRT,
+  Demonware): retail keeps those libraries' strings and RTTI, and the game's own code has few of either.
 
-Tables: `tools/pdb/extract.py` (with the patched resymc it names) writes analysis/XB1_game_test/pdb/ in 2 min 20 s
+Tables: `tools/pdb/extract.py XB1_game_test <exe> <pdb> -` (with the patched resymc it names; `-` for the .map, which is no linker map) writes analysis/XB1_game_test/pdb/ in 2 min 20 s
 locally, byte-identical on a re-run: 108,541 types in types.h (5 resymc can't rebuild), 200,824 procedures of which
 199,977 have a source file, 151,997 line blocks, 32,022 statics. Key asset structs and their sizes in this build:
 XModel 0x2A8 (0x2B0 measured on 1.63 PC), XModelSurfs 0x60, XAnimParts 0xA0, GfxWorld 0x41E0, Material 0x78,

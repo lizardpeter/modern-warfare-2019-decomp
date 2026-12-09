@@ -30,6 +30,9 @@ Writes:
                                        (split into types.h.part-NN under 90 MB each when larger; cat them in
                                        order to rebuild it)
   analysis/<build>/pdb/types-errors.txt  types resymc could not rebuild
+  analysis/<build>/pdb/publics.tsv     the PDB's public symbols (S_PUB32), decorated: va, name, flags (f = function),
+                                       lib, obj (empty: the PDB does not say). The same table as a linker MAP's
+                                       publics, for a build whose MAP is not a linker map (the Xbox One build's)
   analysis/<build>/map/publics.tsv     linker MAP publics: va, name, flags, lib, obj
 
 The llvm-pdbutil dumps the tables are parsed from go to .work/pdb/<build>/ (not committed: a large PDB's symbol
@@ -298,6 +301,20 @@ def parse_statics(path, mods, va_of):
     return rows
 
 
+def parse_publics(path, va_of):
+    """S_PUB32 records: [va, decorated name, flags, lib, obj], with flags 'f' for a function (as the MAP's publics)."""
+    rows = []
+    for line, nxt in windows(path, 2):
+        m = re.match(r"\s*\d+ \| S_PUB32 \[size = \d+\] `(.*)`\s*$", line)
+        if not m:
+            continue
+        a = re.search(r"flags = ([^,]*), addr = (\d{4}):(\d+)", nxt)
+        va = va_of(int(a.group(2)), int(a.group(3))) if a else None
+        if va is not None:
+            rows.append([va, m.group(1), "f" if "function" in a.group(1) else "", "", ""])
+    return sorted(rows, key=lambda r: (r[0], r[1]))
+
+
 def parse_lines(path, va_of):
     """First line of each line-table block, keyed by its start address."""
     out, src = {}, ""
@@ -357,6 +374,8 @@ def main():
         map_text = mapf.read_text(errors="replace")
         (out / "map").mkdir(parents=True, exist_ok=True)
         rows = parse_map(map_text)
+        if not rows:  # e.g. the Xbox One build's .map, a per-module symbol listing: pass `-` and use the PDB's publics
+            sys.exit(f"{mapf}: no publics found; not a linker MAP")
         tsv(out / "map" / "publics.tsv", ["va", "name", "flags", "lib", "obj"],
             [[f"{r[0]:09X}", *r[1:]] for r in sorted(rows, key=lambda r: (r[0], r[1]))])
         print(f"{build}: {len(rows)} MAP publics")
@@ -492,6 +511,9 @@ def extract_pdb(out, pdb, base):
     tsv(out / "pdb" / "functions.tsv", ["va", "size", "name", "scope", "module", "module_source", "line_source", "line", "type"],
         [[p[0], p[1], p[2], p[3], p[4], p[5], *first_line.get(p[0], ("", "")), p[6]] for p in procs])
 
+    publics = parse_publics(dumps["publics"], va_of)
+    tsv(out / "pdb" / "publics.tsv", ["va", "name", "flags", "lib", "obj"], publics)
+
     locals_ = parse_locals(dumps["symbols"], va_of)
     tsv(out / "pdb" / "locals.tsv", ["va", "kind", "offset", "name", "type"], sorted(locals_, key=lambda r: (r[0], r[1] != "param", abs(r[2]))))
     tsv(out / "pdb" / "lines.tsv", ["va", "source", "line"],
@@ -500,7 +522,8 @@ def extract_pdb(out, pdb, base):
     for f in sorted((out / "pdb").glob("*.tsv")):  # any table over the limit is split too
         if f.stat().st_size > SPLIT:
             write_split(f, f.read_bytes())
-    print(f"{out.name}: {len(mods)} modules, {len(procs)} PDB procs, {len(first_line)} line blocks")
+    print(f"{out.name}: {len(mods)} modules, {len(procs)} PDB procs, {len(publics)} publics, "
+          f"{len(first_line)} line blocks")
 
 
 if __name__ == "__main__":

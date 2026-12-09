@@ -3,8 +3,9 @@
 Status ladder (see AGENTS.md):
     located -> named -> typed -> decompiled -> compiles -> matches -> integrated
 
-The first three come from analysis/ automatically, plus records/names.tsv for identifications made by hand in a build
-without symbols (e.g. a stripped retail build). The rest come only from records/functions.tsv.
+The first three come from analysis/ automatically: a build's own PDB/MAP, the matcher's pairs with a symbol build
+(analysis/<build>/match/functions.tsv, each with its method, evidence and confidence), and records/names.tsv for
+identifications made by hand, which win over the matcher. The rest come only from records/functions.tsv.
 """
 import csv
 import tomllib
@@ -62,7 +63,8 @@ def load(build: str) -> dict[str, Fn]:
     def get(va):
         return fns.setdefault(va, Fn(build=build, va=va))
 
-    for r in read_tsv(a / "map" / "publics.tsv"):
+    pubs = a / "map" / "publics.tsv"  # a linker MAP's publics, or else the PDB's (the Xbox One build's)
+    for r in read_tsv(pubs if pubs.exists() else a / "pdb" / "publics.tsv"):
         if "f" not in r["flags"]:
             continue
         f = get(r["va"])
@@ -83,6 +85,25 @@ def load(build: str) -> dict[str, Fn]:
         f.name = f.name or r["pdb_name"] or r["ghidra_name"]
         f.extra["bytes_sha256"] = r["bytes_sha256"]
         f.extra["decompile"] = r["decompile"]
+    ref_symbols = {}  # reference build -> {va: its one decorated function name}
+    for r in read_tsv(a / "match" / "functions.tsv"):
+        if r["target_va"] not in fns or r["ref_name"].startswith(("FUN_", "thunk_FUN_")):
+            continue
+        if r["ref_build"] not in ref_symbols:
+            ra = ROOT / "analysis" / r["ref_build"]
+            pubs = ra / "map" / "publics.tsv"
+            names = {}
+            for p in read_tsv(pubs if pubs.exists() else ra / "pdb" / "publics.tsv"):
+                if "f" in p["flags"]:
+                    names.setdefault(p["va"], []).append(p["name"])
+            ref_symbols[r["ref_build"]] = {va: n[0] for va, n in names.items() if len(n) == 1}  # folded: no identity
+        f = fns[r["target_va"]]
+        f.name = r["ref_name"]
+        f.symbol = f.symbol or ref_symbols[r["ref_build"]].get(r["ref_va"], "")
+        f.source = f.source or r["source"]
+        f.extra["match"] = f"{r['method']} {r['confidence']}"
+        if LADDER.index(f.status) < LADDER.index("named"):
+            f.status = "named"
     for r in read_tsv(ROOT / "records" / "names.tsv"):
         if r["build"] != build or r["kind"] != "function" or r["va"] not in fns:
             continue
