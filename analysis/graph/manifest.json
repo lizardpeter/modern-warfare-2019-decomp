@@ -16,8 +16,8 @@
     },
     {
       "file": "iw8/sourcefiles.jsonl",
-      "sha256": "35945fec7acdfdd828d4f9a884ace89decc95dee150cf8358a750b0828f1ef5c",
-      "rows": 5222,
+      "sha256": "01f0bae084d31ed25ea7e312be9e478e52b39e6ff76d16c42cee2e4928d55f5e",
+      "rows": 5254,
       "cypher": "UNWIND {{ROWS}} AS r MERGE (s:Subsystem {name:r.subsystem}) MERGE (f:SourceFile {path:r.path}) MERGE (f)-[:PART_OF]->(s)"
     },
     {
@@ -52,14 +52,14 @@
     },
     {
       "file": "iw8/functions-ModernWarfare_TU67.part-00.jsonl",
-      "sha256": "a98666eba077af3ecaa7e16f0831afcb8e3075750393b1aa2c0c2ffd12356a47",
-      "rows": 125497,
+      "sha256": "ccf3dde577d8f5ef8e42e23ec61d111dd674ecaba520f1f1e21b9d50a44afde6",
+      "rows": 121680,
       "cypher": "UNWIND {{ROWS}} AS r MATCH (b:Build {id:r.build}) MERGE (fn:Function {key:r.key}) SET fn.name = coalesce(fn.name, r.name), fn.symbol = r.symbol MERGE (fi:FunctionInstance {id:r.id}) SET fi.build=r.build, fi.va=r.va, fi.size=r.size, fi.status=r.status, fi.type=r.type, fi.src=r.src, fi.bytes_sha256=r.sha MERGE (fi)-[:INSTANCE_OF]->(fn) MERGE (fi)-[:IN_BUILD]->(b) WITH fn, r WHERE r.source <> '' MATCH (sf:SourceFile {path:r.source}) MERGE (fn)-[d:DEFINED_IN]->(sf) SET d.line=r.line"
     },
     {
       "file": "iw8/functions-ModernWarfare_TU67.part-01.jsonl",
-      "sha256": "a43f543bf62af49073f0d0ff79b35ae640ed55515a1dd7368e85515f3ff5926e",
-      "rows": 4755,
+      "sha256": "d9052a66a8445ce0d178eec65f3a0c8f2c67c06cf9790293f9fc68b81d43af39",
+      "rows": 8572,
       "cypher": "UNWIND {{ROWS}} AS r MATCH (b:Build {id:r.build}) MERGE (fn:Function {key:r.key}) SET fn.name = coalesce(fn.name, r.name), fn.symbol = r.symbol MERGE (fi:FunctionInstance {id:r.id}) SET fi.build=r.build, fi.va=r.va, fi.size=r.size, fi.status=r.status, fi.type=r.type, fi.src=r.src, fi.bytes_sha256=r.sha MERGE (fi)-[:INSTANCE_OF]->(fn) MERGE (fi)-[:IN_BUILD]->(b) WITH fn, r WHERE r.source <> '' MATCH (sf:SourceFile {path:r.source}) MERGE (fn)-[d:DEFINED_IN]->(sf) SET d.line=r.line"
     },
     {

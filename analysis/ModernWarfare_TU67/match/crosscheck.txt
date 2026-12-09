@@ -1,20 +1,53 @@
-ModernWarfare_TU67 <- XB1_game_test: 13,314 pairs. Each method switched off in turn; its pairs scored against what the other methods then pair.
+ModernWarfare_TU67 <- XB1_game_test: 23,081 pairs. Each method switched off in turn; its pairs scored against what the other methods then pair.
 method       pairs re-paired    same   other agreement
-callee        3251       381     380       1     99.7%
-caller        2926       979     975       4     99.6%
-constant        90        35      35       0    100.0%
-named         2699       293     288       5     98.3%
-string        1174       589     589       0    100.0%
-vtable        3174         0       0       0         -
+callee        6514      3801    3786      15     99.6%
+caller        8061      4797    4762      35     99.3%
+constant        90        59      58       1     98.3%
+dispatch       106         0       0       0         -
+named         2699       549     539      10     98.2%
+overlap       1308        65      65       0    100.0%
+string        1174       690     690       0    100.0%
+vtable        3129         0       0       0         -
 
 first disagreements per method (method's pair / the others' pair):
-callee 1403D4703: lj_vm_cpcall (1400B71E6)  /  caller: lj_vmeta_call (1400B75FC)
-caller 146E6BAC0: Write (14006376E)  /  vtable: CrankcaseAudio::REVPlayer::WriteBuffer (1434DB210)
-caller 147031EC0: hclMoveParticlesOperator::executeCpu (142D06660)  /  vtable: hclMoveParticlesOperator::execute (142D06620)
-caller 14727F310: lj_err_argtype (1437FA950)  /  callee: io_tofilep (143826750)
-caller 1474A1FB0: hkgpCgoInternal::getPlanes (14394B9D0)  /  callee: hkgpCgoInternal::updateEdge (143950730)
-named 144B030E0: PartyClient_HandleNotPresentMsg (141ACA660)  /  caller: PartyHost_AddTestClient (141159BB0)
-named 1469A4360: LUI_CoD_LuaCall_GetClanTag (14247D5E0)  /  caller: LUI_LuaCall_Game_GetPlayerClanTag (142646BA0)
-named 1469A83D0: LUI_COD_LuaCall_SetUsePartialVariant (1424919C0)  /  caller: LUI_CoD_LuaCall_SetPartySquadAutofill (14246BA90)
+callee 1426CEF00: BG_ContextMount_CalcMountPoint (1402762F0)  /  caller: PM_ContextMount_ClampViewAngles (140270090)
+callee 14274A600: BG_GesturePriority_Update (1402BB2A0)  /  caller: PM_Gesture_ProcessState (1402B9270)
+callee 14280D880: BG_Turret_GetAnimsForTurretWeap (1403246A0)  /  overlap: BG_TurretAnim_GetAnimIndices (1403243D0)
+callee 142F5A230: G_PlayerSpawnPoints_UpdateSightData (140A8E3B0)  /  overlap: G_PlayerSpawnPoints_UpdateTacGraphSightData_ForCharacters (140A8F560)
+callee 143136800: DWAchievementEngine::activateAchievement (140C34F20)  /  caller: DWContentStreaming::getFileMetaDataByID (140C3C110)
+callee 14316A880: Sentient_IsEnemyTeam (140C9B940)  /  overlap: G_Missile_IsGrenade (1412C3DF0)
+callee 143297600: OnlineProgression::GetUserState (140E2F250)  /  caller: CL_ActivateDaily (140E3DBC0)
+callee 1437ED640: G_MainMP_UpdateSortedEntities (1412BBB80)  /  caller: G_WeaponStreaming_LoadWeapons (140D9B760)
+callee 14382CA30: GScr_Main_GetWeaponForName (14131BC60)  /  caller: G_Weapon_VerifyNetConstWeapons_Callback (1413657F0)
+callee 14397DA80: DB_MyChanges_Reload (14048DC70)  /  overlap: Com_ResetFrametime (1413CCB30)
+callee 143A20780: MSG_ReadLastChangedField (14142FC90)  /  caller: MSG_ReadNumFieldsSkipped (14142FDB0)
+callee 146D54030: CG_SND_UpdateDoppler (142714C30)  /  caller: CG_SND_EntStateFrame (142713110)
+callee 146D5D850: SND_WeapReflectUpdatePlaySound (14276CB00)  /  overlap: SND_FinalizeAliasGroupTracking (142723B40)
+callee 146D83100: CG_GetPlayerADSRSettingIndex (141D5E660)  /  caller: SND_FinishPlayingWeaponSound (142725080)
+callee 1471D6D10: hknpMotionUtil::applyDrag (143043040)  /  caller: hknpMotionUtil::calcDragVelocities (1430432C0)
+caller 142691D50: BG_PlayerASM_ApplyExtraAnims (140239CE0)  /  overlap: BG_PlayerASM_ApplyAliasAddonAnims (140237A90)
+caller 1426BFA80: BG_Animset_GetStateInfoByIndex (140255140)  /  callee: BG_Animset_GetStateNameFromIndex (1402554C0)
+caller 1426D7080: PM_ContextMount_TryMaintainEdge (1402717E0)  /  overlap: PM_ContextMount_UpdateState_Extrapolation (1402736A0)
+caller 142893F10: BG_BSpline_CatmullRom_Evaluate (14030D240)  /  overlap: BgVehiclePhysics::SetAngularVelocity (140353900)
+caller 142F55E30: G_PlayerSpawnPoints_Evaluate_PreCalc (140A87740)  /  overlap: G_PlayerSpawnPoints_UpdateSightData (140A8E3B0)
+caller 1430A7260: CL_ActivateDaily (140E3DBC0)  /  overlap: OnlineBattlepass::SendEvent (140BAC7D0)
+caller 143169740: AIScriptedInterface::Grenade_IsGrenadeThrowable (140C98B30)  /  overlap: AIScriptedInterface::Grenade_ShouldReturnThrow (140C99BC0)
+caller 143179FB0: AINavigator3D::SetCurPos (140CB3080)  /  overlap: AINavigator3D::AINavigator3D (140CAE2A0)
+caller 14320A010: AIScriptedInterface::FindPathToGoalInternal (140DA81E0)  /  overlap: AIScriptedInterface::TryPathToNode (140DB6AB0)
+caller 14327E9D0: GetHostRating (141AA4970)  /  overlap: PeerMesh_Frame (142687980)
+caller 1432D3920: Com_GameMode_SetDefaultGameTypeIfNeeded (140F5FC60)  /  overlap: Online_Telemetry_Frame (140E4CE30)
+caller 143491BA0: CG_DrawDebug_DrawAnims (141C4F0E0)  /  overlap: BG_AnimationState_ApplyState (140FA0C00)
+caller 1436369D0: PM_NightVisionStart (141099280)  /  callee: PM_NightVisionUpdate (141099890)
+caller 1436486C0: PM_Weapon_CheckForOffHand (1410A8150)  /  overlap: PM_Weapon_StartUseOffHand_Underbarrel (1410BE800)
+caller 143658FE0: PM_Weapon_Mantle (1410B4840)  /  overlap: PM_Weapon_PlayMantleGestures (1410B8EB0)
+constant 146438410: FX_Beam_GenerateVerts (141FDA5B0)  /  caller: Float4XFormTest (1418508F0)
+named 144A918F0: CL_MainMP_UpdatePartyState_f (141A8B3F0)  /  caller: CL_MainMP_DevMigratePartyAfterRound_f (141A8B570)
+named 144A91E80: HandlePingAckMsg (141AA2BC0)  /  caller: SendMigrateToMessages (14169F440)
+named 144B00370: PartyAtomicClient_HandleHostPresence (141AC7C00)  /  caller: PartyAtomicClient_HandleHostJoined (141AC82C0)
+named 14698DD80: LUI_CoD_LuaCall_IsUsingModel (1424771E0)  /  caller: LUI_CoD_LuaCall_IsUsingModel_impl (142477240)
+named 14699C840: LUI_CoD_LuaCall_UnlinkKey (1424899D0)  /  caller: LUI_CoD_LuaCall_UnlinkKey_impl (1425A6500)
+named 1469A0970: LUI_CoD_LuaCall_UserWithoutOfflineProfile (14247AD20)  /  caller: LUI_LuaCall_Social_GetPlatformFriendCrossplayGamertag (140B41C80)
+named 146A06AE0: LUI_CoD_LuaCall_GetWeaponHyperburstEnabled (1425B75D0)  /  caller: LUI_CoD_LuaCall_GetWeaponHyperburstEnabled_impl (1425B7630)
+named 146B98840: s_LUI_DataBinding_Get_ScoreFriendlyWinProgress (142643A70)  /  caller: CgViewSystemSP::UpdateFullFrameFX (141F6F7E0)
 named 146F10330: hkReflect::Tracker::hkArrayHandler<hctAttributeGroupDescription20151,h (142AEBBF0)  /  vtable: hkBaseObject::getExactType (142AEEDC0)
-named 147416AE0: InGameStore_Lua_SelectProduct (143841250)  /  caller: DDL_LUA_LeafSet_impl (14261C340)
+named 1471B8730: hknpShapeCastFuncs::castConvexConvexConservativeAdvancement (14301BD40)  /  caller: hkDebugDisplayHandler::displayLocalSpacePose (142C2FF80)

@@ -137,7 +137,7 @@ zone, and two zones with compact (0xC0) surfaces.
 
 ## Replaced loaders
 
-One loader is replaced by an authored transcription (`stand_ins.REPLACED`): Load_Xmodelsurfs 142EA58B0, so that
+One loader is replaced by an authored transcription (`stand_ins.REPLACED`): Load_XModelSurfs 142EA58B0, so that
 zones whose surfaces are in an older 0xC0 layout no exe reads can still be loaded (docs/assets/layouts.md). The
 transcription follows the pseudocode statement for statement and calls the same translated functions; the generator
 translates those callees as roots and emits calls to 142EA58B0 as hooks. On zones the game loads it must stay

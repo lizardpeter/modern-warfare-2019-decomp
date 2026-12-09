@@ -36,17 +36,34 @@ VS2019), and nearly four years before TU67.
 - The XB1 build is incrementally linked: 843,638 of its 1,049,808 call edges end at jmp thunks. The matcher follows
   calls and function pointers through thunks; before it did, propagation added only 136 pairs.
 - RTTI survives for 902 classes in TU67 (Havok, libraries, some game classes) and 1,662 in XB1. Classes whose virtual
-  tables have the same length in both pair slot by slot (3,174 new pairs), and the slot pairs check every other
-  method: match/vtable_check.tsv, scored by `tools/match/validate.py`.
-- Measured: 13,314 of 122,396 TU67 functions paired, 98.4% correct (483 of 491) where a virtual table can check.
+  tables have the same length in both pair slot by slot (3,129 new pairs), and the slot pairs check every other
+  method: match/vtable_check.tsv, scored by `tools/match/validate.py`. A slot is followed through thunks and through
+  functions that only jump to another: XB1 keeps a virtual's 5-byte wrapper (getClosestPointVirtual ->
+  getClosestPoint) that retail folds away.
+- The zone loaders pair through the asset dispatcher (`dispatch`): Load_XAssetHeader in each build is the function with
+  the longest `if (type == N) Load_<T>Ptr()` chain, and its cases pair through the two builds' asset-type name tables
+  (113 types in XB1, 122 in TU67, numbered differently): 105 loaders plus the dispatcher, all agreeing with
+  analysis/ModernWarfare_TU67/assets/asset_types.tsv.
+- Propagation pairs by exact neighbour signature, by "the only unmatched callee/caller" when the two functions' other
+  matched neighbours agree (Jaccard >= 0.5, or neither has any and the sizes are within 2x; without that check it
+  paired the stream aligner with Postload_Stream where inlining differs), and last by neighbour overlap
+  (`overlap`: mutual best, Jaccard >= 0.5, sizes within 2x). Neighbour signatures are cached and invalidated when a
+  neighbour is paired: 45 s for the pairing instead of 247.
+- Measured: 23,081 of 122,396 TU67 functions paired. Against the virtual tables (independent of strings, the call
+  graph and records): 542 of 545 checkable pairs agree (99.4%); the three that don't are functions of 18 bytes or
+  less (identical-code folding).
 - Each method checked against the rest (`tools/match/crosscheck.py`, match/crosscheck.txt): with one method switched
-  off, the others pair the same function again with the same reference function for 99.7% of callee pairs (380 of
-  381), 99.6% of caller (975 of 979), 98.3% of named (288 of 293), 100% of string (589) and constant (35). An upper
-  bound, since methods can share a mistake, but it agrees with the virtual-table check.
-- The pairs name TU67's functions in tools/model.py (status `named`, 13,567 with names.tsv) and in tools/symbols.py
-  (9,005 decorated symbols for linking, from the PDB's publics in analysis/XB1_game_test/pdb/publics.tsv, since
-  this build's .map is a symbol listing, not a linker map). Two thirds are external code (Havok, LuaJIT, the CRT,
-  Demonware): retail keeps those libraries' strings and RTTI, and the game's own code has few of either.
+  off, the others pair the same function again with the same reference function for 99.6% of callee pairs (3,786 of
+  3,801), 99.3% of caller (4,762 of 4,797), 98.2% of named (539 of 549), 100% of string (690) and overlap (65), 98.3%
+  of constant (58 of 59). An upper bound, since methods can share a mistake, but it agrees with the virtual tables.
+- The pairs name TU67's functions in tools/model.py (status `named`, 23,117 with names.tsv) and in tools/symbols.py
+  (decorated symbols for linking, from the PDB's publics in analysis/XB1_game_test/pdb/publics.tsv, since this
+  build's .map is a symbol listing, not a linker map). 9,166 are external code (Havok, LuaJIT, the CRT, Demonware);
+  of the game's own, game 2,308, lui 2,125, bgame 1,876, cgame 760, db_generated 482, xanim 250, gfx_d3d 291.
+- records/names.tsv's TU67 loader names were made from the asset-type names (Load_Xanim); 203 rows now carry the
+  original names from the PDB (Load_XAnimParts), with their evidence kept. 142DF1380 is
+  DB_PatchMem_FixStreamAlignment (its argument is an alignment mask, not a stream block; asset_types.tsv's column is
+  align_mask).
 
 Tables: `tools/pdb/extract.py XB1_game_test <exe> <pdb> -` (with the patched resymc it names; `-` for the .map, which is no linker map) writes analysis/XB1_game_test/pdb/ in 2 min 20 s
 locally, byte-identical on a re-run: 108,541 types in types.h (5 resymc can't rebuild), 200,824 procedures of which

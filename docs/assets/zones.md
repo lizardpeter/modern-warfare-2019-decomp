@@ -113,16 +113,16 @@ dynentitylist 6, rawfile 1, keyvaluepairs 1.
 For each entry of the asset list, `Load_XAssetHeader` (142E2ECF0) dispatches on the type: a chain of
 `if (type == N) { Load_<T>Ptr(); … }`, one case for each of 114 types (iesprofile, ui_map, aitype, mptype,
 character, xmodelalias, string and assetlist have none). Every case was extracted by `tools/assets/asset_types.py`
-into analysis/ModernWarfare_TU67/assets/asset_types.tsv (loader addresses, stream block, header size).
+into analysis/ModernWarfare_TU67/assets/asset_types.tsv (loader addresses, alignment mask, header size).
 
 `Load_<T>Ptr` (e.g. 142E7BF90 for physicslibrary):
 
-1. reads the 8-byte header pointer (143760AE0, `DB_LoadXFileData(atStreamStart, ptr, size)`);
+1. reads the 8-byte header pointer (143760AE0, `Load_Stream(atStreamStart, ptr, size)`);
 2. by its value: 0 = no asset; -1 = allocate and read the header inline (142DF2230 first); -2 = the header follows
    inline; -3 = the header follows inline and the pointer's own location is saved (1437604F0); any other value is a
    reference to data already loaded, resolved by 142DFEF30;
-3. for inline headers, pushes a stream block (142DF1380: block 7 for 108 types; 15 for image, gfx_map, vfx and
-   vectorfield; 31 for particlesimanimation), calls the struct loader `Load_<T>(0)`, and registers the asset:
+3. for inline headers, aligns the stream (142DF1380, `DB_PatchMem_FixStreamAlignment(mask)`: mask 7 for 108 types;
+   15 for image, gfx_map, vfx and vectorfield; 31 for particlesimanimation), calls the struct loader `Load_<T>(0)`, and registers the asset:
    143757490 (`DB_AddXAsset(type, &header)`) for most types, a type-specific function for others (xanim 14311AE60,
    gfx_map 14311AB40).
 
@@ -229,7 +229,7 @@ current position 153607170, each block's saved position 153607178 + 8 × block).
 |---|---|
 | 143760AE0 `Load_Stream(visitOnly, ptr, size)` | unless the first argument is 1, reads `size` bytes (143755EA0) to `ptr` and advances; block 4 zero-fills instead. 1 means "already read as part of the parent" |
 | 1437606D0 `PushStreamPos(block)` / 143760620 `PopStreamPos` | stack of (block, position) at 1536071C0 (16 bytes each, depth 1536075C0) |
-| 142DF1380 `AlignStream(mask)` | `pos = (pos + mask) & ~mask` (mask 3, 7, 15, 31 in the loaders), plus bookkeeping through per-block tables at 14BCC4790 when they exist |
+| 142DF1380 `DB_PatchMem_FixStreamAlignment(mask)` | `pos = (pos + mask) & ~mask` (mask 3, 7, 15, 31 in the loaders), plus bookkeeping through per-block tables at 14BCC4790 when they exist |
 | 1437604F0 `InsertPointer` | reserves an 8-byte, 8-aligned alias slot in block 5 and returns it |
 | 142DFEF30 `ConvertOffsetToAlias` / 142DFEFA0 `ConvertOffsetToPointer` | a packed offset: block = bits 32–35, offset = low 32 bits − 1, **plus, when bit 36 is set, the position the outermost struct loader started at in that block** (142DF1580 reads the frame 142DF1930 saved); then remapped by 142DF0FE0 when that block's table at 14BCC4790 exists. The alias form loads the pointer stored at that place |
 | 142DF1930 / 142DF1700 | enter / leave a struct loader: save every block's position in a 0x44-byte frame (14BCC47D0 + 0x44 × depth) |

@@ -146,7 +146,7 @@ class ZoneLoad:
         return bytes(d)
 
     def _xmodelsurfs(self, m, args):
-        """Load_Xmodelsurfs 142EA58B0, transcribed from its pseudocode; only the read of the surface array differs,
+        """Load_XModelSurfs 142EA58B0, transcribed from its pseudocode; only the read of the surface array differs,
         and only for surfaces stored in a 0xC0 layout."""
         call = self._call
         param_1 = args[0] & 0xFFFFFFFF

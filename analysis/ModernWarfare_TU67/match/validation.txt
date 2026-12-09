@@ -1,15 +1,12 @@
-callee   correct     13  wrong     3  unverifiable 3235  precision  81.2%
-caller   correct    316  wrong     3  unverifiable 2607  precision  99.1%
+callee   correct    124  wrong     0  unverifiable 6390  precision 100.0%
+caller   correct    337  wrong     2  unverifiable 7722  precision  99.4%
 constant correct      6  wrong     0  unverifiable   84  precision 100.0%
+dispatch correct    106  wrong     0  unverifiable    0  precision 100.0%
 named    correct      0  wrong     1  unverifiable 2698  precision   0.0%
-string   correct    148  wrong     1  unverifiable 1025  precision  99.3%
-vtable   correct      0  wrong     0  unverifiable 3174  precision   0.0%
-all      correct    483  wrong     8  unverifiable 12823  precision  98.4%
-wrong (callee): 147042540 @142C67650  <-  142C87A50 @142C87A50
-wrong (callee): 147043130 @142C68D20  <-  142D221B0 @142D221B0
-wrong (callee): 14718AC70 @142FBF600  <-  142FBEF30 @142FBEF30
-wrong (caller): 146E6BAC0 @1434DB210  <-  14006376E @14006376E
-wrong (caller): 147031EC0 @142D06620  <-  142D06660 @142D06660
-wrong (caller): 147043920 @142C6A530  <-  142D22E20 @142D22E20
-wrong (named): 146F10330 @142AEEDC0  <-  142AEBBF0 @142AEBBF0
-wrong (string): 147141980 @142EC13D0  <-  142EDBE90 @142EDBE90
+overlap  correct     37  wrong     0  unverifiable 1271  precision 100.0%
+string   correct    149  wrong     0  unverifiable 1025  precision 100.0%
+vtable   correct      0  wrong     0  unverifiable 3129  precision   0.0%
+all      correct    759  wrong     3  unverifiable 22319  precision  99.6%
+wrong (caller): 146E6BAC0 ?WriteBuffer@REVPlayer@CrankcaseAudio@@UEAAXAEAVBuffer@2@@Z  <-  14006376E @14006376E
+wrong (caller): 147031EC0 ?execute@hclMoveParticlesOperator@@UEBAXAEBVhclOperatorExecutionData@@@Z  <-  142D06660 ?executeCpu@hclMoveParticlesOperator@@QEBAXPEAVhclSimClothInstance@@AEBVhclBuffer@@@Z
+wrong (named): 146F10330 ?getExactType@hkBaseObject@@UEBA?AUAddrAndType@Detail@hkReflect@@XZ  <-  142AEBBF0 ?func@?$hkArrayHandler@UhctAttributeGroupDescription20151@@UhkContainerHeapAllocator@@@Tracker@hkReflect@@SAXAEBUVar@3@AEAVhkMemoryTrackerSnapshot@@@Z

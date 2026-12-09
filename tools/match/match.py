@@ -21,13 +21,20 @@ Methods, in the order they run:
   named      a string registered or tabled together with exactly one function on each side: a string and a
              function address loaded for the same call (Cmd_AddCommand("name", Func)), or a {name, ..., function}
              entry in a data table (script built-ins, callbacks)
+  dispatch   the zone loaders: each build's asset dispatcher (Load_XAssetHeader, the function with the longest
+             `if (type == N) call Load_<T>Ptr` chain) and its loaders, paired case by case through the two builds'
+             asset-type name tables, since the type numbers differ between builds
+  overlap    when nothing above pairs anything more: around each pair, unmatched neighbours whose matched
+             neighbours overlap most (Jaccard >= 0.5, at least three in common, mutual best by a margin, sizes
+             within a factor of two)
   vtable     classes whose MSVC RTTI survives in both builds (Havok, libraries, some game classes): their
              virtual tables are found through the complete object locators and paired slot by slot when the two
              tables have the same length; a slot's function is followed through jump thunks (incremental linking,
-             Arxan). Runs after the first propagation so that its disagreements with earlier pairs measure their
+             Arxan) and through functions that only jump to another (a virtual's wrapper, folded away in retail). Runs after the first propagation so that its disagreements with earlier pairs measure their
              precision (match/vtable_check.tsv, read by validate.py); propagation then runs again.
   callee     propagation: a matched pair's unmatched callees pair up when each side has exactly one
-             candidate with the same matched-callee signature, or exactly one unmatched callee
+             candidate with the same matched-callee signature, or exactly one unmatched callee (whose other matched
+             neighbours must then agree: see agree())
   caller     the same, upwards through callers
 Propagated pairs must also pass structural checks (shared strings when both reference any, size
 ratio, callee count). Every match records its evidence. Nothing is matched on position: the retail build is linked with
@@ -109,6 +116,20 @@ class Build:
                 return None
         return None
 
+    def body(self, va):
+        """A function that is nothing but `jmp rel32` to another function (a virtual's wrapper around its
+        implementation, getClosestPointVirtual -> getClosestPoint) stands for the function it jumps to; retail
+        folds such wrappers away, so a virtual-table slot points at the implementation there."""
+        base, img = self._image
+        for _ in range(4):
+            if va is None or self.fn[va]["size"] != 5 or img[va - base] != 0xE9:
+                return va
+            nxt = self.resolve(va + 5 + struct.unpack_from("<i", img, va - base + 1)[0])  # often via a thunk
+            if nxt is None:
+                return va
+            va = nxt
+        return va
+
     def _vtables(self, pe):
         """MSVC x64 RTTI: a type descriptor is {vftable, spare, ".?AV<name>@@"}; a complete object locator is
         {signature 1, offset, cdOffset, type descriptor RVA, hierarchy RVA, own RVA}; a virtual table is the
@@ -138,7 +159,7 @@ class Build:
                     f = struct.unpack_from("<Q", img, j)[0]
                     if f in col or not any(a <= f < b for a, b in code):
                         break
-                    slots.append(self.resolve(f))
+                    slots.append(self.body(self.resolve(f)))
                     j += 8
                 tables[col[v]].append(slots)
         return {k: v[0] for k, v in tables.items() if len(v) == 1}
@@ -167,12 +188,26 @@ class Build:
         self.const_refs = collections.defaultdict(set)  # immediate -> {function}
         self.fn_consts = collections.defaultdict(set)
         self.named = collections.defaultdict(set)      # string -> {function it names}: registrations, tables
+        self.dispatch = {}  # function -> {case: function called for it}, for chains of `if (x == N) call F`
         for va, f in self.fn.items():
             off = va - tva
             if off < 0 or off >= len(tdata) or f["size"] <= 0:
                 continue
             recent = []  # last few RIP-relative targets: ("s", string) or ("f", function)
+            case, cases = None, {}
             for ins in md.disasm(tdata[off:off + f["size"]], va):
+                if ins.mnemonic == "cmp" and len(ins.operands) == 2 and ins.operands[0].type == capstone.x86.X86_OP_REG \
+                        and ins.operands[1].type == capstone.x86.X86_OP_IMM:
+                    case = ins.operands[1].imm
+                elif ins.mnemonic == "test" and len(ins.operands) == 2 and ins.operands[0].type == capstone.x86.X86_OP_REG \
+                        and ins.operands[1].type == capstone.x86.X86_OP_REG and ins.operands[0].reg == ins.operands[1].reg:
+                    case = 0
+                elif ins.mnemonic == "call" and case is not None:
+                    if ins.operands[0].type == capstone.x86.X86_OP_IMM and case not in cases:
+                        callee = self.resolve(ins.operands[0].imm)
+                        if callee is not None:
+                            cases[case] = callee
+                    case = None
                 if ins.mnemonic.startswith("call") or ins.mnemonic.startswith("j"):
                     recent = []  # a registration's arguments are loaded between two calls
                 for op in ins.operands:
@@ -202,6 +237,8 @@ class Build:
                             continue  # powers of two and low-bit masks are everywhere
                         self.const_refs[v].add(va)
                         self.fn_consts[va].add(v)
+            if len(cases) >= 32:
+                self.dispatch[va] = cases
         # data tables of {const char *name; ...; function pointer} (script built-ins, command and callback tables)
         for sec in data_secs:
             d = sec.get_data()
@@ -219,6 +256,28 @@ class Build:
                     if strs.get(fv) is not None:
                         break  # next entry's name: no function in this entry
         self.vtables = self._vtables(pe)
+        self.asset_names = self._asset_names()
+
+    def _asset_names(self):
+        """IW8's asset-type name table (g_assetNames: "physicslibrary", "physicssfxeventasset", ... in XAssetType
+        order) as a list, or None. Both builds keep it; their type numbers differ, their names do not."""
+        base, img = self._image
+        first = b"physicslibrary\0"
+        for m in re.finditer(re.escape(first), img):
+            for q in re.finditer(re.escape(struct.pack("<Q", base + m.start())), img):
+                names, i = [], q.start()
+                while i + 8 <= len(img):
+                    o = struct.unpack_from("<Q", img, i)[0] - base
+                    if not 0 < o < len(img):
+                        break
+                    name = img[o:img.find(b"\0", o)]
+                    if not re.fullmatch(rb"[a-z0-9_]{2,40}", name):
+                        break
+                    names.append(name.decode())
+                    i += 8
+                if len(names) >= 32:
+                    return names
+        return None
 
 
 def run(ref, tgt, same_compiler=False, without=()):
@@ -227,6 +286,7 @@ def run(ref, tgt, same_compiler=False, without=()):
     is how each method's pairs are checked against the others (tools/match/crosscheck.py)."""
     match = {}       # tgt va -> (ref va, method, confidence, evidence)
     matched_ref = {}  # ref va -> tgt va
+    tsig_cache, rsig_cache = {}, {}  # see tsig()
 
     size_lo, size_hi = (0.5, 2.0) if same_compiler else (0.15, 6.0)
 
@@ -252,6 +312,10 @@ def run(ref, tgt, same_compiler=False, without=()):
             return False
         match[t] = (r, method, conf, ev)
         matched_ref[r] = t
+        for v in tgt.callers[t] | tgt.callees[t]:  # their matched neighbours just changed
+            tsig_cache.pop(v, None)
+        for v in ref.callers[r] | ref.callees[r]:
+            rsig_cache.pop(v, None)
         return True
 
     # 1. unique strings
@@ -293,6 +357,21 @@ def run(ref, tgt, same_compiler=False, without=()):
         accept(t, r, "constant", min(0.95, 0.75 + 0.05 * len(vs)),
                f"{len(vs)} unique constant(s): " + ", ".join(f"{v:#x}" for v in vs[:4]))
 
+    # 1b'. the zone loaders: the asset dispatcher (Load_XAssetHeader, `if (type == N) Load_<T>Ptr()` for every
+    # asset type) is the function with the longest such chain; its loaders pair through the asset-type names
+    if tgt.asset_names and ref.asset_names and tgt.dispatch and ref.dispatch:
+        td = max(tgt.dispatch, key=lambda v: len(tgt.dispatch[v]))
+        rd_ = max(ref.dispatch, key=lambda v: len(ref.dispatch[v]))
+        tcases, rcases = tgt.dispatch[td], ref.dispatch[rd_]
+        if len(tcases) * 2 >= len(tgt.asset_names) and len(rcases) * 2 >= len(ref.asset_names):
+            accept(td, rd_, "dispatch", 0.95, f"asset dispatcher: {len(tcases)} and {len(rcases)} type cases")
+            rtype = {n: i for i, n in enumerate(ref.asset_names)}
+            for i, name in enumerate(tgt.asset_names):
+                j = rtype.get(name)
+                if j is not None and i in tcases and j in rcases:
+                    accept(tcases[i], rcases[j], "dispatch", 0.95,
+                           f"asset dispatcher's case for {name!r} (type {i} here, {j} in the reference)")
+
     # 1c. names attached to functions by registrations (Cmd_AddCommand("name", Func)) and data tables
     nvotes = collections.defaultdict(lambda: collections.defaultdict(list))
     for st, rfs in ref.named.items():
@@ -313,10 +392,33 @@ def run(ref, tgt, same_compiler=False, without=()):
                f"registered/tabled under {len(ss)} name(s): " + repr(ss[0][:60].decode("latin1")))
 
     # 2./3. call-graph propagation until nothing changes
-    def signature(build, va, mapping):
-        """Matched neighbours of a function, expressed in reference addresses."""
-        return (frozenset(mapping(x) for x in build.callees[va] if mapping(x) is not None),
-                frozenset(mapping(x) for x in build.callers[va] if mapping(x) is not None))
+    def tsig(x):
+        """A target function's matched neighbours as reference addresses: (callees, callers). Cached; accept()
+        drops the entries of the neighbours of every function it pairs, the only time a signature changes."""
+        if x not in tsig_cache:
+            tsig_cache[x] = (frozenset(match[v][0] for v in tgt.callees[x] if v in match),
+                             frozenset(match[v][0] for v in tgt.callers[x] if v in match))
+        return tsig_cache[x]
+
+    def rsig(y):
+        if y not in rsig_cache:
+            rsig_cache[y] = (frozenset(v for v in ref.callees[y] if v in matched_ref),
+                             frozenset(v for v in ref.callers[y] if v in matched_ref))
+        return rsig_cache[y]
+
+    def agree(x, y, r):
+        """Whether an `only unmatched` pair's other matched neighbours agree. Where inlining differs, the one
+        unmatched callee left on each side can be two different functions (a stream-alignment helper and
+        Postload_Stream); their other matched neighbours then share little. Both with some: Jaccard >= 0.5. Neither
+        with any: sizes within a factor of two. Only one with some: no."""
+        a = (tsig(x)[0] | tsig(x)[1]) - {r}
+        b = (rsig(y)[0] | rsig(y)[1]) - {r}
+        if a and b:
+            return len(a & b) >= 0.5 * len(a | b)
+        if a or b:
+            return False
+        tz, rz = tgt.fn[x]["size"], ref.fn[y]["size"]
+        return bool(tz and rz and 0.5 <= tz / rz <= 2.0)
 
     def propagate():
         rounds = 0
@@ -330,26 +432,74 @@ def run(ref, tgt, same_compiler=False, without=()):
                     if not tn or not rn:
                         continue
                     if len(tn) == 1 and len(rn) == 1:
-                        if accept(tn[0], rn[0], direction, 0.75, f"only unmatched {direction} of {ref.fn[r]['name']}"):
+                        if agree(tn[0], rn[0], r) and \
+                                accept(tn[0], rn[0], direction, 0.75, f"only unmatched {direction} of {ref.fn[r]['name']}"):
                             added += 1
                         continue
                     # pair by matched-neighbour signature when it is unique on both sides
-                    tsig = collections.defaultdict(list)
+                    tby = collections.defaultdict(list)
                     for x in tn:
-                        tsig[signature(tgt, x, lambda v: match[v][0] if v in match else None)].append(x)
-                    rsig = collections.defaultdict(list)
+                        tby[tsig(x)].append(x)
+                    rby = collections.defaultdict(list)
                     for x in rn:
-                        rsig[signature(ref, x, lambda v: v if v in matched_ref else None)].append(x)
-                    for sig, txs in tsig.items():
-                        if len(txs) == 1 and len(rsig.get(sig, [])) == 1 and (sig[0] or len(sig[1]) > 1):
-                            if accept(txs[0], rsig[sig][0], direction, 0.85,
+                        rby[rsig(x)].append(x)
+                    for sig, txs in tby.items():
+                        if len(txs) == 1 and len(rby.get(sig, [])) == 1 and (sig[0] or len(sig[1]) > 1):
+                            if accept(txs[0], rby[sig][0], direction, 0.85,
                                       f"{direction} of {ref.fn[r]['name']} with the same {len(sig[0])} matched callees "
                                       f"and {len(sig[1])} matched callers"):
                                 added += 1
             if not added:
+                added = overlap()
+            if not added:
                 break
 
         return rounds
+
+
+    def overlap():
+        """Pairs the exact signatures leave: around each matched pair, an unmatched neighbour on each side whose
+        matched neighbours overlap most with the other's (Jaccard), each the other's best by a clear margin and
+        sharing at least three matched neighbours, and the two within a factor of two in size. Widely called helpers (stream push/pop, allocators) never have
+        identical neighbour sets in two builds, so the exact signature never pairs them."""
+        added = 0
+        for direction in ("callee", "caller"):
+            for t, (r, *_rest) in list(match.items()):
+                tn = [x for x in (tgt.callees[t] if direction == "callee" else tgt.callers[t]) if x not in match]
+                rn = [x for x in (ref.callees[r] if direction == "callee" else ref.callers[r]) if x not in matched_ref]
+                if not tn or not rn or len(tn) > 64 or len(rn) > 64:
+                    continue
+                tsets = {x: tsig(x)[0] | tsig(x)[1] for x in tn}
+                rsets = {y: rsig(y)[0] | rsig(y)[1] for y in rn}
+                score = {}
+                for x, a in tsets.items():
+                    for y, b in rsets.items():
+                        common = len(a & b)
+                        if common >= 3:
+                            score[x, y] = common / len(a | b)
+                best_t, best_r = {}, {}
+                for (x, y), v in score.items():
+                    for best, k in ((best_t, x), (best_r, y)):
+                        prev = best.get(k)
+                        if prev is None:
+                            best[k] = ((x, y), v, 0.0)
+                        elif v > prev[1]:
+                            best[k] = ((x, y), v, prev[1])
+                        elif v > prev[2]:
+                            best[k] = (prev[0], prev[1], v)
+                for x, ((_, y), v, second) in best_t.items():
+                    pr = best_r.get(y)
+                    if pr is None or pr[0] != (x, y) or v < 0.5 or second > 0.7 * v or pr[2] > 0.7 * v:
+                        continue
+                    if x in match or y in matched_ref:
+                        continue
+                    tz, rz = tgt.fn[x]["size"], ref.fn[y]["size"]
+                    if not (tz and rz and 0.5 <= tz / rz <= 2.0):
+                        continue  # neighbours alone can't tell two helpers called from the same places apart
+                    if accept(x, y, "overlap", 0.7, f"{direction} of {ref.fn[r]['name']}: {v:.2f} of its matched "
+                              f"neighbours in common, next best {max(second, pr[2]):.2f}"):
+                        added += 1
+        return added
 
     rounds = propagate()
 
