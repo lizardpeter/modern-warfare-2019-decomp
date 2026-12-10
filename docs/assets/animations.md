@@ -136,7 +136,40 @@ animation of the same zones at the same times, weight 0.75, on top of the animat
 evaluations in all three modes, all equal. 3D root rotations and small
 (byte) root translations did not occur in these zones and are unchecked.
 
-## 5. Forge
+## 5. Posing a model (TU67, read from the code; not yet checked in the emulator)
+
+The game poses a model in three steps, as Ghosts does, with two IW8 differences in how rotations are normalised.
+Function names are the Xbox One PDB's (XB1_game_test, xanim/dobj_skel.cpp and xanim/xanim_calc.cpp); TU67 addresses
+are found from them (matcher pairs and callers) and confirmed by reading the code. DObjAnimMat is 0x20 bytes:
+quaternion x, y, z, w, translation x, y, z, transWeight.
+
+1. **Local pose.** DObjCalcBaseAnim (TU67 1440A7CE0) fills the array per model of the DObj (count +0x0F, models
+   +0xF0): root bones (model +0x15) get the identity `[0, 0, 0, 1, 0, 0, 0]`, the others their packed base rotation
+   (model +0xA8, 4 × s16) × 3.051851e-05 where their part bit is set, translation 0; transWeight is not written.
+   The animations are added on top (section 4, through XAnimCalc 144104360), and each bone is then normalised by
+   XAnimNormalizeRotTrans (TU67 144106640): `q × (rsqrtss(|q|²) × weight)` with |q|² summed as (w² + z²) + (x² + y²),
+   skipped when |q|² = 0; translation × (weight / transWeight) and transWeight = weight, skipped when transWeight = 0.
+   **`rsqrtss` is the CPU's approximate inverse square root (relative error up to 1.5 × 2⁻¹², and its low bits
+   differ between Intel and AMD) with no Newton step**, so the game's local rotations are not exactly unit and no
+   reimplementation reproduces them bit for bit; Ghosts used the 0x5F3759DF approximation with a Newton step, which
+   is deterministic. The per-bone accumulate that blends a normalised child into its parent with a hemisphere flip
+   (XAnimAccumulateBuffer) is 144100A60; both are called from 144103530.
+2. **Model space.** DObjCalcSkelNoAnim (1440A8890) and DObjCalcBaseSkel (1440A7F20) call CalcSkelNonRootBones
+   (1440A6AC0), CalcSkelRootBonesWithParent (1440A72C0, roots attached to a parent DObj's bone), CalcSkelDuplicateBones
+   (1440A6640, bones taken from another model of the same DObj) and probably CalcSkelClientBones (1440A68E0); the
+   no-parent root step (CalcSkelRootBonesNoParentOrDuplicate on Xbox) is inlined. CalcSkelNonRootBones walks the
+   non-root bones in order (parent = bone − parent list byte, model +0xA0): rotation = parent × local, then
+   **normalised exactly**, `q / sqrtps(q·q)` (the dot product by two `haddps`), and transWeight = 2.0 (Ghosts:
+   2 / |q|², unnormalised). Translation = base translation (model +0xB0, 3 × f32) + scale × the animation's offset,
+   the scale chosen by a part bit (the model's scale, +0x24, or a constant: which is which is *unverified*), then
+   carried into the parent's space by its rotation and added to its translation.
+3. **Skinning** is the renderer's (R_SkinXModel and the dual-quaternion blends, as Ghosts); not yet read for TU67.
+
+Still to do: the exact operation order of the translation step and the scale bit, then tools/assets/skin.py and an
+emulator check of each function against it (equal to float rounding where `rsqrtss` is involved, bit for bit
+elsewhere), then Forge.
+
+## 6. Forge
 
 Forge's importer (lizardpeter/Rust-test, asset_import/importers/mw2019/src/xanim.rs) is a port of
 tools/assets/xanim.py: `mw2019_xanim <zone.ff> --dump` there and tests/assets/xanim_dump.py here print a digest of
