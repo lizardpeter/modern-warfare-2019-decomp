@@ -136,8 +136,17 @@ animation of the same zones at the same times, weight 0.75, on top of the animat
 evaluations in all three modes, all equal. 3D root rotations and small
 (byte) root translations did not occur in these zones and are unchecked.
 
-## 5. What Forge needs next
+## 5. Forge
 
-1. Streamed animations: the `.xpak` path (the header's stream fields, if any, are among the bytes not yet named).
-2. The animation trees that drive the modes and weights.
-3. Applying an animation to a model: as Ghosts (ghosts-decomp docs/assets/animations.md 5), *unverified* for TU67.
+Forge's importer (lizardpeter/Rust-test, asset_import/importers/mw2019/src/xanim.rs) is a port of
+tools/assets/xanim.py: `mw2019_xanim <zone.ff> --dump` there and tests/assets/xanim_dump.py here print a digest of
+every evaluation the game check above uses, and they are identical on all 440 animations of the five zones above
+(the four named and the patched `mp_t_gun_course`).
+
+Animations are **not streamed**: the PDB's XAnimParts (section 2) has no stream fields, and TU67's header is that
+struct plus the second notify list, so every animation is whole in its zone.
+
+Still to do:
+
+1. The animation trees that drive the modes and weights.
+2. Applying an animation to a model: as Ghosts (ghosts-decomp docs/assets/animations.md 5), *unverified* for TU67.
