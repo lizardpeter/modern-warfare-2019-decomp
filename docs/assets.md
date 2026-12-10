@@ -13,6 +13,16 @@ Rules (as in ghosts-decomp):
   loader run in the emulator on the same file must produce the same bytes (tests/assets/).
 - The Forge importer is a port of these readers. IW8-specific code stays inside that importer; it translates into
   Forge's universal model, animation, material, audio and weapon formats rather than replaying IW8 at runtime.
+  Ported so far (lizardpeter/Rust-test, asset_import/importers/mw2019), each checked bit for bit against the
+  reader here by a dump both sides print (tests/assets/*_dump.py and the importer's `--dump`):
+
+  | Reader | Forge | Check |
+  |---|---|---|
+  | zone container, patches, Oodle | `fastfile.rs`, codecs/oodle27 | patched `mp_t_gun_course` stream identical; 14,974 Oodle blocks identical to the DLL's |
+  | zone loaders (`loaders/load.py`) | `zone/` (generated `loaders_gen.rs`) | loaded memory identical, page by page |
+  | CASC install, `.xpak` | `casc.rs`, `xpak.rs` | same file list, identical files and items |
+  | animations (`xanim.py`) | `xanim.rs` | 440 animations, 7 times, 3 modes and root motion (xanim_dump.py) |
+  | models and skeletons (`xmodel.py`) | `xmodel.rs` | 470 surface sets, 846 skeletons (xmodel_dump.py) |
 
 ## Where the data is
 
