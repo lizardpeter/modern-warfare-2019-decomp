@@ -184,7 +184,15 @@ quaternion x, y, z, w, translation x, y, z, transWeight.
    own loaders, so they are not in the emulator check.
 3. **Skinning** is the renderer's (R_SkinXModel and the dual-quaternion blends, as Ghosts); not yet read for TU67.
 
-Still to do: the root steps (no parent, and with a parent DObj), the control path, and skinning; then Forge.
+The no-parent root step (Xbox CalcSkelRootBonesNoParentOrDuplicate, 1418C7DE0; inlined in TU67) normalises each
+root's rotation the same exact way, sets transWeight 2 and keeps the translation (skin.py `calc_root_bones`; read
+from the Xbox build, not checked on its own).
+
+Forge's importer (src/skin.rs) is a port of skin.py: tests/assets/skin_dump.py and its `mw2019_xmodel --pose-dump`
+pose a fixed, integer-derived local pose and are identical on all 799 models of the 15 test zones that load.
+
+Still to do: the root step with a parent DObj, the control path, checking the whole chain (animation onto a model by
+bone names) against DObjCalcSkel, and skinning.
 
 ## 6. Forge
 

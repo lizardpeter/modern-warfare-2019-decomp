@@ -7,6 +7,8 @@ The rules and their evidence are in docs/assets/animations.md (section 5). A DOb
 - base_pose(model): DObjCalcBaseAnim (1440A7CE0) for one model, every part bit set.
 - normalize_rot_trans(mats): XAnimNormalizeRotTrans (144106640), with an exact 1/sqrt where the game uses rsqrtss
   (an approximation whose low bits depend on the CPU), so equal to the game's only to that precision.
+- calc_root_bones(model, mats, min_bone): CalcSkelRootBonesNoParentOrDuplicate (Xbox 1418C7DE0; inlined in TU67's
+  callers, so not checked on its own): the same exact normalisation as below, transWeight 2, translation as it is.
 - calc_non_root_bones(model, mats, ...): CalcSkelNonRootBones (1440A6AC0) for one model, in TU67's float32 operation
   order; checked bit for bit against the game's function in the emulator (tests/assets/skin_check.py).
 """
@@ -80,6 +82,20 @@ def _mul(p, l):
     return x, y, z, w
 
 
+def _normalize(c):
+    sq = c[:4] * c[:4]
+    d = (sq[0] + sq[1]) + (sq[2] + sq[3])
+    c[:4] = c[:4] / np.sqrt(d)
+    c[7] = TWO
+
+
+def calc_root_bones(model, mats, min_bone):
+    """Roots of a model without a parent DObj (min_bone is its first bone)."""
+    for b in range(min_bone, min_bone + model.num_roots):
+        _normalize(mats[b])
+    return mats
+
+
 def calc_non_root_bones(model, mats, min_bone, calc_bits, world_bits=None):
     """CalcSkelNonRootBones (1440A6AC0) for the model whose first non-root bone is mats[min_bone]: in bone order,
     for each bone whose calc bit is set, rotation = parent x local (left as it is where its worldCtrl bit is set),
@@ -95,10 +111,7 @@ def calc_non_root_bones(model, mats, min_bone, calc_bits, world_bits=None):
         c = mats[b]
         if not (world_bits and bit(world_bits, b)):
             c[0], c[1], c[2], c[3] = _mul(p, c)
-        sq = c[:4] * c[:4]
-        d = (sq[0] + sq[1]) + (sq[2] + sq[3])
-        c[:4] = c[:4] / np.sqrt(d)
-        c[7] = TWO
+        _normalize(c)
         s = ONE if bit(model.no_scale_bits, b) else model.scale
         tx = s * c[4] + model.trans[k, 0]
         ty = s * c[5] + model.trans[k, 1]

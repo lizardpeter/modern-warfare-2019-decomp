@@ -23,6 +23,7 @@ Rules (as in ghosts-decomp):
   | CASC install, `.xpak` | `casc.rs`, `xpak.rs` | same file list, identical files and items |
   | animations (`xanim.py`) | `xanim.rs` | 440 animations, 7 times, 3 modes and root motion (xanim_dump.py) |
   | models and skeletons (`xmodel.py`) | `xmodel.rs` | 470 surface sets, 846 skeletons (xmodel_dump.py) |
+  | posing (`skin.py`) | `skin.rs` | 799 models posed (skin_dump.py); skin.py itself checked against the game (skin_check.py) |
 
 ## Where the data is
 

@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Print a SHA-256 per xmodel of tools/assets/skin.py posing a fixed local pose, for comparing a port with it.
+
+    python3 tests/assets/skin_dump.py <zone.ff> <oo2core_7_win64.dll> [--fp <zone.fp>]
+
+The pose is the model's base pose with, for non-root bone k, ((7k mod 13) - 6) / 20 added to each rotation
+component and translation offsets ((11k + 5j mod 17) - 8) / 4 (j the axis); roots [1, r mod 3, -1, 2] with
+translation [r, -r, 2r] (r the root's index). Then calc_root_bones and calc_non_root_bones with every non-root calc
+bit set. Integer-derived values so that a port builds the same inputs exactly. Each line is `name, bones, digest` of
+the float32 bits of the posed array. Forge's port (lizardpeter/Rust-test, asset_import/importers/mw2019/src/skin.rs)
+prints the same lines with `mw2019_xmodel <zone.ff> --pose-dump`.
+"""
+import argparse
+import hashlib
+import struct
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "assets"))
+sys.path.insert(0, str(ROOT / "tools" / "assets" / "loaders"))
+import fastfile_patch  # noqa: E402
+import load  # noqa: E402
+import skin  # noqa: E402
+import zone  # noqa: E402
+from oodle import Oodle  # noqa: E402
+
+F32 = np.float32
+
+
+def fixed_pose(model):
+    m = skin.base_pose(model)
+    nr, nb = model.num_roots, model.num_bones
+    for r in range(nr):
+        m[r, :4] = [F32(1), F32(r % 3), F32(-1), F32(2)]
+        m[r, 4:7] = [F32(r), F32(-r), F32(2 * r)]
+    for k in range(nb - nr):
+        m[nr + k, :4] += F32((7 * k) % 13 - 6) / F32(20)
+        for j in range(3):
+            m[nr + k, 4 + j] = F32((11 * k + 5 * j) % 17 - 8) / F32(4)
+    return m
+
+
+def all_bits(lo, hi):
+    words = [0] * 8
+    for i in range(lo, hi):
+        words[i >> 5] |= 0x80000000 >> (i & 31)
+    return struct.pack("<8I", *words)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("zone")
+    ap.add_argument("oodle")
+    ap.add_argument("--fp")
+    args = ap.parse_args()
+    ff = open(args.zone, "rb").read()
+    oodle = Oodle(args.oodle)
+    if args.fp:
+        fp = open(args.fp, "rb").read()
+        z = load.ZoneLoad(fastfile_patch.patched(ff, fp, oodle), fastfile_patch.patch_header(fp)[1])
+    else:
+        z = load.ZoneLoad(zone.decompress(ff, oodle), ff[:0x88])
+    z.load()
+    for t, hd, _ in z.assets:
+        if z.types[t][0] != "xmodel":
+            continue
+        model = skin.read_model(z.mem.read, hd)
+        if model.num_bones == 0:
+            continue
+        m = fixed_pose(model)
+        skin.calc_root_bones(model, m, 0)
+        skin.calc_non_root_bones(model, m, model.num_roots, all_bits(model.num_roots, model.num_bones))
+        print(f"{z.name(hd)}\t{model.num_bones}\t{hashlib.sha256(m.tobytes()).hexdigest()}")
+
+
+if __name__ == "__main__":
+    main()
