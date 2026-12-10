@@ -191,8 +191,28 @@ quaternion x, y, z, w, translation x, y, z, transWeight.
    (R_SkinSceneDObjModels), and skinning runs as compute work (R_AddSkinningComputeCmds, R_ExecuteSkinningComputeCmds,
    R_GenerateGPArgsForSkinnedBatch): on PC the bone dual quaternions are built and blended in a compute shader, which
    is not yet decoded. The expected construction is the usual one, skin = posed × bind⁻¹ (q = q_pose · q̄_base,
-   t = t_pose − q t_base, dual = ½ (t, 0) q), *unverified*. Linear blending of matrices, which Forge's engine does
-   today, differs visibly from this at twisting joints (wrists, forearms, neck).
+   t = t_pose − q t_base, dual = ½ (t, 0) q), *unverified*. Linear blending of matrices differs visibly from this at
+   twisting joints (wrists, forearms, neck); Forge's engine has both (a mesh's `SkinningMethod`) and up to 8
+   influences per vertex.
+
+**Roots attached to a parent** (checked). CalcSkelRootBonesWithParent (1440A72C0)(model, skel, minBoneIndex,
+parentBone, attached, offset, rotation, calcPartBits, controlPartBits, worldControlPartBits) poses the model's
+numRoots bones from minBoneIndex (calc bits walked as above) under bone `parentBone` of the same DSkel:
+- rotation = parent × local, the same product as the non-root step (left as it is where the worldControl bit is
+  set; through the DObj's first matrix where the control bit is set, not covered), normalised exactly, transWeight 2;
+- translation t = s × local translation (s as above; roots have no base translation), or (offset + local) × s when
+  `attached` is set; carried into the parent's space with a = tw·px, f17 = tw·py, f20 = pw·f17, f21 = f17·py,
+  g = (tw·pz)·pz, e = pw·(tw·pz), paired as the machine code adds them (1440A7805.., 1440A7AB4..):
+  x = ((1 − (g + f21))·tx + (py·a − e)·ty) + ((pz·a + f20)·tz + ptx),
+  y = ((1 − (a·px + g))·ty + (py·a + e)·tx) + ((f17·pz − pw·a)·tz + pty),
+  z = ((pz·a − f20)·tx + (f17·pz + pw·a)·ty) + ((1 − (a·px + f21))·tz + ptz);
+- when attached, the rotation r is then turned by `rotation` a: x = ((aw·rx + ax·rw) + az·ry) − ay·rz,
+  y = ((ay·rw − az·rx) + aw·ry) + ax·rz, z = ((ay·rx + az·rw) − ax·ry) + aw·rz, w = ((aw·rw − ax·rx) − ay·ry) − az·rz,
+  and normalised exactly again (transWeight 2). The translation is not turned by a.
+
+skin.py `calc_root_bones_with_parent` follows this; skin_check.py runs the game's function on every model's roots
+of the gun course under a random parent bone, with and without the attachment and with no and half the worldControl
+bits set: **all 2,884 poses identical bit for bit**.
 
 The no-parent root step (Xbox CalcSkelRootBonesNoParentOrDuplicate, 1418C7DE0; inlined in TU67) normalises each
 root's rotation the same exact way, sets transWeight 2 and keeps the translation (skin.py `calc_root_bones`).
@@ -207,7 +227,7 @@ per-model bone offsets.
 Forge's importer (src/skin.rs) is a port of skin.py: tests/assets/skin_dump.py and its `mw2019_xmodel --pose-dump`
 pose a fixed, integer-derived local pose and are identical on all 799 models of the 15 test zones that load.
 
-Still to do: the root step with a parent DObj, the control path, the animated chain (DObjCalcSkel, which needs an
+Still to do: the control path, the animated chain (DObjCalcSkel, which needs an
 XAnimTree: the animation onto the model by bone names), and skinning.
 
 ## 6. Forge

@@ -8,6 +8,9 @@ random root matrices, every non-root calc bit set; once with no worldCtrl bits a
 set. The game's function runs in the emulator on that pose (a DSkel whose `mat` is the array) and its result must
 equal calc_non_root_bones's bit for bit.
 
+Then CalcSkelRootBonesWithParent (1440A72C0) on every model's roots, attached to a random parent bone: without and
+with an attachment offset and rotation, and with no worldCtrl bits and with a random half of them set.
+
 Then the whole base skeleton: DObjCalcBaseSkel (1440A7F20) on a DObj of one model, and of each model with the next
 (two models, neither attached to the other), every part bit set, no duplicate parts or client bones. It must equal,
 model by model, skin.py's base_pose, calc_root_bones and calc_non_root_bones.
@@ -28,6 +31,7 @@ import zone_emu  # noqa: E402
 from oodle import Oodle  # noqa: E402
 
 CALC_SKEL_NON_ROOT_BONES = 0x1440A6AC0
+CALC_SKEL_ROOT_BONES_WITH_PARENT = 0x1440A72C0
 DOBJ_CALC_BASE_SKEL = 0x1440A7F20
 SL_TABLE = 0x153C5F608   # the script-string table pointer 143BC0E60 reads (DObjGetDuplicateParts' lookup)
 F32 = np.float32
@@ -109,6 +113,51 @@ def main():
                           f"game {want[bad[0]]} ours {got[bad[0]]}")
     print(f"{models} models, {checked} poses, {failed} differ")
 
+    # roots attached to a parent bone (bone 0 of the array; the model's bones follow it)
+    off_at, rot_at = scratch + 0x10400, scratch + 0x10500
+    attached = attached_failed = 0
+    for t, h, _ in emu.assets:
+        if emu.types[t][0] != "xmodel":
+            continue
+        model = skin.read_model(read, h)
+        nr = model.num_roots
+        if nr == 0 or model.num_bones + 1 > 250:
+            continue
+        for attach in (False, True):
+            for world_share in (0.0, 0.5):
+                parent = np.zeros(8, F32)
+                q = rng.normal(size=4).astype(F32)
+                parent[:4] = q / np.linalg.norm(q).astype(F32)
+                parent[4:7] = rng.uniform(-50, 50, 3).astype(F32)
+                parent[7] = F32(2.0)
+                mats = np.vstack([parent, pose(model, rng)])
+                roots = range(1, 1 + nr)
+                world = [b for b in roots if rng.random() < world_share]
+                calc_b, world_b = bits(roots), bits(world)
+                offset = rng.uniform(-10, 10, 3).astype(F32)
+                rq = rng.normal(size=4).astype(F32)
+                rotation = rq / np.linalg.norm(rq).astype(F32)
+                mu.mem_write(mats_at, mats.tobytes())
+                mu.mem_write(skel_at, b"\0" * 0x88 + struct.pack("<Q", mats_at))
+                mu.mem_write(calc_at, calc_b)
+                mu.mem_write(ctrl_at, bits([]))
+                mu.mem_write(world_at, world_b)
+                mu.mem_write(off_at, offset.tobytes())
+                mu.mem_write(rot_at, rotation.tobytes())
+                emu.call(CALC_SKEL_ROOT_BONES_WITH_PARENT, h, skel_at, 1, 0, int(attach), off_at, rot_at,
+                         calc_at, ctrl_at, world_at)
+                want = np.frombuffer(read(mats_at, 0x20 * len(mats)), dtype=F32).reshape(-1, 8)
+                got = skin.calc_root_bones_with_parent(model, mats.copy(), 1, 0, calc_b, world_b if world else None,
+                                                       offset if attach else None, rotation if attach else None)
+                attached += 1
+                if want.tobytes() != got.tobytes():
+                    attached_failed += 1
+                    if attached_failed <= 10:
+                        bad = np.nonzero((want.view(np.uint32) != got.view(np.uint32)).any(1))[0]
+                        print(f"{emu.name(h)} attached (offset {attach}, worldCtrl {len(world)}): {len(bad)} bones "
+                              f"differ, first {bad[0]}: game {want[bad[0]]} ours {got[bad[0]]}")
+    print(f"{attached} attached poses, {attached_failed} differ")
+
     # the whole base skeleton, on real DObjs
     dup_at, obj_at, base_mats_at = scratch + 0x11000, scratch + 0x12000, scratch + 0x13000
     mu.mem_write(dup_at, b"\0" * 0x800)
@@ -148,7 +197,7 @@ def main():
                 print(f"DObj {[emu.name(h) for h, _ in g]}: {len(bad)} of {total} bones differ, first {bad[0]}: "
                       f"game {want[bad[0]]} ours {got[bad[0]]}")
     print(f"{objs} DObjs (single models and pairs), {obj_failed} differ")
-    sys.exit(1 if failed or obj_failed else 0)
+    sys.exit(1 if failed or attached_failed or obj_failed else 0)
 
 
 if __name__ == "__main__":

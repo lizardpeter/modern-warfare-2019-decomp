@@ -9,6 +9,8 @@ The rules and their evidence are in docs/assets/animations.md (section 5). A DOb
   (an approximation whose low bits depend on the CPU), so equal to the game's only to that precision.
 - calc_root_bones(model, mats, min_bone): CalcSkelRootBonesNoParentOrDuplicate (Xbox 1418C7DE0; inlined in TU67's
   callers, so not checked on its own): the same exact normalisation as below, transWeight 2, translation as it is.
+- calc_root_bones_with_parent(model, mats, ...): CalcSkelRootBonesWithParent (1440A72C0): roots attached to a
+  bone of a parent DObj, optionally through an attachment offset and rotation; checked bit for bit in the emulator.
 - calc_non_root_bones(model, mats, ...): CalcSkelNonRootBones (1440A6AC0) for one model, in TU67's float32 operation
   order; checked bit for bit against the game's function in the emulator (tests/assets/skin_check.py).
 """
@@ -93,6 +95,52 @@ def calc_root_bones(model, mats, min_bone):
     """Roots of a model without a parent DObj (min_bone is its first bone)."""
     for b in range(min_bone, min_bone + model.num_roots):
         _normalize(mats[b])
+    return mats
+
+
+def _carry(p, tx, ty, tz):
+    """t (already scaled) into parent p's space, as 1440A72C0 does it (1440A7805.., 1440A7AB4..): products in this
+    order, sums paired as the machine code adds them."""
+    px, py, pz, pw, tw = p[0], p[1], p[2], p[3], p[7]
+    f17 = tw * py
+    f20 = pw * f17
+    f21 = f17 * py
+    a = tw * px
+    g = (tw * pz) * pz
+    e = pw * (tw * pz)
+    x = ((ONE - (g + f21)) * tx + (py * a - e) * ty) + ((pz * a + f20) * tz + p[4])
+    y = ((ONE - (a * px + g)) * ty + (py * a + e) * tx) + ((f17 * pz - pw * a) * tz + p[5])
+    z = ((pz * a - f20) * tx + (f17 * pz + pw * a) * ty) + ((ONE - (a * px + f21)) * tz + p[6])
+    return x, y, z
+
+
+def calc_root_bones_with_parent(model, mats, min_bone, parent, calc_bits, world_bits=None, offset=None, rotation=None):
+    """CalcSkelRootBonesWithParent (1440A72C0): for each root bone of the model (min_bone its first bone) whose calc
+    bit is set, rotation = parent x local (left as it is where its worldCtrl bit is set), normalised exactly,
+    transWeight 2; translation = scale x local translation (scale 1 where the noScale bit is set) carried into the
+    parent bone's space (mats[parent]). With an attachment (`offset`, a vec3, and `rotation`, a quaternion a), the
+    translation is (offset + local) x scale instead, and the rotation is then turned by a and normalised again. The
+    control path (controlPartBits, through the DObj's first matrix) is not covered."""
+    p = mats[parent]
+    for b in range(min_bone, min_bone + model.num_roots):
+        if not bit(calc_bits, b):
+            continue
+        c = mats[b]
+        if not (world_bits and bit(world_bits, b)):
+            c[0], c[1], c[2], c[3] = _mul(p, c)
+        _normalize(c)
+        s = ONE if bit(model.no_scale_bits, b) else model.scale
+        if offset is None:
+            c[4], c[5], c[6] = _carry(p, s * c[4], s * c[5], s * c[6])
+        else:
+            c[4], c[5], c[6] = _carry(p, (offset[0] + c[4]) * s, (offset[1] + c[5]) * s, (offset[2] + c[6]) * s)
+            ax, ay, az, aw = rotation
+            rx, ry, rz, rw = c[0], c[1], c[2], c[3]
+            c[0] = ((aw * rx + ax * rw) + az * ry) - ay * rz
+            c[1] = ((ay * rw - az * rx) + aw * ry) + ax * rz
+            c[2] = ((ay * rx + az * rw) - ax * ry) + aw * rz
+            c[3] = ((aw * rw - ax * rx) - ay * ry) - az * rz
+            _normalize(c)
     return mats
 
 
