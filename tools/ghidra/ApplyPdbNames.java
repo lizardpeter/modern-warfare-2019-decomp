@@ -123,7 +123,7 @@ public class ApplyPdbNames extends GhidraScript {
 				byVa.computeIfAbsent(c[0], k -> new ArrayList<>()).add(c[2]);
 			}
 		}
-		int funcs = 0, noFunc = 0, mismatch = 0, renamed = 0, failed = 0;
+		int funcs = 0, noFunc = 0, mismatch = 0, renamed = 0, auto = 0, failed = 0;
 		for (Map.Entry<String, List<String>> e : byVa.entrySet()) {
 			monitor.checkCancelled();
 			Function f = getFunctionAt(toAddr(Long.parseLong(e.getKey(), 16)));
@@ -139,9 +139,15 @@ public class ApplyPdbNames extends GhidraScript {
 			funcs++;
 			Set<String> used = new HashSet<>();
 			for (int i = 0; i < names.size(); i++) {
-				String name = names.get(i);
+				if (f.getParameter(i).isAutoParameter()) {
+					auto++; // `this` of a member function: Ghidra names it and allows no rename
+					continue;
+				}
+				// a parameter pack's elements are named <args_0>, <args_1>...: not identifiers
+				String base = names.get(i).replace("<", "").replace(">", "");
+				String name = base;
 				for (int n = 2; !used.add(name); n++) {
-					name = names.get(i) + "_" + n;
+					name = base + "_" + n;
 				}
 				try {
 					f.getParameter(i).setName(name, SourceType.IMPORTED);
@@ -152,7 +158,7 @@ public class ApplyPdbNames extends GhidraScript {
 				}
 			}
 		}
-		println(String.format("PDB parameters: %d functions (%d not found, %d with another parameter count), %d renamed, %d failed",
-			funcs, noFunc, mismatch, renamed, failed));
+		println(String.format("PDB parameters: %d functions (%d not found, %d with another parameter count), %d renamed, %d automatic (this), %d failed",
+			funcs, noFunc, mismatch, renamed, auto, failed));
 	}
 }
