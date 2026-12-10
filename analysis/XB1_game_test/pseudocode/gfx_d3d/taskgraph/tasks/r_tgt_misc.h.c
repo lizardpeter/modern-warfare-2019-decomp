@@ -3233,8 +3233,8 @@ RBT_MBlur_VelocityTileDownsampleHorizontal
     uStack_4c = *(undefined4 *)&(taskInfo->rtGroup).m_colorRts[0].field_0x1c;
     local_28._4_4_ = local_68._4_4_;
     local_28._0_4_ = local_68._0_4_;
-    local_28._12_4_ = local_68._12_4_;
     local_28._8_4_ = local_68._8_4_;
+    local_28._12_4_ = local_68._12_4_;
     local_28._16_4_ = uStack_58;
     local_28._20_4_ = uStack_54;
     local_28._24_4_ = uStack_50;
@@ -3260,8 +3260,8 @@ RBT_MBlur_VelocityTileDownsampleHorizontal
     local_28._4_4_ = local_68._4_4_;
     local_28._0_4_ = local_68._0_4_;
     local_68._0_8_ = gfxContext->source;
-    local_28._12_4_ = local_68._12_4_;
     local_28._8_4_ = local_68._8_4_;
+    local_28._12_4_ = local_68._12_4_;
     local_68._8_8_ = gfxContext->state;
     local_28._16_4_ = uStack_58;
     local_28._20_4_ = uStack_54;
@@ -15260,7 +15260,7 @@ RBT_Perceptual_Downsample
   local_48._24_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_location;
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
   local_28._0_4_ = local_48._0_4_;
-  local_28._4_4_ = local_48._4_4_;
+  local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
   local_28._12_4_ = local_48._12_4_;
   local_28._16_4_ = local_48._16_4_;
@@ -15285,6 +15285,7 @@ RBT_Perceptual_Downsample
                         );
     }
   }
+  local_28._4_4_ = local_48._4_4_;
   local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
   local_48._0_8_ = gfxContext->source;
@@ -22464,7 +22465,6 @@ RBT_SunShadow_BlitCache
       local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
       local_28._4_4_ = local_48._4_4_;
       local_28._0_4_ = local_48._0_4_;
-      local_28._8_4_ = local_48._8_4_;
       local_28._12_4_ = local_48._12_4_;
       local_28._16_4_ = local_48._16_4_;
       local_28._20_4_ = local_48._20_4_;
@@ -22490,8 +22490,8 @@ RBT_SunShadow_BlitCache
       local_28._4_4_ = local_48._4_4_;
       local_28._0_4_ = local_48._0_4_;
       local_48._0_8_ = gfxContext->source;
-      local_28._8_4_ = local_48._8_4_;
       local_28._12_4_ = local_48._12_4_;
+      local_28._8_4_ = local_48._8_4_;
       local_48._8_8_ = gfxContext->state;
       local_28._16_4_ = local_48._16_4_;
       local_28._20_4_ = local_48._20_4_;
@@ -23399,9 +23399,8 @@ RBT_Perceptual_DownsampleCustom
   local_48._24_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_location;
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
   local_28._4_4_ = local_48._4_4_;
-  local_28._0_4_ = local_48._0_4_;
-  local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
+  local_28._12_4_ = local_48._12_4_;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;
   local_28._24_4_ = local_48._24_4_;
@@ -23424,11 +23423,12 @@ RBT_Perceptual_DownsampleCustom
                         );
     }
   }
+  local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
   local_28._0_4_ = local_48._0_4_;
   local_48._0_8_ = gfxContext->source;
-  local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
+  local_28._12_4_ = local_48._12_4_;
   local_48._8_8_ = gfxContext->state;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;
@@ -25678,8 +25678,8 @@ RBT_Perceptual_Downsample_NoDynRes
   local_48._20_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_name + 4);
   local_48._24_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_location;
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
-  local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
+  local_28._0_4_ = local_48._0_4_;
   local_28._8_4_ = local_48._8_4_;
   local_28._12_4_ = local_48._12_4_;
   local_28._16_4_ = local_48._16_4_;
@@ -25706,6 +25706,7 @@ RBT_Perceptual_Downsample_NoDynRes
   }
   local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
+  local_28._0_4_ = local_48._0_4_;
   local_48._0_8_ = gfxContext->source;
   local_28._8_4_ = local_48._8_4_;
   local_28._12_4_ = local_48._12_4_;
@@ -32110,6 +32111,7 @@ RBT_SMAA_FilmicFiltering
   pcStack_d0 = pcStack_130;
   local_c8._4_4_ = local_168._4_4_;
   local_c8._0_4_ = local_168._0_4_;
+  local_c8._4_4_ = local_168._4_4_;
   local_168._0_8_ = gfxContext->source;
   local_c8._8_4_ = local_168._8_4_;
   local_c8._12_4_ = local_168._12_4_;
@@ -46681,8 +46683,8 @@ RBT_Resolve_CopySampleFromMSAA
   uStack_4c = *(undefined4 *)((longlong)&pRVar1[1].m_tracking.m_location + 4);
   local_28._4_4_ = local_68._4_4_;
   local_28._0_4_ = local_68._0_4_;
-  local_28._8_4_ = local_68._8_4_;
   local_28._12_4_ = local_68._12_4_;
+  local_28._8_4_ = local_68._8_4_;
   local_28._16_4_ = uStack_58;
   local_28._20_4_ = uStack_54;
   local_28._24_4_ = uStack_50;
@@ -46708,8 +46710,8 @@ RBT_Resolve_CopySampleFromMSAA
   local_28._4_4_ = local_68._4_4_;
   local_28._0_4_ = local_68._0_4_;
   local_68._0_8_ = gfxContext->source;
-  local_28._8_4_ = local_68._8_4_;
   local_28._12_4_ = local_68._12_4_;
+  local_28._8_4_ = local_68._8_4_;
   local_68._8_8_ = gfxContext->state;
   local_28._16_4_ = uStack_58;
   local_28._20_4_ = uStack_54;
@@ -52384,10 +52386,10 @@ RBT_PostTransResolve_Mask
   local_68._12_4_ = local_108._12_4_;
   local_108._12_4_ = local_e8._12_4_;
   auStack_f8 = auVar3;
-  local_68._24_4_ = auStack_f8._8_4_;
-  local_68._28_4_ = auStack_f8._12_4_;
   local_68._16_4_ = auStack_f8._0_4_;
   local_68._20_4_ = auStack_f8._4_4_;
+  local_68._28_4_ = auStack_f8._12_4_;
+  local_68._24_4_ = auStack_f8._8_4_;
   if ((local_e8._0_4_ & 0xffff) == 0) {
     local_88._16_4_ = *(undefined4 *)&pRVar1[2].m_tracking.m_name;
     local_88._20_4_ = *(undefined4 *)((longlong)&pRVar1[2].m_tracking.m_name + 4);
@@ -54555,9 +54557,9 @@ RBT_PostTransResolve_Vrs
   local_108._12_4_ = local_e8._12_4_;
   auStack_f8 = auVar3;
   local_68._16_4_ = auStack_f8._0_4_;
-  local_68._24_4_ = auStack_f8._8_4_;
   local_68._28_4_ = auStack_f8._12_4_;
   local_68._20_4_ = auStack_f8._4_4_;
+  local_68._24_4_ = auStack_f8._8_4_;
   if ((local_e8._0_4_ & 0xffff) == 0) {
     local_a8._8_4_ = local_e8._8_4_;
     local_a8._16_4_ = *(undefined4 *)&pRVar1[2].m_tracking.m_name;
@@ -82998,8 +83000,10 @@ RBT_CompositeToDisplayAndApplyPostfx
   uStack_124 = local_168._4_4_;
   uStack_120 = RStack_160.m_allocCounter;
   uStack_11c = RStack_160._4_4_;
-  uStack_118 = RStack_160.m_name._0_4_;
+  uStack_120 = RStack_160.m_allocCounter;
   uStack_114 = RStack_160.m_name._4_4_;
+  uStack_118 = RStack_160.m_name._0_4_;
+  uStack_10c = RStack_160.m_location._4_4_;
   uStack_110 = RStack_160.m_location._0_4_;
   uStack_10c = RStack_160.m_location._4_4_;
   if (((uint)local_168 & 0xffff) == 0) {
@@ -83091,8 +83095,10 @@ RBT_CompositeToDisplayAndApplyPostfx
   uStack_124 = local_168._4_4_;
   uStack_120 = RStack_160.m_allocCounter;
   uStack_11c = RStack_160._4_4_;
-  uStack_118 = RStack_160.m_name._0_4_;
+  uStack_120 = RStack_160.m_allocCounter;
   uStack_114 = RStack_160.m_name._4_4_;
+  uStack_118 = RStack_160.m_name._0_4_;
+  uStack_10c = RStack_160.m_location._4_4_;
   uStack_110 = RStack_160.m_location._0_4_;
   uStack_10c = RStack_160.m_location._4_4_;
   if (((uint)local_168 & 0xffff) == 0) {
@@ -83142,8 +83148,8 @@ RBT_CompositeToDisplayAndApplyPostfx
   uStack_120 = RStack_160.m_allocCounter;
   uStack_11c = RStack_160._4_4_;
   RStack_160._0_8_ = uVar6;
-  uStack_118 = RStack_160.m_name._0_4_;
   uStack_114 = RStack_160.m_name._4_4_;
+  uStack_118 = RStack_160.m_name._0_4_;
   RStack_160.m_name = pcVar7;
   uStack_110 = RStack_160.m_location._0_4_;
   uStack_10c = RStack_160.m_location._4_4_;
@@ -86236,8 +86242,8 @@ RBTD_Magnifier_Part1
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
   local_28._4_4_ = local_48._4_4_;
   local_28._0_4_ = local_48._0_4_;
-  local_28._8_4_ = local_48._8_4_;
   local_28._12_4_ = local_48._12_4_;
+  local_28._8_4_ = local_48._8_4_;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;
   local_28._24_4_ = local_48._24_4_;
@@ -86406,8 +86412,9 @@ RBTD_Magnifier_Part2
   local_48._20_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_name + 4);
   local_48._24_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_location;
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
-  local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
+  local_28._0_4_ = local_48._0_4_;
+  local_28._8_4_ = local_48._8_4_;
   local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
   local_28._16_4_ = local_48._16_4_;
@@ -86432,8 +86439,8 @@ RBTD_Magnifier_Part2
                         );
     }
   }
-  local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
+  local_28._0_4_ = local_48._0_4_;
   local_48._0_8_ = gfxContext->source;
   local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
@@ -86581,8 +86588,8 @@ RBT_DroneCamera_DownsampleBayerDebayer
   local_48._20_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_name + 4);
   local_48._24_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_location;
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
-  local_28._4_4_ = local_48._4_4_;
   local_28._0_4_ = local_48._0_4_;
+  local_28._4_4_ = local_48._4_4_;
   local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
   local_28._16_4_ = local_48._16_4_;
@@ -86607,8 +86614,8 @@ RBT_DroneCamera_DownsampleBayerDebayer
                         );
     }
   }
-  local_28._4_4_ = local_48._4_4_;
   local_28._0_4_ = local_48._0_4_;
+  local_28._4_4_ = local_48._4_4_;
   local_48._0_8_ = gfxContext->source;
   local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
@@ -86760,8 +86767,8 @@ RBT_DroneCamera_ChromaSubsampling
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
   local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
-  local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
+  local_28._12_4_ = local_48._12_4_;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;
   local_28._24_4_ = local_48._24_4_;
@@ -86787,8 +86794,8 @@ RBT_DroneCamera_ChromaSubsampling
   local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
   local_48._0_8_ = gfxContext->source;
-  local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
+  local_28._12_4_ = local_48._12_4_;
   local_48._8_8_ = gfxContext->state;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;

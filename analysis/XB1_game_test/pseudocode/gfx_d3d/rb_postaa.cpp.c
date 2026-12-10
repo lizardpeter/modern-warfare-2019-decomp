@@ -1699,9 +1699,9 @@ LAB_1423f77df:
   auVar9._0_8_ = (pRVar14->m_tracking).m_name;
   auVar9._8_8_ = (pRVar14->m_tracking).m_location;
   local_280.m_tracking.m_name._0_4_ = auStack_2b8._0_4_;
+  local_280.m_tracking.m_location._0_4_ = auStack_2b8._8_4_;
   local_280.m_tracking.m_name._4_4_ = auStack_2b8._4_4_;
   local_280.m_tracking.m_location._4_4_ = auStack_2b8._12_4_;
-  local_280.m_tracking.m_location._0_4_ = auStack_2b8._8_4_;
   auStack_2b8 = auVar9;
   local_280._0_4_ = local_2c8._0_4_;
   local_280._4_4_ = local_2c8._4_4_;

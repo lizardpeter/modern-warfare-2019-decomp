@@ -1,18 +1,18 @@
-2026-12-10 07:28:53 INFO  (LoggingInitialization) Using log config file: jar:file:/opt/ghidra/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml  
-2026-12-10 07:28:53 INFO  (LoggingInitialization) Using log file: /tmp/out/decompile-3.log  
-2026-12-10 07:28:53 DEBUG (GhidraObjectInputFilter) Including serial input filter: FileSystem/data/client.rmi.serial.filter  
-2026-12-10 07:28:53 INFO  (Preferences) Loading user preferences: /home/runner/.config/ghidra/ghidra_12.1.4_PUBLIC/preferences  
-2026-12-10 07:28:53 INFO  (ClassSearcher) Searching for classes...  
-2026-12-10 07:28:54 INFO  (ClassSearcher) Class search complete (951 ms)  
-2026-12-10 07:28:55 INFO  (DefaultSSLContextInitializer) Initializing SSL Context  
-2026-12-10 07:28:55 INFO  (SecureRandomFactory) Initializing Random Number Generator...  
-2026-12-10 07:28:55 INFO  (SecureRandomFactory) Random Number Generator initialization complete: NativePRNGNonBlocking  
-2026-12-10 07:28:55 INFO  (DefaultTrustManagerFactory) Trust manager disabled, cacerts have not been set  
-2026-12-10 07:28:56 INFO  (FileCacheMaintenanceDaemon) Starting cache cleanup: /var/tmp/runner-ghidra/fscache2  
-2026-12-10 07:28:56 INFO  (FileCacheMaintenanceDaemon) Finished cache cleanup, estimated storage used: 0  
-2026-12-10 07:28:56 INFO  (AnalyzeHeadless) Headless startup complete (4015 ms)  
-2026-12-10 07:28:56 INFO  (ClassSearcher) Class searcher loaded 59 extension points (20 false positives)  
-2026-12-10 07:28:56 INFO  (HeadlessAnalyzer) HEADLESS Script Paths:
+2026-12-10 09:45:09 INFO  (LoggingInitialization) Using log config file: jar:file:/opt/ghidra/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml  
+2026-12-10 09:45:09 INFO  (LoggingInitialization) Using log file: /tmp/out/decompile-3.log  
+2026-12-10 09:45:09 DEBUG (GhidraObjectInputFilter) Including serial input filter: FileSystem/data/client.rmi.serial.filter  
+2026-12-10 09:45:09 INFO  (Preferences) Loading user preferences: /home/runner/.config/ghidra/ghidra_12.1.4_PUBLIC/preferences  
+2026-12-10 09:45:09 INFO  (ClassSearcher) Searching for classes...  
+2026-12-10 09:45:10 INFO  (ClassSearcher) Class search complete (895 ms)  
+2026-12-10 09:45:11 INFO  (DefaultSSLContextInitializer) Initializing SSL Context  
+2026-12-10 09:45:11 INFO  (SecureRandomFactory) Initializing Random Number Generator...  
+2026-12-10 09:45:11 INFO  (SecureRandomFactory) Random Number Generator initialization complete: NativePRNGNonBlocking  
+2026-12-10 09:45:11 INFO  (DefaultTrustManagerFactory) Trust manager disabled, cacerts have not been set  
+2026-12-10 09:45:12 INFO  (FileCacheMaintenanceDaemon) Starting cache cleanup: /var/tmp/runner-ghidra/fscache2  
+2026-12-10 09:45:12 INFO  (FileCacheMaintenanceDaemon) Finished cache cleanup, estimated storage used: 0  
+2026-12-10 09:45:12 INFO  (AnalyzeHeadless) Headless startup complete (6029 ms)  
+2026-12-10 09:45:12 INFO  (ClassSearcher) Class searcher loaded 59 extension points (20 false positives)  
+2026-12-10 09:45:13 INFO  (HeadlessAnalyzer) HEADLESS Script Paths:
     /opt/ghidra/Ghidra/Features/SystemEmulation/ghidra_scripts
     /opt/ghidra/Ghidra/Features/GnuDemangler/ghidra_scripts
     /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra
@@ -36,50 +36,50 @@
     /opt/ghidra/Ghidra/Features/FileFormats/ghidra_scripts
     /opt/ghidra/Ghidra/Features/BSim/ghidra_scripts
     /opt/ghidra/Ghidra/Features/BytePatterns/ghidra_scripts  
-2026-12-10 07:28:56 INFO  (HeadlessAnalyzer) HEADLESS: execution starts  
-2026-12-10 07:28:56 INFO  (HeadlessAnalyzer) Opening existing project: /tmp/proj/iw8  
-2026-12-10 07:28:56 DEBUG (DefaultProjectManager) No tools found; Installing default tools  
-2026-12-10 07:28:56 DEBUG (DefaultProjectManager) 	no recent project directories found  
-2026-12-10 07:28:57 INFO  (HeadlessProject) Opening project: /tmp/proj/iw8  
-2026-12-10 07:29:00 INFO  (HeadlessAnalyzer) REPORT: Processing read-only project file: /XB1_game_test.exe  
-2026-12-10 07:29:00 INFO  (HeadlessAnalyzer) REPORT: Execute script: Decompile.java '/tmp/out/decomp-3.jsonl' '3' '6' '90'   
-2026-12-10 07:29:05 INFO  (HeadlessAnalyzer) SCRIPT: /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra/Decompile.java  
-2026-12-10 07:29:05 INFO  (GhidraScript) Decompile.java> shard 3: 193760 exception-directory entries  
-2026-12-10 07:29:41 INFO  (GhidraScript) Decompile.java> shard 3: 1000 ok, 0 failed, 22 skipped, 35s  
-2026-12-10 07:30:10 INFO  (GhidraScript) Decompile.java> shard 3: 2000 ok, 0 failed, 22 skipped, 64s  
-2026-12-10 07:30:27 INFO  (GhidraScript) Decompile.java> shard 3: 3000 ok, 0 failed, 22 skipped, 82s  
-2026-12-10 07:30:36 INFO  (GhidraScript) Decompile.java> shard 3: 4000 ok, 0 failed, 22 skipped, 91s  
-2026-12-10 07:30:46 INFO  (GhidraScript) Decompile.java> shard 3: 5000 ok, 0 failed, 22 skipped, 101s  
-2026-12-10 07:31:01 INFO  (GhidraScript) Decompile.java> shard 3: 6000 ok, 0 failed, 22 skipped, 116s  
-2026-12-10 07:31:32 INFO  (GhidraScript) Decompile.java> shard 3: 7000 ok, 0 failed, 22 skipped, 146s  
-2026-12-10 07:31:40 WARN  (DecompileCallback) Decompiling 140c537e0: Unable to read bytes at ram:280d00000400  
-2026-12-10 07:32:13 INFO  (GhidraScript) Decompile.java> shard 3: 8000 ok, 0 failed, 22 skipped, 187s  
-2026-12-10 07:34:15 INFO  (GhidraScript) Decompile.java> shard 3: slow 14100BFF0 90.4s (42968 bytes)  
-2026-12-10 07:34:30 INFO  (GhidraScript) Decompile.java> shard 3: 8999 ok, 1 failed, 22 skipped, 324s  
-2026-12-10 07:35:22 INFO  (GhidraScript) Decompile.java> shard 3: 9999 ok, 1 failed, 22 skipped, 377s  
-2026-12-10 07:35:59 INFO  (GhidraScript) Decompile.java> shard 3: 10999 ok, 1 failed, 22 skipped, 414s  
-2026-12-10 07:36:46 INFO  (GhidraScript) Decompile.java> shard 3: 11999 ok, 1 failed, 22 skipped, 460s  
-2026-12-10 07:37:35 INFO  (GhidraScript) Decompile.java> shard 3: 12999 ok, 1 failed, 22 skipped, 510s  
-2026-12-10 07:38:46 INFO  (GhidraScript) Decompile.java> shard 3: 13999 ok, 1 failed, 22 skipped, 580s  
-2026-12-10 07:39:35 INFO  (GhidraScript) Decompile.java> shard 3: 14997 ok, 3 failed, 22 skipped, 629s  
-2026-12-10 07:40:02 INFO  (GhidraScript) Decompile.java> shard 3: 15997 ok, 3 failed, 22 skipped, 657s  
-2026-12-10 07:40:20 INFO  (GhidraScript) Decompile.java> shard 3: 16994 ok, 6 failed, 22 skipped, 674s  
-2026-12-10 07:40:47 INFO  (GhidraScript) Decompile.java> shard 3: 17994 ok, 6 failed, 22 skipped, 702s  
-2026-12-10 07:41:01 INFO  (GhidraScript) Decompile.java> shard 3: 18992 ok, 8 failed, 22 skipped, 716s  
-2026-12-10 07:41:09 WARN  (DecompileCallback) Decompiling 142cf8c60: Unable to read bytes at ram:20ccccccc  
-2026-12-10 07:41:09 WARN  (DecompileCallback) Decompiling 142cf8c60: Unable to read bytes at ram:20ccccccc  
-2026-12-10 07:41:20 INFO  (GhidraScript) Decompile.java> shard 3: 19992 ok, 8 failed, 22 skipped, 735s  
-2026-12-10 07:41:49 INFO  (GhidraScript) Decompile.java> shard 3: 20992 ok, 8 failed, 22 skipped, 764s  
-2026-12-10 07:42:13 INFO  (GhidraScript) Decompile.java> shard 3: 21990 ok, 10 failed, 22 skipped, 788s  
-2026-12-10 07:42:28 INFO  (GhidraScript) Decompile.java> shard 3: 22989 ok, 11 failed, 22 skipped, 802s  
-2026-12-10 07:43:11 INFO  (GhidraScript) Decompile.java> shard 3: 23989 ok, 11 failed, 22 skipped, 846s  
-2026-12-10 07:43:48 INFO  (GhidraScript) Decompile.java> shard 3: 24989 ok, 11 failed, 22 skipped, 883s  
-2026-12-10 07:44:05 INFO  (GhidraScript) Decompile.java> shard 3: 25989 ok, 11 failed, 22 skipped, 900s  
-2026-12-10 07:44:30 INFO  (GhidraScript) Decompile.java> shard 3: 26988 ok, 12 failed, 22 skipped, 925s  
-2026-12-10 07:44:33 INFO  (GhidraScript) Decompile.java> shard 3: 27988 ok, 12 failed, 22 skipped, 928s  
-2026-12-10 07:44:36 INFO  (GhidraScript) Decompile.java> shard 3: 28988 ok, 12 failed, 22 skipped, 931s  
-2026-12-10 07:44:39 INFO  (GhidraScript) Decompile.java> shard 3: 29988 ok, 12 failed, 22 skipped, 933s  
-2026-12-10 07:44:42 INFO  (GhidraScript) Decompile.java> shard 3: 30988 ok, 12 failed, 22 skipped, 936s  
-2026-12-10 07:44:44 INFO  (GhidraScript) Decompile.java> shard 3: 31988 ok, 12 failed, 22 skipped, 939s  
-2026-12-10 07:44:48 INFO  (GhidraScript) Decompile.java> shard 3: 32988 ok, 12 failed, 22 skipped, 942s  
-2026-12-10 07:44:51 INFO  (GhidraScript) Decompile.java> shard 3 done: 33411 ok, 12 failed, 22 skipped  
+2026-12-10 09:45:13 INFO  (HeadlessAnalyzer) HEADLESS: execution starts  
+2026-12-10 09:45:13 INFO  (HeadlessAnalyzer) Opening existing project: /tmp/proj/iw8  
+2026-12-10 09:45:13 DEBUG (DefaultProjectManager) No tools found; Installing default tools  
+2026-12-10 09:45:13 DEBUG (DefaultProjectManager) 	no recent project directories found  
+2026-12-10 09:45:13 INFO  (HeadlessProject) Opening project: /tmp/proj/iw8  
+2026-12-10 09:45:15 INFO  (HeadlessAnalyzer) REPORT: Processing read-only project file: /XB1_game_test.exe  
+2026-12-10 09:45:15 INFO  (HeadlessAnalyzer) REPORT: Execute script: Decompile.java '/tmp/out/decomp-3.jsonl' '3' '6' '90'   
+2026-12-10 09:45:18 INFO  (HeadlessAnalyzer) SCRIPT: /home/runner/work/modern-warfare-2019-decomp/modern-warfare-2019-decomp/tools/ghidra/Decompile.java  
+2026-12-10 09:45:18 INFO  (GhidraScript) Decompile.java> shard 3: 193760 exception-directory entries  
+2026-12-10 09:45:53 INFO  (GhidraScript) Decompile.java> shard 3: 1000 ok, 0 failed, 22 skipped, 35s  
+2026-12-10 09:46:18 INFO  (GhidraScript) Decompile.java> shard 3: 2000 ok, 0 failed, 22 skipped, 59s  
+2026-12-10 09:46:32 INFO  (GhidraScript) Decompile.java> shard 3: 3000 ok, 0 failed, 22 skipped, 74s  
+2026-12-10 09:46:40 INFO  (GhidraScript) Decompile.java> shard 3: 4000 ok, 0 failed, 22 skipped, 81s  
+2026-12-10 09:46:49 INFO  (GhidraScript) Decompile.java> shard 3: 5000 ok, 0 failed, 22 skipped, 91s  
+2026-12-10 09:47:02 INFO  (GhidraScript) Decompile.java> shard 3: 6000 ok, 0 failed, 22 skipped, 104s  
+2026-12-10 09:47:28 INFO  (GhidraScript) Decompile.java> shard 3: 7000 ok, 0 failed, 22 skipped, 130s  
+2026-12-10 09:47:36 WARN  (DecompileCallback) Decompiling 140c537e0: Unable to read bytes at ram:280d00000400  
+2026-12-10 09:48:04 INFO  (GhidraScript) Decompile.java> shard 3: 8000 ok, 0 failed, 22 skipped, 166s  
+2026-12-10 09:50:06 INFO  (GhidraScript) Decompile.java> shard 3: slow 14100BFF0 90.3s (42968 bytes)  
+2026-12-10 09:50:18 INFO  (GhidraScript) Decompile.java> shard 3: 8999 ok, 1 failed, 22 skipped, 299s  
+2026-12-10 09:51:06 INFO  (GhidraScript) Decompile.java> shard 3: 9999 ok, 1 failed, 22 skipped, 347s  
+2026-12-10 09:51:38 INFO  (GhidraScript) Decompile.java> shard 3: 10999 ok, 1 failed, 22 skipped, 379s  
+2026-12-10 09:52:16 INFO  (GhidraScript) Decompile.java> shard 3: 11999 ok, 1 failed, 22 skipped, 417s  
+2026-12-10 09:52:58 INFO  (GhidraScript) Decompile.java> shard 3: 12999 ok, 1 failed, 22 skipped, 460s  
+2026-12-10 09:53:58 INFO  (GhidraScript) Decompile.java> shard 3: 13999 ok, 1 failed, 22 skipped, 519s  
+2026-12-10 09:54:37 INFO  (GhidraScript) Decompile.java> shard 3: 14997 ok, 3 failed, 22 skipped, 558s  
+2026-12-10 09:54:59 INFO  (GhidraScript) Decompile.java> shard 3: 15997 ok, 3 failed, 22 skipped, 580s  
+2026-12-10 09:55:14 INFO  (GhidraScript) Decompile.java> shard 3: 16994 ok, 6 failed, 22 skipped, 596s  
+2026-12-10 09:55:38 INFO  (GhidraScript) Decompile.java> shard 3: 17994 ok, 6 failed, 22 skipped, 620s  
+2026-12-10 09:55:51 INFO  (GhidraScript) Decompile.java> shard 3: 18992 ok, 8 failed, 22 skipped, 632s  
+2026-12-10 09:55:57 WARN  (DecompileCallback) Decompiling 142cf8c60: Unable to read bytes at ram:20ccccccc  
+2026-12-10 09:55:57 WARN  (DecompileCallback) Decompiling 142cf8c60: Unable to read bytes at ram:20ccccccc  
+2026-12-10 09:56:06 INFO  (GhidraScript) Decompile.java> shard 3: 19992 ok, 8 failed, 22 skipped, 647s  
+2026-12-10 09:56:29 INFO  (GhidraScript) Decompile.java> shard 3: 20992 ok, 8 failed, 22 skipped, 671s  
+2026-12-10 09:56:48 INFO  (GhidraScript) Decompile.java> shard 3: 21990 ok, 10 failed, 22 skipped, 689s  
+2026-12-10 09:56:59 INFO  (GhidraScript) Decompile.java> shard 3: 22989 ok, 11 failed, 22 skipped, 701s  
+2026-12-10 09:57:42 INFO  (GhidraScript) Decompile.java> shard 3: 23989 ok, 11 failed, 22 skipped, 743s  
+2026-12-10 09:58:15 INFO  (GhidraScript) Decompile.java> shard 3: 24989 ok, 11 failed, 22 skipped, 777s  
+2026-12-10 09:58:31 INFO  (GhidraScript) Decompile.java> shard 3: 25989 ok, 11 failed, 22 skipped, 792s  
+2026-12-10 09:58:58 INFO  (GhidraScript) Decompile.java> shard 3: 26988 ok, 12 failed, 22 skipped, 819s  
+2026-12-10 09:59:01 INFO  (GhidraScript) Decompile.java> shard 3: 27988 ok, 12 failed, 22 skipped, 823s  
+2026-12-10 09:59:04 INFO  (GhidraScript) Decompile.java> shard 3: 28988 ok, 12 failed, 22 skipped, 825s  
+2026-12-10 09:59:06 INFO  (GhidraScript) Decompile.java> shard 3: 29988 ok, 12 failed, 22 skipped, 828s  
+2026-12-10 09:59:09 INFO  (GhidraScript) Decompile.java> shard 3: 30988 ok, 12 failed, 22 skipped, 830s  
+2026-12-10 09:59:12 INFO  (GhidraScript) Decompile.java> shard 3: 31988 ok, 12 failed, 22 skipped, 833s  
+2026-12-10 09:59:15 INFO  (GhidraScript) Decompile.java> shard 3: 32988 ok, 12 failed, 22 skipped, 837s  
+2026-12-10 09:59:18 INFO  (GhidraScript) Decompile.java> shard 3 done: 33411 ok, 12 failed, 22 skipped  

@@ -983,8 +983,8 @@ int __cdecl BDF_Size_Request(FT_SizeRec_ *size,FT_Size_RequestRec_ *req)
 
 
 // 1430F89F0  BDF_Glyph_Load  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdfdrivr.c:660)
-// decompile failed: 
-Low-level Error: Free varnode has multiple descendants
+// decompile failed: Exception while decompiling 1430f89f0: Decompiler process died
+
 
 // 1430FB590  _bdf_readstream  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/bdf/bdflib.c:668)
 
