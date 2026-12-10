@@ -136,7 +136,7 @@ animation of the same zones at the same times, weight 0.75, on top of the animat
 evaluations in all three modes, all equal. 3D root rotations and small
 (byte) root translations did not occur in these zones and are unchecked.
 
-## 5. Posing a model (TU67, read from the code; not yet checked in the emulator)
+## 5. Posing a model (TU67; model space checked against the game)
 
 The game poses a model in three steps, as Ghosts does, with two IW8 differences in how rotations are normalised.
 Function names are the Xbox One PDB's (XB1_game_test, xanim/dobj_skel.cpp and xanim/xanim_calc.cpp); TU67 addresses
@@ -154,20 +154,37 @@ quaternion x, y, z, w, translation x, y, z, transWeight.
    reimplementation reproduces them bit for bit; Ghosts used the 0x5F3759DF approximation with a Newton step, which
    is deterministic. The per-bone accumulate that blends a normalised child into its parent with a hemisphere flip
    (XAnimAccumulateBuffer) is 144100A60; both are called from 144103530.
-2. **Model space.** DObjCalcSkelNoAnim (1440A8890) and DObjCalcBaseSkel (1440A7F20) call CalcSkelNonRootBones
-   (1440A6AC0), CalcSkelRootBonesWithParent (1440A72C0, roots attached to a parent DObj's bone), CalcSkelDuplicateBones
-   (1440A6640, bones taken from another model of the same DObj) and probably CalcSkelClientBones (1440A68E0); the
-   no-parent root step (CalcSkelRootBonesNoParentOrDuplicate on Xbox) is inlined. CalcSkelNonRootBones walks the
-   non-root bones in order (parent = bone − parent list byte, model +0xA0): rotation = parent × local, then
-   **normalised exactly**, `q / sqrtps(q·q)` (the dot product by two `haddps`), and transWeight = 2.0 (Ghosts:
-   2 / |q|², unnormalised). Translation = base translation (model +0xB0, 3 × f32) + scale × the animation's offset,
-   the scale chosen by a part bit (the model's scale, +0x24, or a constant: which is which is *unverified*), then
-   carried into the parent's space by its rotation and added to its translation.
+2. **Model space** (checked). DObjCalcSkelNoAnim (1440A8890) and DObjCalcBaseSkel (1440A7F20) call
+   CalcSkelNonRootBones (1440A6AC0), CalcSkelRootBonesWithParent (1440A72C0, roots attached to a parent DObj's
+   bone), CalcSkelDuplicateBones (1440A6640, bones taken from another model of the same DObj) and probably
+   CalcSkelClientBones (1440A68E0); the no-parent root step (CalcSkelRootBonesNoParentOrDuplicate on Xbox) is
+   inlined. CalcSkelNonRootBones(model, skel, minBoneIndex, calcPartBits, controlPartBits, worldControlPartBits)
+   takes the model's first non-root bone as minBoneIndex and walks the set calc bits (most significant first, bit
+   `0x80000000 >> (bone & 31)` of word `bone >> 5`, cleared as it goes) of bones minBoneIndex to minBoneIndex +
+   numBones − numRootBones; k = bone − minBoneIndex indexes the parent list (+0xA0, distance back) and the base
+   translations (+0xB0). For each bone:
+   - rotation = parent × local, in this order: x = (lx·pw + px·lw + lz·py) − ly·pz, y = (ly·pw − lz·px) + py·lw +
+     pz·lx, z = ((lz·pw + ly·px) − py·lx) + pz·lw, w = ((pw·lw − lx·px) − ly·py) − pz·lz. Left as it is where the
+     bone's worldControl bit is set; composed through the DObj's first matrix where its control bit is set (IK and
+     procedural bones; not covered).
+   - **normalised exactly**: divided by sqrt((x² + y²) + (z² + w²)) (two `haddps`, `sqrtps`, `divps`), and
+     transWeight = 2 (Ghosts: 2 / |q|², unnormalised).
+   - translation t = s × offset + base, s = 1 where the bone's bit in noScalePartBits (+0x58) is set, else the
+     model's scale (+0x24); then carried into the parent's space with a = py·tw, b = px·tw, e = pz·tw·pw, f = b·px,
+     g = pz·tw·pz (tw the parent's transWeight), each component the sum of two pairs:
+     x = ((1 − (g + a·py))·tx + (py·b − e)·ty) + ((a·pw + pz·b)·tz + ptx),
+     y = ((1 − (g + f))·ty + (e + py·b)·tx) + ((pz·a − b·pw)·tz + pty),
+     z = ((pz·a + b·pw)·ty + (pz·b − a·pw)·tx) + ((1 − (a·py + f))·tz + ptz).
+     (Ghidra's pseudocode shows these sums left to right; the machine code at 1440A6FD6–1440A7151 pairs them.)
+
+   tools/assets/skin.py `calc_non_root_bones` follows this; tests/assets/skin_check.py runs the game's function in
+   the emulator on every model of the patched `mp_t_gun_course` (115 models, each with random local rotations and
+   offsets, once without and once with a tenth of the worldControl bits set): **all 230 poses identical bit for
+   bit**. Zones with the older surface layouts (most character and attachment zones) cannot be loaded by TU67's
+   own loaders, so they are not in the emulator check.
 3. **Skinning** is the renderer's (R_SkinXModel and the dual-quaternion blends, as Ghosts); not yet read for TU67.
 
-Still to do: the exact operation order of the translation step and the scale bit, then tools/assets/skin.py and an
-emulator check of each function against it (equal to float rounding where `rsqrtss` is involved, bit for bit
-elsewhere), then Forge.
+Still to do: the root steps (no parent, and with a parent DObj), the control path, and skinning; then Forge.
 
 ## 6. Forge
 
