@@ -6,8 +6,9 @@
 The pose is the model's base pose with, for non-root bone k, ((7k mod 13) - 6) / 20 added to each rotation
 component and translation offsets ((11k + 5j mod 17) - 8) / 4 (j the axis); roots [1, r mod 3, -1, 2] with
 translation [r, -r, 2r] (r the root's index). Then calc_root_bones and calc_non_root_bones with every non-root calc
-bit set. Then the same pose attached: bone 0 a parent [0.5, -0.5, 0.5, 0.5, 3, -4, 5, 2], the model's bones after it,
-calc_root_bones_with_parent with offset [1, -2, 0.5] and rotation [0.5, 0.5, -0.5, 0.5], then calc_non_root_bones.
+bit set. Then the same pose attached: bone 0 a first matrix [0.5, 0.5, 0.5, -0.5, 1, 2, 3, 2], bone 1 a parent
+[0.5, -0.5, 0.5, 0.5, 3, -4, 5, 2], the model's bones after them; calc_root_bones_with_parent with offset [1, -2, 0.5]
+and rotation [0.5, 0.5, -0.5, 0.5], then calc_non_root_bones, both with the control bit set on every even bone.
 Integer-derived values so that a port builds the same inputs exactly. Each line is `name, bones, digest, attached
 digest` of the float32 bits of the posed arrays. Forge's port (lizardpeter/Rust-test, asset_import/importers/mw2019/src/skin.rs)
 prints the same lines with `mw2019_xmodel <zone.ff> --pose-dump`.
@@ -45,11 +46,16 @@ def fixed_pose(model):
     return m
 
 
-def all_bits(lo, hi):
+def all_bits_where(lo, hi, keep):
     words = [0] * 8
     for i in range(lo, hi):
-        words[i >> 5] |= 0x80000000 >> (i & 31)
+        if keep(i):
+            words[i >> 5] |= 0x80000000 >> (i & 31)
     return struct.pack("<8I", *words)
+
+
+def all_bits(lo, hi):
+    return all_bits_where(lo, hi, lambda i: True)
 
 
 def main():
@@ -76,10 +82,12 @@ def main():
         skin.calc_root_bones(model, m, 0)
         skin.calc_non_root_bones(model, m, model.num_roots, all_bits(model.num_roots, model.num_bones))
         nr, nb = model.num_roots, model.num_bones
-        a = np.vstack([np.array([0.5, -0.5, 0.5, 0.5, 3, -4, 5, 2], F32), fixed_pose(model)])
-        skin.calc_root_bones_with_parent(model, a, 1, 0, all_bits(1, 1 + nr), None, np.array([1, -2, 0.5], F32),
-                                         np.array([0.5, 0.5, -0.5, 0.5], F32))
-        skin.calc_non_root_bones(model, a, 1 + nr, all_bits(1 + nr, 1 + nb))
+        a = np.vstack([np.array([[0.5, 0.5, 0.5, -0.5, 1, 2, 3, 2], [0.5, -0.5, 0.5, 0.5, 3, -4, 5, 2]], F32),
+                       fixed_pose(model)])
+        even = all_bits_where(2, 2 + nb, lambda b: b % 2 == 0)
+        skin.calc_root_bones_with_parent(model, a, 2, 1, all_bits(2, 2 + nr), None, np.array([1, -2, 0.5], F32),
+                                         np.array([0.5, 0.5, -0.5, 0.5], F32), even)
+        skin.calc_non_root_bones(model, a, 2 + nr, all_bits(2 + nr, 2 + nb), None, even)
         print(f"{z.name(hd)}\t{nb}\t{hashlib.sha256(m.tobytes()).hexdigest()}\t{hashlib.sha256(a.tobytes()).hexdigest()}")
 
 

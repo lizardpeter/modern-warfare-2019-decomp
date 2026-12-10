@@ -114,19 +114,25 @@ def _carry(p, tx, ty, tz):
     return x, y, z
 
 
-def calc_root_bones_with_parent(model, mats, min_bone, parent, calc_bits, world_bits=None, offset=None, rotation=None):
+def calc_root_bones_with_parent(model, mats, min_bone, parent, calc_bits, world_bits=None, offset=None, rotation=None,
+                                control_bits=None):
     """CalcSkelRootBonesWithParent (1440A72C0): for each root bone of the model (min_bone its first bone) whose calc
     bit is set, rotation = parent x local (left as it is where its worldCtrl bit is set), normalised exactly,
     transWeight 2; translation = scale x local translation (scale 1 where the noScale bit is set) carried into the
     parent bone's space (mats[parent]). With an attachment (`offset`, a vec3, and `rotation`, a quaternion a), the
-    translation is (offset + local) x scale instead, and the rotation is then turned by a and normalised again. The
-    control path (controlPartBits, through the DObj's first matrix) is not covered."""
+    translation is (offset + local) x scale instead, and the rotation is then turned by a and normalised again. Where
+    a root's control bit is set (and its worldCtrl bit is not), the rotation is mats[0] x (local x (mats[0]^-1 x
+    parent)), as in calc_non_root_bones."""
     p = mats[parent]
     for b in range(min_bone, min_bone + model.num_roots):
         if not bit(calc_bits, b):
             continue
         c = mats[b]
-        if not (world_bits and bit(world_bits, b)):
+        if world_bits and bit(world_bits, b):
+            pass
+        elif control_bits and bit(control_bits, b):
+            c[0], c[1], c[2], c[3] = _control(mats[0], p, c)
+        else:
             c[0], c[1], c[2], c[3] = _mul(p, c)
         _normalize(c)
         s = ONE if bit(model.no_scale_bits, b) else model.scale
@@ -144,12 +150,36 @@ def calc_root_bones_with_parent(model, mats, min_bone, parent, calc_bits, world_
     return mats
 
 
-def calc_non_root_bones(model, mats, min_bone, calc_bits, world_bits=None):
+def _mul_right(l, q):
+    """local x q, as 1440A6AC0's control path orders it."""
+    lx, ly, lz, lw = l[0], l[1], l[2], l[3]
+    qx, qy, qz, qw = q
+    x = ((lw * qx + lx * qw) + ly * qz) - lz * qy
+    y = ((lw * qy - lx * qz) + ly * qw) + lz * qx
+    z = ((lw * qz + lx * qy) - ly * qx) + lz * qw
+    w = ((lw * qw - lx * qx) - ly * qy) - lz * qz
+    return x, y, z, w
+
+
+def _control(m, p, c):
+    """The control path's rotation: m x (local x (m^-1 x parent)), m the DSkel's first matrix (1440A6AC0)."""
+    mx, my, mz, mw = m[0], m[1], m[2], m[3]
+    px, py, pz, pw = p[0], p[1], p[2], p[3]
+    q = (((px * mw - mx * pw) - pz * my) + py * mz,
+         ((pz * mx + py * mw) - my * pw) - mz * px,
+         ((pz * mw - py * mx) + my * px) - mz * pw,
+         (mz * pz + py * my) + (mx * px + pw * mw))  # paired as 1440A6DE8..1440A6E16 adds them
+    return _mul(m, _mul_right(c, q))
+
+
+def calc_non_root_bones(model, mats, min_bone, calc_bits, world_bits=None, control_bits=None):
     """CalcSkelNonRootBones (1440A6AC0) for the model whose first non-root bone is mats[min_bone]: in bone order,
     for each bone whose calc bit is set, rotation = parent x local (left as it is where its worldCtrl bit is set),
     normalised exactly ((x^2 + y^2) + (z^2 + w^2), sqrt, divide), transWeight 2; translation = scale x offset + base
     translation (scale 1 where the model's noScale bit is set), carried into the parent's space. `calc_bits` and
-    `world_bits` are part-bit arrays (bytes of u32 words). The control path (controlPartBits) is not covered."""
+    `world_bits` are part-bit arrays (bytes of u32 words). Where a bone's control bit is set (and its worldCtrl bit is
+    not), the rotation is mats[0] x (local x (mats[0]^-1 x parent)) instead, mats[0] the DSkel's first matrix: the
+    local rotation is applied in the frame of the DObj's first bone."""
     n = model.num_bones - model.num_roots
     for k in range(n):
         b = min_bone + k
@@ -157,7 +187,11 @@ def calc_non_root_bones(model, mats, min_bone, calc_bits, world_bits=None):
             continue
         p = mats[b - model.parent_list[k]]
         c = mats[b]
-        if not (world_bits and bit(world_bits, b)):
+        if world_bits and bit(world_bits, b):
+            pass
+        elif control_bits and bit(control_bits, b):
+            c[0], c[1], c[2], c[3] = _control(mats[0], p, c)
+        else:
             c[0], c[1], c[2], c[3] = _mul(p, c)
         _normalize(c)
         s = ONE if bit(model.no_scale_bits, b) else model.scale

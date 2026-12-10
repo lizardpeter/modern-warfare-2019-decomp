@@ -179,8 +179,8 @@ quaternion x, y, z, w, translation x, y, z, transWeight.
 
    tools/assets/skin.py `calc_non_root_bones` follows this; tests/assets/skin_check.py runs the game's function in
    the emulator on every model of the patched `mp_t_gun_course` (115 models, each with random local rotations and
-   offsets, once without and once with a tenth of the worldControl bits set): **all 230 poses identical bit for
-   bit**. Zones with the older surface layouts (most character and attachment zones) cannot be loaded by TU67's
+   offsets, with and without a tenth of the worldControl bits and with and without control bits set, below): **all
+   460 poses identical bit for bit**. Zones with the older surface layouts (most character and attachment zones) cannot be loaded by TU67's
    own loaders, so they are not in the emulator check.
 3. **Skinning is dual-quaternion blending, up to 8 bones per vertex** (from the Xbox PDB's names; TU67's own code for
    it is not yet read). gfx_d3d/r_model_skin.cpp has one CPU skinner per influence count,
@@ -199,7 +199,7 @@ quaternion x, y, z, w, translation x, y, z, transWeight.
 parentBone, attached, offset, rotation, calcPartBits, controlPartBits, worldControlPartBits) poses the model's
 numRoots bones from minBoneIndex (calc bits walked as above) under bone `parentBone` of the same DSkel:
 - rotation = parent × local, the same product as the non-root step (left as it is where the worldControl bit is
-  set; through the DObj's first matrix where the control bit is set, not covered), normalised exactly, transWeight 2;
+  set; the control path below where the control bit is set), normalised exactly, transWeight 2;
 - translation t = s × local translation (s as above; roots have no base translation), or (offset + local) × s when
   `attached` is set; carried into the parent's space with a = tw·px, f17 = tw·py, f20 = pw·f17, f21 = f17·py,
   g = (tw·pz)·pz, e = pw·(tw·pz), paired as the machine code adds them (1440A7805.., 1440A7AB4..):
@@ -211,8 +211,18 @@ numRoots bones from minBoneIndex (calc bits walked as above) under bone `parentB
   and normalised exactly again (transWeight 2). The translation is not turned by a.
 
 skin.py `calc_root_bones_with_parent` follows this; skin_check.py runs the game's function on every model's roots
-of the gun course under a random parent bone, with and without the attachment and with no and half the worldControl
-bits set: **all 2,884 poses identical bit for bit**.
+of the gun course under a random parent bone, with and without the attachment and the worldControl and control bits:
+**all 5,768 poses identical bit for bit**.
+
+**The control path** (checked). In both steps, where a bone's controlPartBits bit is set and its worldControl bit is
+not, the rotation is m × (local × (m⁻¹ × parent)), m the rotation of the DSkel's first matrix: the local rotation is
+applied in the frame of the DObj's first bone. With q = m⁻¹ × parent:
+qx = ((px·mw − mx·pw) − pz·my) + py·mz, qy = ((pz·mx + py·mw) − my·pw) − mz·px,
+qz = ((pz·mw − py·mx) + my·px) − mz·pw, qw = (mz·pz + py·my) + (mx·px + pw·mw) (paired as 1440A6DE8..1440A6E16
+adds them); local × q: x = ((lw·qx + lx·qw) + ly·qz) − lz·qy, y = ((lw·qy − lx·qz) + ly·qw) + lz·qx,
+z = ((lw·qz + lx·qy) − ly·qx) + lz·qw, w = ((lw·qw − lx·qx) − ly·qy) − lz·qz; then m × that with the non-root product.
+The translation is unchanged. skin_check.py sets random control bits in both steps (460 non-root poses, half of
+them with control bits): all identical.
 
 The no-parent root step (Xbox CalcSkelRootBonesNoParentOrDuplicate, 1418C7DE0; inlined in TU67) normalises each
 root's rotation the same exact way, sets transWeight 2 and keeps the translation (skin.py `calc_root_bones`).
@@ -226,9 +236,10 @@ per-model bone offsets.
 
 Forge's importer (src/skin.rs) is a port of skin.py: tests/assets/skin_dump.py and its `mw2019_xmodel --pose-dump`
 pose a fixed, integer-derived local pose, on its own and attached under a parent bone with an offset and rotation
-(calc_root_bones_with_parent), and are identical on all 799 models of the 15 test zones that load.
+(calc_root_bones_with_parent) with the control bit on every even bone, and are identical on all 799 models of the
+15 test zones that load.
 
-Still to do: the control path, the animated chain (DObjCalcSkel, which needs an
+Still to do: the animated chain (DObjCalcSkel, which needs an
 XAnimTree: the animation onto the model by bone names), and skinning.
 
 ## 6. Forge

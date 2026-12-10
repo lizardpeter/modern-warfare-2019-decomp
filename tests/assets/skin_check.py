@@ -9,7 +9,7 @@ set. The game's function runs in the emulator on that pose (a DSkel whose `mat` 
 equal calc_non_root_bones's bit for bit.
 
 Then CalcSkelRootBonesWithParent (1440A72C0) on every model's roots, attached to a random parent bone: without and
-with an attachment offset and rotation, and with no worldCtrl bits and with a random half of them set.
+with an attachment offset and rotation, with and without worldCtrl and control bits.
 
 Then the whole base skeleton: DObjCalcBaseSkel (1440A7F20) on a DObj of one model, and of each model with the next
 (two models, neither attached to the other), every part bit set, no duplicate parts or client bones. It must equal,
@@ -91,71 +91,81 @@ def main():
         if nb <= nr:
             continue
         models += 1
-        for world_share in (0.0, 0.1):
+        for world_share, control_share in ((0.0, 0.0), (0.1, 0.0), (0.0, 0.3), (0.1, 0.3)):
             local = pose(model, rng)
             non_root = range(nr, nb)
             world = [b for b in non_root if rng.random() < world_share]
-            calc_b, world_b = bits(non_root), bits(world)
+            control = [b for b in non_root if rng.random() < control_share]
+            calc_b, world_b, ctrl_b = bits(non_root), bits(world), bits(control)
             mu.mem_write(mats_at, local.tobytes())
             mu.mem_write(skel_at, b"\0" * 0x88 + struct.pack("<Q", mats_at))
             mu.mem_write(calc_at, calc_b)
-            mu.mem_write(ctrl_at, bits([]))
+            mu.mem_write(ctrl_at, ctrl_b)
             mu.mem_write(world_at, world_b)
             emu.call(CALC_SKEL_NON_ROOT_BONES, h, skel_at, nr, calc_at, ctrl_at, world_at)
             want = np.frombuffer(read(mats_at, 0x20 * nb), dtype=F32).reshape(-1, 8)
-            got = skin.calc_non_root_bones(model, local.copy(), nr, calc_b, world_b if world else None)
+            got = skin.calc_non_root_bones(model, local.copy(), nr, calc_b, world_b if world else None,
+                                           ctrl_b if control else None)
             checked += 1
             if want.tobytes() != got.tobytes():
                 failed += 1
                 if failed <= 10:
                     bad = np.nonzero((want.view(np.uint32) != got.view(np.uint32)).any(1))[0]
-                    print(f"{emu.name(h)} (worldCtrl {len(world)}): {len(bad)} of {nb} bones differ, first {bad[0]}: "
+                    print(f"{emu.name(h)} (worldCtrl {len(world)}, control {len(control)}): {len(bad)} of {nb} bones differ, first {bad[0]}: "
                           f"game {want[bad[0]]} ours {got[bad[0]]}")
     print(f"{models} models, {checked} poses, {failed} differ")
 
-    # roots attached to a parent bone (bone 0 of the array; the model's bones follow it)
+    # roots attached to a parent bone: bone 0 the DSkel's first matrix (the control path's frame), bone 1 the
+    # parent, the model's bones after them
     off_at, rot_at = scratch + 0x10400, scratch + 0x10500
     attached = attached_failed = 0
+
+    def unit_quat():
+        q = rng.normal(size=4).astype(F32)
+        return q / np.linalg.norm(q).astype(F32)
+
     for t, h, _ in emu.assets:
         if emu.types[t][0] != "xmodel":
             continue
         model = skin.read_model(read, h)
         nr = model.num_roots
-        if nr == 0 or model.num_bones + 1 > 250:
+        if nr == 0 or model.num_bones + 2 > 250:
             continue
         for attach in (False, True):
-            for world_share in (0.0, 0.5):
-                parent = np.zeros(8, F32)
-                q = rng.normal(size=4).astype(F32)
-                parent[:4] = q / np.linalg.norm(q).astype(F32)
-                parent[4:7] = rng.uniform(-50, 50, 3).astype(F32)
-                parent[7] = F32(2.0)
-                mats = np.vstack([parent, pose(model, rng)])
-                roots = range(1, 1 + nr)
+            for world_share, control_share in ((0.0, 0.0), (0.5, 0.0), (0.0, 0.5), (0.3, 0.5)):
+                head = np.zeros((2, 8), F32)
+                for row in head:
+                    row[:4] = unit_quat()
+                    row[4:7] = rng.uniform(-50, 50, 3).astype(F32)
+                    row[7] = F32(2.0)
+                mats = np.vstack([head, pose(model, rng)])
+                roots = range(2, 2 + nr)
                 world = [b for b in roots if rng.random() < world_share]
-                calc_b, world_b = bits(roots), bits(world)
+                control = [b for b in roots if rng.random() < control_share]
+                calc_b, world_b, ctrl_b = bits(roots), bits(world), bits(control)
                 offset = rng.uniform(-10, 10, 3).astype(F32)
-                rq = rng.normal(size=4).astype(F32)
-                rotation = rq / np.linalg.norm(rq).astype(F32)
+                rotation = unit_quat()
                 mu.mem_write(mats_at, mats.tobytes())
                 mu.mem_write(skel_at, b"\0" * 0x88 + struct.pack("<Q", mats_at))
                 mu.mem_write(calc_at, calc_b)
-                mu.mem_write(ctrl_at, bits([]))
+                mu.mem_write(ctrl_at, ctrl_b)
                 mu.mem_write(world_at, world_b)
                 mu.mem_write(off_at, offset.tobytes())
                 mu.mem_write(rot_at, rotation.tobytes())
-                emu.call(CALC_SKEL_ROOT_BONES_WITH_PARENT, h, skel_at, 1, 0, int(attach), off_at, rot_at,
+                emu.call(CALC_SKEL_ROOT_BONES_WITH_PARENT, h, skel_at, 2, 1, int(attach), off_at, rot_at,
                          calc_at, ctrl_at, world_at)
                 want = np.frombuffer(read(mats_at, 0x20 * len(mats)), dtype=F32).reshape(-1, 8)
-                got = skin.calc_root_bones_with_parent(model, mats.copy(), 1, 0, calc_b, world_b if world else None,
-                                                       offset if attach else None, rotation if attach else None)
+                got = skin.calc_root_bones_with_parent(model, mats.copy(), 2, 1, calc_b, world_b if world else None,
+                                                       offset if attach else None, rotation if attach else None,
+                                                       ctrl_b if control else None)
                 attached += 1
                 if want.tobytes() != got.tobytes():
                     attached_failed += 1
                     if attached_failed <= 10:
                         bad = np.nonzero((want.view(np.uint32) != got.view(np.uint32)).any(1))[0]
-                        print(f"{emu.name(h)} attached (offset {attach}, worldCtrl {len(world)}): {len(bad)} bones "
-                              f"differ, first {bad[0]}: game {want[bad[0]]} ours {got[bad[0]]}")
+                        print(f"{emu.name(h)} attached (offset {attach}, worldCtrl {len(world)}, control "
+                              f"{len(control)}): {len(bad)} bones differ, first {bad[0]}: game {want[bad[0]]} "
+                              f"ours {got[bad[0]]}")
     print(f"{attached} attached poses, {attached_failed} differ")
 
     # the whole base skeleton, on real DObjs
