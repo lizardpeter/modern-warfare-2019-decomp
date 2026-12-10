@@ -15,7 +15,10 @@ Status (measured): vertex and triangle counts, positions and their scale, triang
 the tangent frame (normal, tangent, bitangent sign), skin weights (blended and rigid) and the skeleton. The reader is
 `tools/assets/xmodel.py` (meshes, skeletons, OBJ export); it decodes all 2,512 surfaces of 257 zones sampled
 (characters, heads, view hands, attachments, map props) with every vertex's weights summing to 1 and every index in
-range. Still open: +0x2C (a second direction, below), +0x3C, and the meaning of several header fields.
+range. Still open: +0x2C (a second direction, below), +0x3C, and the meaning of several header fields. Forge's importer
+(lizardpeter/Rust-test, asset_import/importers/mw2019/src/xmodel.rs) is a port of the reader: `mw2019_xmodel --dump`
+there and tests/assets/xmodel_dump.py here print a digest of every array, identical on all 470 surface sets and 846
+skeletons of the 15 test zones that load.
 
 ## How rendering uses them
 
