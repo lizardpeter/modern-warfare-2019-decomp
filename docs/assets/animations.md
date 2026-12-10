@@ -225,7 +225,8 @@ calc_non_root_bones model by model on all 1,441 DObjs of the gun course: base po
 per-model bone offsets.
 
 Forge's importer (src/skin.rs) is a port of skin.py: tests/assets/skin_dump.py and its `mw2019_xmodel --pose-dump`
-pose a fixed, integer-derived local pose and are identical on all 799 models of the 15 test zones that load.
+pose a fixed, integer-derived local pose, on its own and attached under a parent bone with an offset and rotation
+(calc_root_bones_with_parent), and are identical on all 799 models of the 15 test zones that load.
 
 Still to do: the control path, the animated chain (DObjCalcSkel, which needs an
 XAnimTree: the animation onto the model by bone names), and skinning.

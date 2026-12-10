@@ -6,8 +6,10 @@
 The pose is the model's base pose with, for non-root bone k, ((7k mod 13) - 6) / 20 added to each rotation
 component and translation offsets ((11k + 5j mod 17) - 8) / 4 (j the axis); roots [1, r mod 3, -1, 2] with
 translation [r, -r, 2r] (r the root's index). Then calc_root_bones and calc_non_root_bones with every non-root calc
-bit set. Integer-derived values so that a port builds the same inputs exactly. Each line is `name, bones, digest` of
-the float32 bits of the posed array. Forge's port (lizardpeter/Rust-test, asset_import/importers/mw2019/src/skin.rs)
+bit set. Then the same pose attached: bone 0 a parent [0.5, -0.5, 0.5, 0.5, 3, -4, 5, 2], the model's bones after it,
+calc_root_bones_with_parent with offset [1, -2, 0.5] and rotation [0.5, 0.5, -0.5, 0.5], then calc_non_root_bones.
+Integer-derived values so that a port builds the same inputs exactly. Each line is `name, bones, digest, attached
+digest` of the float32 bits of the posed arrays. Forge's port (lizardpeter/Rust-test, asset_import/importers/mw2019/src/skin.rs)
 prints the same lines with `mw2019_xmodel <zone.ff> --pose-dump`.
 """
 import argparse
@@ -73,7 +75,12 @@ def main():
         m = fixed_pose(model)
         skin.calc_root_bones(model, m, 0)
         skin.calc_non_root_bones(model, m, model.num_roots, all_bits(model.num_roots, model.num_bones))
-        print(f"{z.name(hd)}\t{model.num_bones}\t{hashlib.sha256(m.tobytes()).hexdigest()}")
+        nr, nb = model.num_roots, model.num_bones
+        a = np.vstack([np.array([0.5, -0.5, 0.5, 0.5, 3, -4, 5, 2], F32), fixed_pose(model)])
+        skin.calc_root_bones_with_parent(model, a, 1, 0, all_bits(1, 1 + nr), None, np.array([1, -2, 0.5], F32),
+                                         np.array([0.5, 0.5, -0.5, 0.5], F32))
+        skin.calc_non_root_bones(model, a, 1 + nr, all_bits(1 + nr, 1 + nb))
+        print(f"{z.name(hd)}\t{nb}\t{hashlib.sha256(m.tobytes()).hexdigest()}\t{hashlib.sha256(a.tobytes()).hexdigest()}")
 
 
 if __name__ == "__main__":
