@@ -7,6 +7,10 @@ For every xmodel of the zone: a local pose (its base pose with deterministic ran
 random root matrices, every non-root calc bit set; once with no worldCtrl bits and once with a random tenth of them
 set. The game's function runs in the emulator on that pose (a DSkel whose `mat` is the array) and its result must
 equal calc_non_root_bones's bit for bit.
+
+Then the whole base skeleton: DObjCalcBaseSkel (1440A7F20) on a DObj of one model, and of each model with the next
+(two models, neither attached to the other), every part bit set, no duplicate parts or client bones. It must equal,
+model by model, skin.py's base_pose, calc_root_bones and calc_non_root_bones.
 """
 import argparse
 import struct
@@ -24,6 +28,8 @@ import zone_emu  # noqa: E402
 from oodle import Oodle  # noqa: E402
 
 CALC_SKEL_NON_ROOT_BONES = 0x1440A6AC0
+DOBJ_CALC_BASE_SKEL = 0x1440A7F20
+SL_TABLE = 0x153C5F608   # the script-string table pointer 143BC0E60 reads (DObjGetDuplicateParts' lookup)
 F32 = np.float32
 
 
@@ -102,7 +108,47 @@ def main():
                     print(f"{emu.name(h)} (worldCtrl {len(world)}): {len(bad)} of {nb} bones differ, first {bad[0]}: "
                           f"game {want[bad[0]]} ours {got[bad[0]]}")
     print(f"{models} models, {checked} poses, {failed} differ")
-    sys.exit(1 if failed else 0)
+
+    # the whole base skeleton, on real DObjs
+    dup_at, obj_at, base_mats_at = scratch + 0x11000, scratch + 0x12000, scratch + 0x13000
+    mu.mem_write(dup_at, b"\0" * 0x800)
+    mu.mem_write(SL_TABLE, struct.pack("<Q", dup_at - 8 - 20))   # string 1 -> dup_at: an empty DObjDuplicateParts
+    xmodels = [(h, skin.read_model(read, h)) for t, h, _ in emu.assets if emu.types[t][0] == "xmodel"]
+    xmodels = [(h, m) for h, m in xmodels if m.num_bones > 0]
+    groups = [[x] for x in xmodels] + [[xmodels[i], xmodels[i + 1]] for i in range(len(xmodels) - 1)]
+    objs = obj_failed = 0
+    for g in groups:
+        total = sum(m.num_bones for _, m in g)
+        if total > 250:
+            continue
+        objs += 1
+        n = len(g)
+        models_at = obj_at + 0x200
+        obj = bytearray(0x150)
+        struct.pack_into("<I", obj, 0x08, 1)                    # duplicateParts: script string 1
+        obj[0x0F], obj[0x10] = n, total                          # numModels, numBones
+        struct.pack_into("<QQQ", obj, 0xF0, models_at, obj_at + 0x300, obj_at + 0x400)   # models, offsets, quats
+        mu.mem_write(obj_at, bytes(obj) + b"\0" * 0x400)
+        mu.mem_write(models_at, b"".join(struct.pack("<Q", h) for h, _ in g) + b"\xff" * n)   # no parent slots
+        mu.mem_write(base_mats_at, b"\0" * 0x20 * total)
+        part = bits(range(total))
+        mu.mem_write(calc_at, part)
+        emu.call(DOBJ_CALC_BASE_SKEL, obj_at, base_mats_at, calc_at)
+        want = np.frombuffer(read(base_mats_at, 0x20 * total), dtype=F32).reshape(-1, 8)
+        got, at = np.zeros((total, 8), F32), 0
+        for _, m in g:
+            got[at:at + m.num_bones] = skin.base_pose(m)
+            skin.calc_root_bones(m, got, at)
+            skin.calc_non_root_bones(m, got, at + m.num_roots, part)
+            at += m.num_bones
+        if want.tobytes() != got.tobytes():
+            obj_failed += 1
+            if obj_failed <= 10:
+                bad = np.nonzero((want.view(np.uint32) != got.view(np.uint32)).any(1))[0]
+                print(f"DObj {[emu.name(h) for h, _ in g]}: {len(bad)} of {total} bones differ, first {bad[0]}: "
+                      f"game {want[bad[0]]} ours {got[bad[0]]}")
+    print(f"{objs} DObjs (single models and pairs), {obj_failed} differ")
+    sys.exit(1 if failed or obj_failed else 0)
 
 
 if __name__ == "__main__":

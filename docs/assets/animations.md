@@ -185,14 +185,20 @@ quaternion x, y, z, w, translation x, y, z, transWeight.
 3. **Skinning** is the renderer's (R_SkinXModel and the dual-quaternion blends, as Ghosts); not yet read for TU67.
 
 The no-parent root step (Xbox CalcSkelRootBonesNoParentOrDuplicate, 1418C7DE0; inlined in TU67) normalises each
-root's rotation the same exact way, sets transWeight 2 and keeps the translation (skin.py `calc_root_bones`; read
-from the Xbox build, not checked on its own).
+root's rotation the same exact way, sets transWeight 2 and keeps the translation (skin.py `calc_root_bones`).
+
+**The whole base skeleton is checked**: skin_check.py also builds real DObjs in the emulator (one model, and each
+model with the next: two models, neither attached; every part bit set; DObj.duplicateParts a script string whose
+entry is empty, as DObjGetDuplicateParts (1440A4140 -> 143BC0E60) returns NULL for string 0 and DObjCalcBaseSkel
+reads it unconditionally) and runs DObjCalcBaseSkel (1440A7F20). It equals skin.py's base_pose, calc_root_bones and
+calc_non_root_bones model by model on all 1,441 DObjs of the gun course: base pose, root step, composition and the
+per-model bone offsets.
 
 Forge's importer (src/skin.rs) is a port of skin.py: tests/assets/skin_dump.py and its `mw2019_xmodel --pose-dump`
 pose a fixed, integer-derived local pose and are identical on all 799 models of the 15 test zones that load.
 
-Still to do: the root step with a parent DObj, the control path, checking the whole chain (animation onto a model by
-bone names) against DObjCalcSkel, and skinning.
+Still to do: the root step with a parent DObj, the control path, the animated chain (DObjCalcSkel, which needs an
+XAnimTree: the animation onto the model by bone names), and skinning.
 
 ## 6. Forge
 
